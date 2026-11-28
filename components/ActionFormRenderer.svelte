@@ -160,6 +160,12 @@
     /** Inline error rendered by the geo MapPicker(s) (e.g. the consumer's
      *  out-of-bounds copy) — forwarded as MapPicker's `error`. */
     geoError?: string;
+    /** atelier#2905 (D21) — the consumer's Nominatim-compatible geocoder,
+     *  forwarded VERBATIM as `searchProviderUrl` to every MapPicker the
+     *  renderer draws (point and shape geometry widgets, `geo` params), so the
+     *  browser never geocodes against MapPicker's public default. Unset passes
+     *  nothing and MapPicker keeps its own default. */
+    searchProviderUrl?: string;
     /** Service-flow wizard (#105 P6): render ONLY the section whose
      *  name (its label, falling back to its key) matches — one screen per
      *  step. The value bag still spans ALL parameters (so answers persist
@@ -238,6 +244,7 @@
     layers = [],
     onoutofbounds = undefined,
     geoError = undefined,
+    searchProviderUrl = undefined,
     activeSectionKey = null,
     hideSubmit = false,
     onchange = undefined,
@@ -1095,6 +1102,7 @@
         height="20rem"
         {boundary}
         {layers}
+        {searchProviderUrl}
         {onoutofbounds}
         error={fieldError ?? plan.error ?? geoError}
         label={String(parameter.label ?? key)}
@@ -1108,6 +1116,7 @@
         height="20rem"
         {boundary}
         {layers}
+        {searchProviderUrl}
         error={fieldError ?? plan.error ?? geoError}
         label={String(parameter.label ?? key)}
         center={mapInitialCenter(parameter)}
@@ -1130,6 +1139,7 @@
       height="20rem"
       {boundary}
       {layers}
+      {searchProviderUrl}
       {onoutofbounds}
       error={fieldError ?? geoError}
       label={String(parameter.label ?? key)}
