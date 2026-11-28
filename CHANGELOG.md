@@ -4,6 +4,18 @@ All notable changes to `@aiaiai-pt/design-system` are recorded here. This
 project follows [Semantic Versioning](https://semver.org): fix → PATCH,
 feat → MINOR, breaking → MAJOR.
 
+## [0.63.0] — 2026-11-28
+
+### Added
+
+- **`ActionFormRenderer` forwards the consumer's geocoder** (atelier#2905 Inc5, D21).
+  Every map picker the renderer drew searched and reverse-geocoded against
+  MapPicker's default, public Nominatim, from the browser, and a consumer had no
+  prop to change it. New prop `searchProviderUrl` (a Nominatim-compatible search
+  endpoint), forwarded verbatim to the MapPicker of point and shape `geometry`
+  widgets and of `geo` params. Unset passes nothing, so MapPicker keeps its own
+  default.
+
 ## [0.62.0] — 2026-11-27
 
 ### Added
