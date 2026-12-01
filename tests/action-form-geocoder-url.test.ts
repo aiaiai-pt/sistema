@@ -259,13 +259,15 @@ describe("ui_schema.map.geocoder_url (per parameter)", () => {
 
 describe("sibling address convention", () => {
   it.each(POINT_BRANCHES)(
-    "%s: opening a form with a stored pin keeps the stored `address`",
+    "%s: an __update form keeps its stored `address` until the person picks",
     async (_name, param) => {
       // The mount-time reverse geocode of the stored pin only fills the
       // picker's search box; it is not the person settling the pin, so an
       // edit form must not overwrite (and then save) the stored address.
+      // A pick afterwards still fills it.
       const stored = "Rua Augusta 1, 2nd floor, by the bakery";
-      render([param, { ...address, default_value: stored }], {
+      const t = render([param, { ...address, default_value: stored }], {
+        action: { key: "__update", label: "Edit occurrence" },
         geocoderUrl: HOST,
       });
       await vi.waitFor(
@@ -275,10 +277,23 @@ describe("sibling address convention", () => {
       await new Promise((r) => setTimeout(r, 50));
       flushSync();
       expect(rawValues().address).toBe(stored);
-      const field = target!.querySelector(
-        "input[name='address']",
-      ) as HTMLInputElement;
+      const field = t.querySelector("input[name='address']") as HTMLInputElement;
       expect(field.value).toBe(stored);
+
+      await search(t, "Praça do Comércio");
+      const option = await vi.waitFor(
+        () => {
+          const found = [...t.querySelectorAll("[role='option']")].find((o) =>
+            o.textContent?.includes(PICKED),
+          );
+          expect(found, "the search result renders as an option").toBeTruthy();
+          return found as HTMLElement;
+        },
+        { timeout: 3000 },
+      );
+      option.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+      flushSync();
+      expect(rawValues().address).toBe(PICKED);
     },
   );
 
