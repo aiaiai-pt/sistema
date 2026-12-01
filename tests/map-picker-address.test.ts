@@ -92,3 +92,26 @@ it("with no initial value, every reverse geocode fires onaddress", () => {
   search.props.onresolved("Clicked street", { source: "reverse", coords: STORED });
   expect(onaddress).toHaveBeenCalledWith("Clicked street");
 });
+
+it("a create form's first click still fills the address (the value it feeds back is not an initial value)", async () => {
+  // DEV 2026-12-01 (Atelier A5, a5proofd): a create form opens with no value; the
+  // renderer feeds the clicked point back as `value`, and 0.63.0 took that first
+  // value for the mount-time one and dropped the click's own reverse geocode, so
+  // the sibling `address` never filled.
+  const Harness = (await import("./fixtures/MapPickerCreateHarness.svelte")).default;
+  const onaddress = vi.fn();
+  target = document.createElement("div");
+  document.body.appendChild(target);
+  component = mount(Harness, { target, props: { onaddress } });
+  flushSync();
+  const stubs = g.__geoSearchStubs ?? [];
+  const search = stubs[stubs.length - 1];
+  // The person places the point (jsdom has no map, so through the picker's own
+  // placement handler), then the host feeds it back as `value`, as the renderer does.
+  search.props.onlocation(CLICKED[0], CLICKED[1]);
+  (component as unknown as { click: (c: [number, number]) => void }).click(CLICKED);
+  flushSync();
+  search.props.onresolved("Rua do Clique 1, Lisboa", { source: "reverse", coords: CLICKED });
+  flushSync();
+  expect(onaddress).toHaveBeenCalledWith("Rua do Clique 1, Lisboa");
+});

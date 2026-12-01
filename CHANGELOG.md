@@ -4,6 +4,19 @@ All notable changes to `@aiaiai-pt/design-system` are recorded here. This
 project follows [Semantic Versioning](https://semver.org): fix → PATCH,
 feat → MINOR, breaking → MAJOR.
 
+## [0.63.1] — 2026-12-01
+
+### Fixed
+
+- **MapPicker: a create form's first click fills the address again.** 0.63.0 stopped the
+  reverse geocode of a picker's *initial* value from reaching `onaddress` (an edit form
+  overwrote its stored address on open), but took the first value it ever saw for the initial
+  one. A create form opens with no value and its host (`ActionFormRenderer`) feeds the
+  clicked point straight back as `value`, so the click's own reverse geocode was dropped and
+  the sibling `address` never filled (Atelier A5 on DEV, 2026-12-01). A value is now initial
+  only if it arrived before the person placed a point (a map click, a search pick or
+  geolocation); edit forms keep their stored address until the person moves the pin.
+
 ## [0.63.0] — 2026-12-01
 
 ### Added
