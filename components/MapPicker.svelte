@@ -296,12 +296,17 @@
   // address on open).
   /** @type {string | null} */
   let initialReverseKey = null;
+  // The person placed a point (a map click or a search/geolocation pick). From then on a
+  // `value` is theirs, never an initial one: a create form opens with no value and its host
+  // feeds the placed point straight back as `value`, whose reverse geocode must fill the
+  // address (Atelier A5 on DEV, 2026-12-01: 0.63.0 dropped it).
+  let personPlaced = false;
 
   // Set searchCoords from initial value (triggers reverse geocode in GeoSearch)
   $effect(() => {
     if (!initialReverseDone && value) {
       searchCoords = /** @type {[number, number]} */ ([...value]);
-      initialReverseKey = `${value[0]},${value[1]}`;
+      if (!personPlaced) initialReverseKey = `${value[0]},${value[1]}`;
       initialReverseDone = true;
     }
   });
@@ -320,6 +325,7 @@
   }
 
   function handleGeoLocation(lon, lat) {
+    personPlaced = true;
     if (!_map) return;
     const view = _map.getView();
     if (view) view.animate({ center: fromLonLat([lon, lat]), zoom: 16, duration: 400 });
@@ -336,6 +342,7 @@
 
   /** Called by MapPicker when user clicks to place a point — triggers reverse geocoding */
   function handleMapPointPlaced(lon, lat) {
+    personPlaced = true;
     searchCoords = [lon, lat];
   }
 
