@@ -189,15 +189,7 @@ export function mapInitialCenter(parameter: {
   ui_schema?: unknown;
   [key: string]: unknown;
 }): [number, number] | undefined {
-  const ui =
-    parameter.ui_schema && typeof parameter.ui_schema === "object"
-      ? (parameter.ui_schema as Record<string, unknown>)
-      : null;
-  const map =
-    ui?.map && typeof ui.map === "object"
-      ? (ui.map as Record<string, unknown>)
-      : null;
-  const c = map?.initial_center;
+  const c = uiSchemaMap(parameter)?.initial_center;
   if (
     Array.isArray(c) &&
     c.length >= 2 &&
@@ -207,6 +199,35 @@ export function mapInitialCenter(parameter: {
     return [c[0], c[1]];
   }
   return undefined;
+}
+
+/** The parameter's map presentation hints: `ui_schema.map`, or null. */
+function uiSchemaMap(parameter: {
+  ui_schema?: unknown;
+  [key: string]: unknown;
+}): Record<string, unknown> | null {
+  const ui =
+    parameter.ui_schema && typeof parameter.ui_schema === "object"
+      ? (parameter.ui_schema as Record<string, unknown>)
+      : null;
+  return ui?.map && typeof ui.map === "object"
+    ? (ui.map as Record<string, unknown>)
+    : null;
+}
+
+/** The map picker's GEOCODER, declared per parameter:
+ *  `ui_schema.map.geocoder_url`, a Nominatim-compatible `/search` URL (the
+ *  picker derives reverse geocoding by swapping `/search` for `/reverse`).
+ *  Absent, blank or not a string → undefined. The renderer's `geocoderUrl`
+ *  prop WINS over this: which geocoder a browser may call is the host's
+ *  policy (e.g. no request to a third-party geocoder), so a declaration only
+ *  fills in where the host sets none. */
+export function mapGeocoderUrl(parameter: {
+  ui_schema?: unknown;
+  [key: string]: unknown;
+}): string | undefined {
+  const url = uiSchemaMap(parameter)?.geocoder_url;
+  return typeof url === "string" && url.trim() !== "" ? url.trim() : undefined;
 }
 
 export type StoredFile = { name: string; url?: string };

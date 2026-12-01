@@ -55,6 +55,7 @@
     dateToDateOnly,
     geometryFieldPlan,
     lonLatToGeoJsonPoint,
+    mapGeocoderUrl,
     mapInitialCenter,
     storedFileDescriptor,
     widgetKind,
@@ -160,6 +161,14 @@
     /** Inline error rendered by the geo MapPicker(s) (e.g. the consumer's
      *  out-of-bounds copy) — forwarded as MapPicker's `error`. */
     geoError?: string;
+    /** The host's geocoder: a Nominatim-compatible `/search` URL forwarded as
+     *  `searchProviderUrl` to EVERY MapPicker the renderer mounts (`geo`
+     *  params and `geometry` params in every mode); reverse geocoding uses
+     *  the same base with `/reverse`. It WINS over a parameter's
+     *  `ui_schema.map.geocoder_url` — which geocoder the browser may call is
+     *  the host's policy. Unset (and no declaration) → the picker's own
+     *  default (public Nominatim), unchanged. */
+    geocoderUrl?: string;
     /** Service-flow wizard (#105 P6): render ONLY the section whose
      *  name (its label, falling back to its key) matches — one screen per
      *  step. The value bag still spans ALL parameters (so answers persist
@@ -238,6 +247,7 @@
     layers = [],
     onoutofbounds = undefined,
     geoError = undefined,
+    geocoderUrl = undefined,
     activeSectionKey = null,
     hideSubmit = false,
     onchange = undefined,
@@ -525,6 +535,25 @@
     // string (which would render as a literal '""' draft).
     if (type === "json" || widgetKind(parameter) === "json") return null;
     return "";
+  }
+
+  /** The geocoder a parameter's MapPicker calls: the host's `geocoderUrl`,
+   *  else the parameter's `ui_schema.map.geocoder_url`, else undefined (the
+   *  picker's default). */
+  function geocoderFor(parameter: Entity): string | undefined {
+    return geocoderUrl || mapGeocoderUrl(parameter);
+  }
+
+  /** SIBLING-ADDRESS CONVENTION, shared by every POINT map field (`geo` and
+   *  `geometry` in point mode): when the form also declares a parameter keyed
+   *  `address`, the picker's resolved address (search pick or reverse
+   *  geocode) fills it — tracking the pin; the person can still edit the
+   *  field afterwards (a later pin overwrites). Shape-mode pickers never
+   *  call it: a search there only pans the map. */
+  function fillSiblingAddress(displayName: string) {
+    if (renderedParameters.some((p) => parameterKey(p) === "address")) {
+      setValue("address", displayName);
+    }
   }
 
   function setValue(key: string, value: unknown) {
@@ -1099,8 +1128,10 @@
         error={fieldError ?? plan.error ?? geoError}
         label={String(parameter.label ?? key)}
         center={mapInitialCenter(parameter)}
+        searchProviderUrl={geocoderFor(parameter)}
         value={plan.coords ?? undefined}
         onchange={(coords: [number, number]) => setValue(key, lonLatToGeoJsonPoint(coords))}
+        onaddress={fillSiblingAddress}
       />
     {:else}
       <MapPicker
@@ -1111,6 +1142,7 @@
         error={fieldError ?? plan.error ?? geoError}
         label={String(parameter.label ?? key)}
         center={mapInitialCenter(parameter)}
+        searchProviderUrl={geocoderFor(parameter)}
         geometry={plan.geometry}
         ongeometry={(geometry: unknown) => setValue(key, geometry ?? null)}
         {...geometryLabels}
@@ -1121,10 +1153,8 @@
          [lon, lat] the BFF's GEO_PARSE binding transform turns into a Point.
          The renderer stays generic — geo is just another param type, the
          occurrence/location coupling lives entirely in the ontology binding.
-         SIBLING-ADDRESS CONVENTION: when the form also declares a parameter
-         keyed `address`, the picker's resolved address (search pick or
-         reverse geocode) auto-fills it — tracking the pin; the citizen can
-         still edit the field afterwards (a later pin overwrites). -->
+         The sibling `address` auto-fill is `fillSiblingAddress` (shared with
+         the geometry point picker above). -->
     <MapPicker
       mode="point"
       height="20rem"
@@ -1140,12 +1170,9 @@
       value={Array.isArray(values[key])
         ? (values[key] as [number, number])
         : undefined}
+      searchProviderUrl={geocoderFor(parameter)}
       onchange={(coords: [number, number]) => setValue(key, coords)}
-      onaddress={(displayName: string) => {
-        if (renderedParameters.some((p) => parameterKey(p) === "address")) {
-          setValue("address", displayName);
-        }
-      }}
+      onaddress={fillSiblingAddress}
     />
   {:else}
     <Input

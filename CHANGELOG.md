@@ -4,6 +4,41 @@ All notable changes to `@aiaiai-pt/design-system` are recorded here. This
 project follows [Semantic Versioning](https://semver.org): fix → PATCH,
 feat → MINOR, breaking → MAJOR.
 
+## [0.63.0] — 2026-12-01
+
+### Added
+
+- **`ActionFormRenderer` geocodes against the host's geocoder.** Every map
+  field the renderer mounts (a `geo` param, a `geometry` param in point mode
+  and in every shape mode) passed no `searchProviderUrl`, so its `GeoSearch`
+  always called public Nominatim from the browser, even in a host that runs
+  its own geocoder. New prop `geocoderUrl`: a Nominatim-compatible `/search`
+  URL forwarded as `searchProviderUrl` to every `MapPicker`. Reverse
+  geocoding uses the same base with `/reverse`. A parameter may declare its
+  own in `ui_schema.map.geocoder_url` (new helper `mapGeocoderUrl`), and the
+  renderer's `geocoderUrl` wins over it, because which geocoder the browser
+  may call is the host's policy. If neither is set, the default (public
+  Nominatim) is unchanged.
+- **The sibling-`address` convention now covers `geometry` point params.**
+  When the form declares a parameter keyed `address`, the address the person
+  settles (a search pick, or the reverse geocode of a map click) now fills it
+  for a `geometry` param in point mode as well as for the legacy `geo` param.
+  Both use one shared handler. Shape-mode pickers do not fill it, because a
+  search there only pans the map.
+- **`GeoSearch` `onresolved` gets a second argument** that says which path
+  resolved the address: `{ source: "reverse", coords }` or
+  `{ source: "pick" }`. The first argument is unchanged.
+
+### Fixed
+
+- **`MapPicker` no longer fires `onaddress` for the pin a form opens with.**
+  It reverse-geocoded its initial `value` and passed the result to
+  `onaddress`, which broke its own documented contract ("search pick or
+  reverse geocode of a map click"). With the sibling-`address` convention,
+  every edit form that opened with a stored pin replaced the stored address
+  with the geocoder's text, and a submit then saved it. The initial reverse
+  geocode now only fills the search box.
+
 ## [0.62.0] — 2026-11-27
 
 ### Added
