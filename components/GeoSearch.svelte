@@ -43,9 +43,11 @@
     viewbox = undefined,
     /** @type {((lon: number, lat: number, item: { label: string, value: string }) => void) | undefined} */
     onlocation = undefined,
-    /** @type {((displayName: string) => void) | undefined} — fires with the
-     *  resolved address label on BOTH paths: reverse geocode (map click /
-     *  coords set) and forward selection. Consumers feed address fields. */
+    /** @type {((displayName: string, info: { source: 'reverse', coords: [number, number] } | { source: 'pick' }) => void) | undefined}
+     *  — fires with the resolved address label on BOTH paths: reverse geocode
+     *  (map click / coords set; `info.coords` are the reversed [lon, lat]) and
+     *  forward selection (`info.source === 'pick'`). Consumers feed address
+     *  fields; `info` lets them tell a person's pick from a reverse geocode. */
     onresolved = undefined,
     /** @type {[number, number] | undefined} — set externally to reverse-geocode and show address */
     coords = $bindable(undefined),
@@ -82,7 +84,7 @@
       if (result.display_name) {
         value = `${lon},${lat}`;
         items = [{ value: `${lon},${lat}`, label: result.display_name, description: result.type?.replace(/_/g, ' ') ?? '' }];
-        onresolved?.(result.display_name);
+        onresolved?.(result.display_name, { source: 'reverse', coords: [lon, lat] });
       }
     } catch {
       // Reverse geocoding failed — leave search bar as-is
@@ -142,7 +144,7 @@
     const lat = parseFloat(latStr);
     if (!Number.isNaN(lon) && !Number.isNaN(lat)) {
       const selectedItem = items.find((i) => i.value === val);
-      if (selectedItem?.label) onresolved?.(selectedItem.label);
+      if (selectedItem?.label) onresolved?.(selectedItem.label, { source: 'pick' });
       onlocation?.(lon, lat, selectedItem ?? { label: '', value: val });
     }
   }

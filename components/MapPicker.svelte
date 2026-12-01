@@ -126,8 +126,11 @@
      *  Defaults to English copy for the mode. */
     instructionsLabel = undefined,
     /** @type {((displayName: string) => void) | undefined} — the resolved
-     *  address whenever the pin settles (search pick or reverse geocode of a
-     *  map click). Feed it to an address field; coords stay `onchange`. */
+     *  address whenever the PERSON settles the pin (search pick or reverse
+     *  geocode of a map click). Feed it to an address field; coords stay
+     *  `onchange`. The reverse geocode of the initial `value` only fills the
+     *  search box: it never fires here, so opening an edit form cannot
+     *  overwrite the address stored with the pin. */
     onaddress = undefined,
     /** @type {string} */
     height = '100%',
@@ -287,13 +290,34 @@
   let searchCoords = $state(/** @type {[number, number] | undefined} */ (undefined));
   let initialReverseDone = false;
 
+  // The initial value's reverse geocode, while still unanswered: it shows the
+  // address in the search box but is not the person settling the pin, so it
+  // must not reach `onaddress` (an edit form would overwrite its stored
+  // address on open).
+  /** @type {string | null} */
+  let initialReverseKey = null;
+
   // Set searchCoords from initial value (triggers reverse geocode in GeoSearch)
   $effect(() => {
     if (!initialReverseDone && value) {
       searchCoords = /** @type {[number, number]} */ ([...value]);
+      initialReverseKey = `${value[0]},${value[1]}`;
       initialReverseDone = true;
     }
   });
+
+  /** GeoSearch resolved an address: forward it as `onaddress` unless it is
+   *  the reverse geocode of the initial value. */
+  function handleResolved(displayName, info) {
+    if (info?.source === 'reverse' && initialReverseKey !== null) {
+      const key = `${info.coords[0]},${info.coords[1]}`;
+      if (key === initialReverseKey) {
+        initialReverseKey = null;
+        return;
+      }
+    }
+    onaddress?.(displayName);
+  }
 
   function handleGeoLocation(lon, lat) {
     if (!_map) return;
@@ -603,7 +627,7 @@
       providerUrl={searchProviderUrl}
       viewbox={searchViewbox}
       onlocation={handleGeoLocation}
-      onresolved={onaddress}
+      onresolved={handleResolved}
       bind:coords={searchCoords}
       size="sm"
     />
