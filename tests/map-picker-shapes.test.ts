@@ -88,9 +88,18 @@ describe("MapPicker shape modes", () => {
     expect(esc.defaultPrevented).toBe(false);
   });
 
-  it("single modes show Clear only (no count, no delete-selected)", () => {
+  it("single modes show Clear only (no count, no delete-selected) in compact single toolbar", () => {
     const t = render({ mode: "linestring" });
     expect(t.textContent).not.toContain("Delete selected");
+    expect(button(t, "Clear").disabled).toBe(true);
+    const toolbar = t.querySelector('[role="group"]');
+    expect(toolbar?.classList.contains("map-picker-toolbar-single")).toBe(true);
+  });
+
+  it("single shape mode with search pairs GeoSearch and Clear inline", () => {
+    const t = render({ mode: "polygon", search: true });
+    expect(t.querySelector(".map-picker-controls")).not.toBeNull();
+    expect(t.querySelector(".map-picker-controls .map-picker-toolbar-single")).not.toBeNull();
     expect(button(t, "Clear").disabled).toBe(true);
   });
 

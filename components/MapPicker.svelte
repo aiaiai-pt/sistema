@@ -628,30 +628,61 @@
     <label class="map-picker-label" for={pickerId}>{label}</label>
   {/if}
 
-  {#if search && !disabled}
-    <GeoSearch
-      placeholder="Search address or place..."
-      providerUrl={searchProviderUrl}
-      viewbox={searchViewbox}
-      onlocation={handleGeoLocation}
-      onresolved={handleResolved}
-      bind:coords={searchCoords}
-      size="sm"
-    />
-  {/if}
-
-  {#if shaped && !disabled}
-    <div class="map-picker-toolbar" role="group" aria-label={toolbarLabel}>
-      {#if spec.multi}
-        <span class="map-picker-count" aria-live="polite">{countLabel(shapeCount, spec.drawType)}</span>
-        <Button variant="secondary" size="sm" disabled={!_selected} onclick={deleteSelected}>
-          {deleteSelectedLabel}
+  {#if search && shaped && !spec.multi && !disabled}
+    <div class="map-picker-controls">
+      <div class="map-picker-search">
+        <GeoSearch
+          placeholder="Search address or place..."
+          providerUrl={searchProviderUrl}
+          viewbox={searchViewbox}
+          onlocation={handleGeoLocation}
+          onresolved={handleResolved}
+          bind:coords={searchCoords}
+          size="sm"
+        />
+      </div>
+      <div class="map-picker-toolbar map-picker-toolbar-single" role="group" aria-label={toolbarLabel}>
+        <Button variant="secondary" size="sm" disabled={shapeCount === 0} onclick={clearShapes}>
+          {clearLabel}
         </Button>
-      {/if}
-      <Button variant="ghost" size="sm" disabled={shapeCount === 0} onclick={clearShapes}>
-        {clearLabel}
-      </Button>
+      </div>
     </div>
+  {:else}
+    {#if search && !disabled}
+      <GeoSearch
+        placeholder="Search address or place..."
+        providerUrl={searchProviderUrl}
+        viewbox={searchViewbox}
+        onlocation={handleGeoLocation}
+        onresolved={handleResolved}
+        bind:coords={searchCoords}
+        size="sm"
+      />
+    {/if}
+
+    {#if shaped && !disabled}
+      <div
+        class="map-picker-toolbar"
+        class:map-picker-toolbar-single={!spec.multi}
+        role="group"
+        aria-label={toolbarLabel}
+      >
+        {#if spec.multi}
+          <span class="map-picker-count" aria-live="polite">{countLabel(shapeCount, spec.drawType)}</span>
+          <Button variant="secondary" size="sm" disabled={!_selected} onclick={deleteSelected}>
+            {deleteSelectedLabel}
+          </Button>
+        {/if}
+        <Button
+          variant={spec.multi ? 'ghost' : 'secondary'}
+          size="sm"
+          disabled={shapeCount === 0}
+          onclick={clearShapes}
+        >
+          {clearLabel}
+        </Button>
+      </div>
+    {/if}
   {/if}
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex — role="application"
@@ -705,6 +736,18 @@
     outline-offset: var(--focus-ring-offset);
   }
 
+  .map-picker-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    width: 100%;
+  }
+
+  .map-picker-search {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
   .map-picker-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -714,6 +757,14 @@
     border: var(--map-toolbar-border);
     border-radius: var(--map-toolbar-radius);
     padding: var(--map-toolbar-padding);
+  }
+
+  .map-picker-toolbar-single {
+    background: transparent;
+    border: none;
+    padding: 0;
+    justify-content: flex-end;
+    flex: 0 0 auto;
   }
 
   .map-picker-count {
