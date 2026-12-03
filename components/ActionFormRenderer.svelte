@@ -1261,15 +1261,20 @@
   {:else}
     {@const Layout = resolvedLayout.component}
     <!-- A11y: name the form region so SR users land on a labelled form, not an
-         anonymous group of inputs (Selo item 4 / WCAG 1.3.1). -->
-    <form
+         anonymous group of inputs (Selo item 4 / WCAG 1.3.1). When the host
+         owns submit (`hideSubmit`) it owns the <form> too: a <form> inside a
+         <form> is invalid HTML, the browser drops the inner one, and the page
+         fails to hydrate (atelier#2905). The fields are then a labelled group. -->
+    <svelte:element
+      this={hideSubmit ? "div" : "form"}
       class="rendered-form"
+      role={hideSubmit ? "group" : undefined}
       aria-label={String(
         renderedAction?.label ?? renderedAction?.key ?? "Form",
       )}
     >
       <Layout sections={displaySections} field={fieldRow} />
-    </form>
+    </svelte:element>
   {/if}
 
   <!-- Submit (apply seam) — only in submit modes with an injected onApply, so
