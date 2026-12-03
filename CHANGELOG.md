@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.64.0] — 2026-12-03
+
 ### Added
 
 - **`ActionFormRenderer` shows a parameter's help line.** A parameter's `hint` (the
