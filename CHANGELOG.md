@@ -4,6 +4,20 @@ All notable changes to `@aiaiai-pt/design-system` are recorded here. This
 project follows [Semantic Versioning](https://semver.org): fix → PATCH,
 feat → MINOR, breaking → MAJOR.
 
+## [Unreleased]
+
+### Added
+
+- **`ActionFormRenderer` shows a parameter's help line.** A parameter's `hint` (the
+  form-surface.v1 field summary's, already in the reader's language) is now the field's help
+  text: the DS component's own `help` slot for every field kind (text, number, currency,
+  textarea, slug, json, date, datetime, enum, yes/no, single and multi reference, and the three
+  map fields), and a line in the field-help style (`--input-help-*`) under a Toggle or a file
+  field, which have no slot. An error on the field takes the slot, as before; a select's
+  loading and no-options messages keep it. No `hint` (or a blank one) renders exactly as
+  before. Atelier A5's "New occurrence" declares what a citizen reference looks like and the
+  line never reached the person (atelier#2905).
+
 ## [0.63.1] — 2026-12-01
 
 ### Fixed
