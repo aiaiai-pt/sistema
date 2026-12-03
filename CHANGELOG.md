@@ -6,6 +6,16 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Added
+
+- **`ActionFormRenderer`: a parameter can opt out of the sibling-address fill.** A parameter
+  keyed `address` that declares `fill_from_map: false` is never written by the map: not by a
+  search pick, not by a map click's reverse geocode, and never over what the person typed.
+  Without the flag (or with `fill_from_map: true`) the convention is unchanged. Atelier A5
+  keys the statement's address "as the person said it" `address`; the geocoder's text was
+  saved as the person's own words, and a pin placed after typing overwrote them (atelier#2905,
+  owner ruling D38).
+
 ## [0.65.0] — 2026-12-03
 
 ### Added
