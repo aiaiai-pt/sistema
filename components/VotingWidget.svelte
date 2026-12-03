@@ -283,7 +283,7 @@
     color: var(--color-text);
   }
   .voting-confirm {
-    color: var(--color-success);
+    color: var(--color-success-text);
   }
 
   .voting-receipt {

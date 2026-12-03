@@ -48,6 +48,8 @@ Complete color palette with semantic roles, OKLCH values, contrast ratios, and u
 | `--color-destructive` | `#dc2626` | `oklch(55% 0.22 25)` | Delete buttons, error states, danger alerts. | Must universally read as "danger". |
 | `--color-destructive-hover` | `#b91c1c` | `oklch(48% 0.2 25)` | Hover state. | Darker than `--color-destructive`. |
 | `--color-destructive-subtle` | `#fef2f2` | `oklch(97% 0.01 20)` | Error background tint. Error toasts. | Barely visible red tint. |
+| `--color-destructive-text` | `#ae2a1e` | — | Small text in the destructive hue: badges, chips, inline error words. | `--raw-color-red-700`; AA on `--color-destructive-subtle` and the surface. Dark: follows `--color-destructive` (red-400). |
+| `--color-text-on-destructive` | — | — | Text on a destructive fill (the destructive button). | Light: follows `--color-text-on-accent`. Dark: `--raw-color-neutral-950` on the light red-400 fill; hover lifts to red-300. |
 
 ### Success (Green -- Confirmation, Positive)
 
@@ -55,6 +57,7 @@ Complete color palette with semantic roles, OKLCH values, contrast ratios, and u
 |-------|-----|---------------------|------|-------------|
 | `--color-success` | `#16a34a` | `oklch(62% 0.17 150)` | Confirmation messages, positive status. | Must universally read as "positive". |
 | `--color-success-subtle` | `#f0fdf4` | `oklch(98% 0.02 150)` | Success background tint. | |
+| `--color-success-text` | `#256f20` | — | Small text in the success hue. | `--raw-color-green-700`; AA on `--color-success-subtle` and the surface. Dark: follows `--color-success`. |
 
 ### Warning (Amber -- Caution, Attention)
 
@@ -62,6 +65,7 @@ Complete color palette with semantic roles, OKLCH values, contrast ratios, and u
 |-------|-----|---------------------|------|-------------|
 | `--color-warning` | `#ca8a04` | `oklch(68% 0.15 85)` | Warning messages, caution indicators. | Must universally read as "caution". |
 | `--color-warning-subtle` | `#fffbeb` | `oklch(98% 0.03 95)` | Warning background tint. | |
+| `--color-warning-text` | `#9e6308` | — | Small text in the warning hue. | `--raw-color-amber-700`; AA on `--color-warning-subtle` and the surface. Dark: follows `--color-warning`. |
 
 ### Info (Blue -- Information, Links)
 
@@ -69,6 +73,7 @@ Complete color palette with semantic roles, OKLCH values, contrast ratios, and u
 |-------|-----|---------------------|------|-------------|
 | `--color-info` | `#2563eb` | `oklch(55% 0.2 260)` | Information callouts, text links. | AA on `--color-surface`. |
 | `--color-info-subtle` | `#eff6ff` | `oklch(97% 0.01 260)` | Info background tint. | |
+| `--color-info-text` | `#274f85` | — | Small text in the info hue. | `--raw-color-blue-700`; AA on `--color-info-subtle` and the surface. Dark: follows `--color-info`. |
 
 ---
 
@@ -200,6 +205,7 @@ Computed contrast ratios for the default aiaiai theme.
 | `--color-destructive` (#dc2626) | `--color-surface` (#f7f5f3) | ~4.8:1 | AA | PASS for body text |
 | `--color-success` (#16a34a) | `--color-surface` (#f7f5f3) | ~4.0:1 | AA Large / UI | PASS for UI. Use text for body context. |
 | `--color-warning` (#ca8a04) | `--color-surface` (#f7f5f3) | ~3.8:1 | AA Large / UI | PASS for UI. NOT for body text alone. |
+| `--color-<status>-text` | its `-subtle` wash and `--color-surface` | ≥4.5:1 | AA | The role for small status text. Gated in every shipped theme and scheme by `tests/status-text-contrast.test.ts`. |
 | `--color-info` (#2563eb) | `--color-surface` (#f7f5f3) | ~4.7:1 | AA | PASS for body text |
 
 ### Semantic Colors on Their Subtle Backgrounds

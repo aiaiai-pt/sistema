@@ -51,7 +51,7 @@
   /* Destructive variant */
   --button-destructive-bg: var(--color-destructive);
   --button-destructive-bg-hover: var(--color-destructive-hover);
-  --button-destructive-text: var(--color-text-on-accent);
+  --button-destructive-text: var(--color-text-on-destructive);
   --button-destructive-border: none;
 
   /* ═══════════════════════════════════════════════
@@ -246,7 +246,18 @@
   --badge-padding-x: var(--space-sm);
   --badge-padding-y: var(--space-2xs);
   --badge-neutral-bg: var(--color-surface-tertiary);
-  --badge-neutral-text: var(--color-text-secondary);
+  /* --color-text, not -secondary: secondary is AA on the base surfaces but not on the
+     tertiary pill (3.7:1 generic light, 4.0:1 ubp dark). */
+  --badge-neutral-text: var(--color-text);
+  /* Status variants: words in the status TEXT role on the status wash (AA at badge size). */
+  --badge-info-text: var(--color-info-text);
+  --badge-info-bg: var(--color-info-subtle);
+  --badge-success-text: var(--color-success-text);
+  --badge-success-bg: var(--color-success-subtle);
+  --badge-warning-text: var(--color-warning-text);
+  --badge-warning-bg: var(--color-warning-subtle);
+  --badge-error-text: var(--color-destructive-text);
+  --badge-error-bg: var(--color-destructive-subtle);
 
   /* Evidence Seal — TONES, not seal words.
      H1 Slice 2 — westeuropeco/atelier-urban-workspace#57.

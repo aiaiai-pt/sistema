@@ -1,7 +1,7 @@
 <!--
   @component Badge
 
-  Semantic status label. Pill-shaped, mono font, color-coded.
+  Semantic status label. Pill-shaped, label font, color-coded.
   Consumes --badge-* tokens from components.css.
 
   @example
@@ -61,23 +61,23 @@
   }
 
   .badge-info {
-    background: var(--color-info-subtle);
-    color: var(--color-info);
+    background: var(--badge-info-bg);
+    color: var(--badge-info-text);
   }
 
   .badge-success {
-    background: var(--color-success-subtle);
-    color: var(--color-success);
+    background: var(--badge-success-bg);
+    color: var(--badge-success-text);
   }
 
   .badge-warning {
-    background: var(--color-warning-subtle);
-    color: var(--color-warning);
+    background: var(--badge-warning-bg);
+    color: var(--badge-warning-text);
   }
 
   .badge-error {
-    background: var(--color-destructive-subtle);
-    color: var(--color-destructive);
+    background: var(--badge-error-bg);
+    color: var(--badge-error-text);
   }
 
   .badge-outline {

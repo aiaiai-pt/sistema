@@ -55,6 +55,21 @@
   --color-info: var(--raw-color-blue-600);
   --color-info-subtle: var(--raw-color-blue-50);
 
+  /* Status TEXT — the status hue for small text (badges, chips, inline status words).
+     The status colours above are tuned as fills and large UI; at 12–14px they fall
+     under 4.5:1 on their own subtle wash (warning-600 ≈ 3.1:1). The -700 step reads
+     as the same status and clears AA on the wash and on the surface.
+     Gate: tests/status-text-contrast.test.ts, every shipped theme and scheme. */
+  --color-destructive-text: var(--raw-color-red-700);
+  --color-success-text: var(--raw-color-green-700);
+  --color-warning-text: var(--raw-color-amber-700);
+  --color-info-text: var(--raw-color-blue-700);
+
+  /* Text on a destructive FILL. In light schemes both fills are dark, so it follows
+     the theme's text-on-accent; the dark layer gives it its own value, because there
+     the -400 destructive fill is light and accent-flipping themes diverge. */
+  --color-text-on-destructive: var(--color-text-on-accent);
+
   /* ═══════════════════════════════════════════════
      TYPOGRAPHY
      ═══════════════════════════════════════════════ */
@@ -277,6 +292,19 @@
   --color-success: var(--raw-color-green-400);
   --color-warning: var(--raw-color-amber-400);
   --color-info: var(--raw-color-blue-400);
+
+  /* On dark, the lifted -400 status colours already clear AA as small text. */
+  --color-destructive-text: var(--color-destructive);
+  --color-success-text: var(--color-success);
+  --color-warning-text: var(--color-warning);
+  --color-info-text: var(--color-info);
+
+  /* The -400 destructive fill is light, so its text is dark, and hover lifts one more
+     step (as accent does, 400 → 300). Without these, dark kept the LIGHT hover
+     (red-700) and white text: white on red-400 ≈ 2.7:1 at rest, and dark-on-red-700
+     ≈ 2.8:1 on hover in themes that flip text-on-accent. */
+  --color-destructive-hover: var(--raw-color-red-300);
+  --color-text-on-destructive: var(--raw-color-neutral-950);
 
   /* Subtle washes — derived from the LIVE hue (theme-set or default),
      mixed into the dark surface instead of the light-only raw tints. */
