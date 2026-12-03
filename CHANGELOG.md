@@ -6,6 +6,17 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.64.1] — 2026-12-03
+
+### Fixed
+
+- **`ActionFormRenderer` renders no `<form>` inside a host's form.** With `hideSubmit` (the host owns
+  submit, and so its own `<form>`), the fields now sit in a labelled `role="group"`; without it the
+  renderer keeps its labelled `<form>`. A `<form>` inside a `<form>` is invalid HTML: the browser drops
+  the inner one when it parses the server's HTML, and every Atelier create and edit page failed to
+  hydrate ("Failed to hydrate: HierarchyRequestError", `node_invalid_placement_ssr: <form>`), so the
+  page re-rendered under the person's first click (atelier#2905).
+
 ## [0.64.0] — 2026-12-03
 
 ### Added
