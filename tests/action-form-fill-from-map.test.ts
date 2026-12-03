@@ -14,7 +14,10 @@
 // recording stub, so the click path, a reverse geocode of NEW coords, can be
 // fired without a map canvas):
 //   - `fill_from_map: false` on the `address` parameter → neither a pick nor a
-//     click's reverse geocode ever writes it; what the person typed stays;
+//     click's reverse geocode ever writes it; what the person typed stays.
+//     Both shapes count: top-level (Atelier's form contract copies it there,
+//     as it does `hint`) and `ui_schema.fill_from_map` (a declared action's
+//     raw parameter, as the sheet declares it);
 //   - no flag, or `fill_from_map: true` → fills, exactly as before.
 
 import { flushSync, mount, unmount } from "svelte";
@@ -71,6 +74,15 @@ const address = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
+/** The opt-out in both shapes a parameter can carry it. */
+const OPT_OUT: [string, Record<string, unknown>][] = [
+  ["top-level fill_from_map", { fill_from_map: false }],
+  ["ui_schema.fill_from_map", { ui_schema: { fill_from_map: false } }],
+];
+const OPT_OUT_BRANCHES = POINT_BRANCHES.flatMap(([branch, param]) =>
+  OPT_OUT.map(([shape, flag]) => [`${branch}, ${shape}`, param, flag] as const),
+);
+
 function render(parameters: Record<string, unknown>[]) {
   target = document.createElement("div");
   document.body.appendChild(target);
@@ -122,30 +134,30 @@ function pick(search: Stub) {
 }
 
 describe("fill_from_map: false — the map never writes the parameter", () => {
-  it.each(POINT_BRANCHES)(
+  it.each(OPT_OUT_BRANCHES)(
     "%s: a map click leaves an untouched address empty",
-    (_name, param) => {
-      const { t, search } = render([param, address({ fill_from_map: false })]);
+    (_name, param, flag) => {
+      const { t, search } = render([param, address(flag)]);
       click(search);
       expect(fieldValue(t)).toBe("");
       expect(rawAddress() ?? "").toBe("");
     },
   );
 
-  it.each(POINT_BRANCHES)(
+  it.each(OPT_OUT_BRANCHES)(
     "%s: a search pick leaves an untouched address empty",
-    (_name, param) => {
-      const { t, search } = render([param, address({ fill_from_map: false })]);
+    (_name, param, flag) => {
+      const { t, search } = render([param, address(flag)]);
       pick(search);
       expect(fieldValue(t)).toBe("");
       expect(rawAddress() ?? "").toBe("");
     },
   );
 
-  it.each(POINT_BRANCHES)(
+  it.each(OPT_OUT_BRANCHES)(
     "%s: what the person typed survives a later pin and a later pick",
-    (_name, param) => {
-      const { t, search } = render([param, address({ fill_from_map: false })]);
+    (_name, param, flag) => {
+      const { t, search } = render([param, address(flag)]);
       type(t, TYPED);
       click(search);
       pick(search);
@@ -173,6 +185,16 @@ describe("the convention is unchanged without the opt-out", () => {
       pick(search);
       expect(fieldValue(t)).toBe(PICKED);
       expect(rawAddress()).toBe(PICKED);
+    },
+  );
+
+  it.each(POINT_BRANCHES)(
+    "%s: a ui_schema without the flag → a map click fills `address`",
+    (_name, param) => {
+      const { t, search } = render([param, address({ ui_schema: { hint: "As the person said it." } })]);
+      click(search);
+      expect(fieldValue(t)).toBe(GEOCODED);
+      expect(rawAddress()).toBe(GEOCODED);
     },
   );
 });

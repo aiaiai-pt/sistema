@@ -564,9 +564,24 @@
    *  click, and never over what they typed. No flag → fills, as before. */
   function fillSiblingAddress(displayName: string) {
     const sibling = renderedParameters.find((p) => parameterKey(p) === "address");
-    if (sibling && sibling.fill_from_map !== false) {
+    if (sibling && !optsOutOfMapFill(sibling)) {
       setValue("address", displayName);
     }
+  }
+
+  /** `fill_from_map: false` in either shape a parameter carries it: top-level
+   *  (a form contract's field summary, copied there like `hint`) or under
+   *  `ui_schema` (a declared action's raw parameter, as the sheet declares
+   *  it). */
+  function optsOutOfMapFill(parameter: Entity): boolean {
+    if (parameter.fill_from_map === false) return true;
+    const uiSchema = parameter.ui_schema;
+    return (
+      !!uiSchema &&
+      typeof uiSchema === "object" &&
+      !Array.isArray(uiSchema) &&
+      (uiSchema as Record<string, unknown>).fill_from_map === false
+    );
   }
 
   function setValue(key: string, value: unknown) {
