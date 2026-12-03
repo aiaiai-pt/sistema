@@ -195,7 +195,9 @@
           center: fromLonLat(center),
           zoom,
         }),
-        controls: [],
+        // OpenLayers' default controls, as MapPicker, MapCluster and
+        // MapHeatmap keep them: the tile source's attribution (OSM's tile
+        // policy requires its notice) and zoom in / out (atelier#2905).
       });
       _vectorSource = vectorSource;
       _map = map;

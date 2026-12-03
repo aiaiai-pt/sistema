@@ -22,6 +22,11 @@ feat → MINOR, breaking → MAJOR.
   feature type (`type`, or `class` when the type is `yes`) as a second line: always English,
   an enum value ("pedestrian", "city"). The forward-search options and the reverse-geocoded
   entry now carry the address only (atelier#2905).
+- **`MapDisplay` carries the tile attribution and a zoom control.** It built its map with
+  `controls: []`, so a read-only OSM map showed no "© OpenStreetMap contributors" notice (OSM's
+  tile policy requires it) and no zoom buttons. It now keeps OpenLayers' default controls, as
+  `MapPicker`, `MapCluster` and `MapHeatmap` do. Consumers already import `ol/ol.css` for those
+  (atelier#2905).
 
 ## [0.65.0] — 2026-12-03
 
