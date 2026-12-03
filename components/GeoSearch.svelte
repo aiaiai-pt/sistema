@@ -75,7 +75,10 @@
   async function reverseGeocode(lon, lat) {
     loading = true;
     try {
-      const base = providerUrl.replace('/search', '/reverse');
+      // The endpoint is the URL's LAST path segment: only a trailing `/search`
+      // becomes `/reverse` (a route like /bff/search_app/…/search, or a host
+      // named search.example, kept its first "/search" swapped before).
+      const base = providerUrl.replace(/\/search(\/?)$/, '/reverse$1');
       const resp = await fetch(`${base}?lon=${lon}&lat=${lat}&format=json`, {
         headers: { 'Accept': 'application/json' },
       });

@@ -30,6 +30,11 @@ feat → MINOR, breaking → MAJOR.
   feature type (`type`, or `class` when the type is `yes`) as a second line: always English,
   an enum value ("pedestrian", "city"). The forward-search options and the reverse-geocoded
   entry now carry the address only (atelier#2905).
+- **`GeoSearch` reverse-geocodes at the endpoint beside its `/search`.** It built the reverse
+  URL by replacing the FIRST `/search` in the geocoder URL, so a route such as
+  `/bff/search_app/public/geocoder/search` reverse-geocoded at
+  `/bff/reverse_app/public/geocoder/search`, and a host named `search.example` became
+  `reverse.example`. Only a trailing `/search` segment becomes `/reverse` (atelier#2905).
 - **`MapCluster` drew every marker in one colour.** It never read a marker's `color`, so
   Atelier's "New" occurrence pin was the accent while its "New" badge is blue (atelier#2905).
 - **`MapCluster`'s hover tooltip stayed up under an open popup.** Clicking a pin opened its
