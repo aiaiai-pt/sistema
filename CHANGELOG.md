@@ -30,6 +30,11 @@ feat → MINOR, breaking → MAJOR.
   entry now carry the address only (atelier#2905).
 - **`MapCluster` drew every marker in one colour.** It never read a marker's `color`, so
   Atelier's "New" occurrence pin was the accent while its "New" badge is blue (atelier#2905).
+- **`MapCluster`'s hover tooltip stayed up under an open popup.** Clicking a pin opened its
+  popup and left the tooltip shown beneath it (its text stuck out on both sides of the card),
+  and every move over the pin showed it again. Opening a popup hides the tooltip; while it is
+  open, hovering that marker, or the pile it sits in, keeps the tooltip hidden; other markers
+  keep theirs, and the marker's tooltip returns once the popup closes (atelier#2905).
 - **`MapDisplay` carries the tile attribution and a zoom control.** It built its map with
   `controls: []`, so a read-only OSM map showed no "© OpenStreetMap contributors" notice (OSM's
   tile policy requires it) and no zoom buttons. It now keeps OpenLayers' default controls, as
