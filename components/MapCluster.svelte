@@ -30,9 +30,11 @@
   import { createTileLayer, createMapStyles, createOverlayLayers, clusterFeatureStyle, clusterTooltipLabel, popupCenter, watchTheme, renderMapError } from './map-utils.js';
 
   let {
-    /** @type {{ id: string, lon: number, lat: number, label?: string, pin?: string, active?: boolean, [key: string]: any }[]}
+    /** @type {{ id: string, lon: number, lat: number, label?: string, pin?: string, active?: boolean, color?: string, [key: string]: any }[]}
      *  `pin`: text drawn as the marker (a price, a time). `active`: draw
-     *  that pin in the active style (chosen, saved, current). */
+     *  that pin in the active style (chosen, saved, current). `color`: a
+     *  CSS colour (a token such as `var(--color-info)`) filling that plain
+     *  marker's dot, e.g. its state's colour; unset → --map-marker-fill. */
     markers = [],
     /** @type {[number, number] | undefined} — initial center [lon, lat].
      *  Omit to auto-FIT the markers' extent (the right default for "show

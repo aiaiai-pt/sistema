@@ -73,6 +73,10 @@ export async function createTileLayer(config) {
 /**
  * @typedef {object} MapStyles
  * @property {import('ol/style/Style.js').default} marker
+ * @property {(color: string) => import('ol/style/Style.js').default} markerOf
+ *   — the marker filled with `color` (any CSS colour expression, `var()`
+ *   too), resolved against the map and cached per colour; a colour that
+ *   draws nothing (empty, transparent) is the token `marker`
  * @property {import('ol/style/Style.js').default} polygon
  * @property {(size: number) => import('ol/style/Style.js').default} cluster
  * @property {(text: string, active?: boolean) => import('ol/style/Style.js').default} pin
@@ -144,6 +148,8 @@ export async function createMapStyles(el) {
   const clusterCache = new Map();
   /** @type {Map<string, import('ol/style/Style.js').default>} */
   const pinCache = new Map();
+  /** @type {Map<string, import('ol/style/Style.js').default>} */
+  const markerColorCache = new Map();
   /** @type {Record<string, any>} — pin tokens, read in readTokens() */
   let pinTokens = {};
 
@@ -294,13 +300,40 @@ export async function createMapStyles(el) {
     return style;
   }
 
+  /**
+   * A plain marker filled with the marker's own colour (atelier#2905: a
+   * state's colour, matching its badge), with the token marker's ring and
+   * radius. Resolved here, so `var(--color-info)` follows the theme.
+   *
+   * @param {string} color
+   */
+  function markerOf(color) {
+    const key = String(color ?? "").trim();
+    if (!key) return marker;
+    const cached = markerColorCache.get(key);
+    if (cached) return cached;
+    const fill = resolveColor(el, key);
+    const style = drawsNothing(fill)
+      ? marker
+      : new Style({
+          image: new CircleStyle({
+            radius: markerRadiusVal,
+            fill: new Fill({ color: fill }),
+            stroke: markerStrokeObj,
+          }),
+        });
+    markerColorCache.set(key, style);
+    return style;
+  }
+
   function refresh() {
     readTokens();
     clusterCache.clear(); // cluster styles must be rebuilt with new colors
     pinCache.clear();
+    markerColorCache.clear();
   }
 
-  return { marker, polygon, selection, cluster, pin, refresh };
+  return { marker, markerOf, polygon, selection, cluster, pin, refresh };
 }
 
 // ─── Read-only geometry (MapDisplay `geometry`, atelier#2838) ────
@@ -463,6 +496,18 @@ function resolveColor(el, value) {
   const resolved = getComputedStyle(probe).backgroundColor;
   el.removeChild(probe);
   return resolved || value;
+}
+
+/**
+ * Whether a resolved colour draws nothing: empty, `transparent`, or zero
+ * alpha (what an undefined `var()` resolves to as a background).
+ *
+ * @param {string} color
+ * @returns {boolean}
+ */
+function drawsNothing(color) {
+  const c = String(color ?? "").replace(/\s+/g, "").toLowerCase();
+  return !c || c === "transparent" || /^rgba\(\d+,\d+,\d+,0(\.0+)?\)$/.test(c);
 }
 
 /**
@@ -663,10 +708,11 @@ export async function createOverlayLayers(defs, styles) {
  *
  * A cluster of one is its marker: a pin with the marker's `pin` text when it
  * has one (active when the marker says `active` or is the one whose popup is
- * open), otherwise the plain marker dot. A cluster of many shows its count.
+ * open), otherwise the plain marker dot, filled with the marker's `color`
+ * when it has one. A cluster of many shows its count.
  *
  * @param {{ get: (key: string) => any }} feature — a Cluster-source feature
- * @param {Pick<MapStyles, 'marker' | 'cluster' | 'pin'>} styles
+ * @param {Pick<MapStyles, 'marker' | 'markerOf' | 'cluster' | 'pin'>} styles
  * @param {string | number | null | undefined} [selectedId] — id of the
  *   marker whose popup is open
  * @returns {import('ol/style/Style.js').default}
@@ -677,7 +723,10 @@ export function clusterFeatureStyle(feature, styles, selectedId) {
   if (members.length > 1) return styles.cluster(members.length);
   const data = members[0].get("markerData");
   const text = data?.pin == null ? "" : String(data.pin);
-  if (!text) return styles.marker;
+  if (!text) {
+    const color = typeof data?.color === "string" ? data.color.trim() : "";
+    return color ? styles.markerOf(color) : styles.marker;
+  }
   const active =
     data.active === true || (selectedId != null && data.id === selectedId);
   return styles.pin(text, active);
