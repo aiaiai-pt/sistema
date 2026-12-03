@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.66.0] — 2026-12-03
+
 ### Added
 
 - **`ActionFormRenderer`: a parameter can opt out of the sibling-address fill.** A parameter
