@@ -120,6 +120,9 @@
     transition: all var(--nav-item-transition);
     text-decoration: none;
     box-sizing: border-box;
+    /* The nav is a scrolling flex column: an item keeps its height and the
+       nav scrolls, instead of every row squashing to its text (atelier#2905). */
+    flex-shrink: 0;
   }
 
   .nav-item:hover {

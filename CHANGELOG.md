@@ -35,6 +35,10 @@ feat → MINOR, breaking → MAJOR.
   and every move over the pin showed it again. Opening a popup hides the tooltip; while it is
   open, hovering that marker, or the pile it sits in, keeps the tooltip hidden; other markers
   keep theirs, and the marker's tooltip returns once the popup closes (atelier#2905).
+- **Sidebar items squashed when the nav overflows.** `.sidebar-nav` is a scrolling flex column,
+  and neither `SidebarItem` nor `SidebarSection` set `flex-shrink: 0`, so with more items than
+  fit every row shrank to its text before the nav scrolled (rows at about 19 px instead of
+  `--nav-item-height`). Both now keep their height and the nav scrolls (atelier#2905).
 - **`MapDisplay` carries the tile attribution and a zoom control.** It built its map with
   `controls: []`, so a read-only OSM map showed no "© OpenStreetMap contributors" notice (OSM's
   tile policy requires it) and no zoom buttons. It now keeps OpenLayers' default controls, as
