@@ -66,19 +66,19 @@
   /* to-verify: informational — horizon pending */
   .caminho-chip-to-verify {
     background: var(--color-info-subtle);
-    color: var(--color-info);
+    color: var(--color-info-text);
   }
 
   /* verified: success — observation confirmed */
   .caminho-chip-verified {
     background: var(--color-success-subtle);
-    color: var(--color-success);
+    color: var(--color-success-text);
   }
 
   /* not-verified: destructive — horizon passed, no observation */
   .caminho-chip-not-verified {
     background: var(--color-destructive-subtle);
-    color: var(--color-destructive);
+    color: var(--color-destructive-text);
   }
 
   /* not-done: neutral — path discarded, verification not applicable */

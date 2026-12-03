@@ -179,9 +179,9 @@
   }
 
   .option-label {
-    font-family: var(--type-data-font);
+    font-family: var(--type-label-font);
     font-size: var(--type-data-size);
-    font-weight: 500;
+    font-weight: var(--type-label-weight);
     line-height: var(--type-data-leading);
     color: var(--color-text);
   }

@@ -6,6 +6,42 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.65.0] — 2026-12-03
+
+### Added
+
+- **`--color-<status>-text`** (`destructive`, `success`, `warning`, `info`): the status hue for
+  small text — badges, chips, inline status words. The status colours are tuned as fills and
+  large UI (ubp.css itself marks light success and warning "large UI only"); the -700 step
+  reads as the same status and clears 4.5:1 on its own subtle wash and on the surface. In dark
+  schemes the role follows the lifted -400 colours, which already clear it.
+- **`--color-text-on-destructive`**: text on a destructive fill. Light schemes follow
+  `--color-text-on-accent`; the dark layer gives it a dark value, because there the red-400
+  fill is light. UBP dark pins steel-900, as it does for text on accent.
+- **`--badge-<status>-text` / `--badge-<status>-bg`** for `info`, `success`, `warning`,
+  `error`, beside the existing neutral pair, so a theme can tune a badge like the evidence seal.
+- **`tests/status-text-contrast.test.ts`**: status text on its wash and on the surface, every
+  Badge variant, and the destructive fill at rest and on hover, in every shipped theme and
+  scheme (generic, aiaiai, branded-example, bespoke-example, ubp, valongo × light, dark).
+  It resolves `color-mix()`, so dark washes are measured rather than skipped.
+
+### Fixed
+
+- **Badge words failed AA at badge size.** UBP light: warning 2.83:1, success 3.15:1, error
+  4.41:1; generic light: warning 3.06:1, success 4.03:1, neutral 3.73:1; UBP dark: neutral
+  4.04:1. Status variants now use the status text role; the neutral badge uses `--color-text`
+  (secondary text is AA on base surfaces but not on the tertiary pill).
+- **Dark destructive fills.** Neither dark layer set `--color-destructive-hover`, so dark kept
+  light red-700: dark text on it was 2.75:1 on hover (ubp, valongo), and white text on the
+  red-400 fill was 2.68:1 at rest (generic, aiaiai, both example themes). Dark now hovers to
+  red-300 with dark text (9.07:1 measured in a UBP dark host; was 2.75:1).
+- **CaminhoStateChip, ConsentManager, VotingWidget** used a status fill colour as text; they
+  use the status text role.
+- **OptionGrid option names are labels.** `.option-label` pointed at `--type-data-font`
+  directly, so the 0.x move of the label role to sans (typography ADR) never reached it; it now
+  takes `--type-label-font` and `--type-label-weight`. Typed input values keep the data font,
+  as that ADR decided.
+
 ## [0.64.1] — 2026-12-03
 
 ### Fixed

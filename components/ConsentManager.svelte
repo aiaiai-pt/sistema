@@ -237,7 +237,7 @@
   .consent-manager-warning {
     font-family: var(--type-body-font);
     font-size: var(--type-body-size);
-    color: var(--color-destructive);
+    color: var(--color-destructive-text);
     margin: 0;
   }
 

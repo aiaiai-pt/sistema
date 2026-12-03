@@ -216,6 +216,7 @@
   --color-accent: #60a5fa; /* blue-400  */
   --color-accent-hover: #93c5fd; /* blue-300  */
   --color-text-on-accent: #0b182a; /* steel-900 on blue-400: 7.03:1 [AAA] */
+  --color-text-on-destructive: #0b182a; /* steel-900 on the red-400 fill: 6.31:1 [AA] */
 
   /* Accent subtle: re-derived for the cool-steel base */
   --color-accent-subtle: color-mix(in srgb, #60a5fa 16%, #0b182a);
