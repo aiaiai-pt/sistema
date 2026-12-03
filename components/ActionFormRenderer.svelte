@@ -415,6 +415,14 @@
     return String(parameter.source_field_path ?? parameter.key ?? "");
   }
 
+  /** atelier#2905 — the parameter's help line (`hint`: the form-surface.v1
+   *  field summary's, already in the reader's language), shown under the field
+   *  as its help text. Absent or blank → none. */
+  function parameterHelp(parameter: Entity): string | undefined {
+    const hint = parameter.hint;
+    return typeof hint === "string" && hint.trim() ? hint : undefined;
+  }
+
   function parameterType(parameter: Entity): string {
     return String(parameter.type ?? "string");
   }
@@ -848,6 +856,9 @@
        yet); `fieldError` is the per-field server-error binding. -->
   {@const fieldDisabled = parameter.disabled === true || parameter.loading === true}
   {@const fieldError = fieldErrors?.[key]}
+  <!-- atelier#2905 — the declared help line, on the field's own `help` slot
+       (an error, when there is one, takes that slot as before). -->
+  {@const fieldHelp = parameterHelp(parameter)}
   {#if kind === "currency"}
     <!-- #35 — money: the bag carries the RAW number ("" when empty — the
          number-field empty sentinel); formatting is display-only. -->
@@ -858,6 +869,7 @@
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
+      help={fieldHelp}
       onchange={(amount: number | null) => setValue(key, amount === null ? "" : amount)}
       aria-required={ariaRequired}
     />
@@ -871,6 +883,7 @@
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
+      help={fieldHelp}
       oninput={(event: Event) =>
         setValue(key, (event.target as HTMLTextAreaElement).value)}
       aria-required={ariaRequired}
@@ -886,6 +899,9 @@
       onchange={(checked: boolean) => setValue(key, checked)}
       aria-required={ariaRequired}
     />
+    <!-- The DS Toggle has no help slot: the line sits under it, in the
+         field-help style. -->
+    {#if fieldHelp}<span class="afr-param-help">{fieldHelp}</span>{/if}
   {:else if kind === "slug"}
     <!-- #36 — slug input-type refinement: machine-name typing affordances;
          the value stays whatever the operator types (validation is the
@@ -897,6 +913,7 @@
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
+      help={fieldHelp}
       spellcheck="false"
       autocapitalize="none"
       autocorrect="off"
@@ -913,6 +930,7 @@
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
+      help={fieldHelp}
       onchange={(value: unknown) => setValue(key, value)}
       oninvalid={(message: string | null) =>
         (jsonInvalid = { ...jsonInvalid, [key]: message })}
@@ -926,6 +944,7 @@
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
+      help={fieldHelp}
       onchange={(date: Date | null) => setValue(key, date ? dateToDateOnly(date) : "")}
     />
   {:else if type === "enum" || type === "select" || enumOptions(parameter).length}
@@ -944,7 +963,7 @@
         ? loadingOptionsLabel
         : options.length === 0
           ? noOptionsLabel
-          : undefined}
+          : fieldHelp}
       onchange={(value: string) => setValue(key, value)}
       aria-required={ariaRequired}
     />
@@ -957,6 +976,7 @@
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
+      help={fieldHelp}
       oninput={(event: Event) => {
         const value = (event.target as HTMLInputElement).value;
         setValue(key, value === "" ? "" : Number(value));
@@ -974,6 +994,7 @@
       ]}
       disabled={fieldDisabled || !editable}
       error={fieldError}
+      help={fieldHelp}
       onchange={(value: string) => setValue(key, value === "true")}
       aria-required={ariaRequired}
     />
@@ -987,6 +1008,7 @@
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
+      help={fieldHelp}
       onchange={(date: Date) => setValue(key, date.toISOString())}
     />
   {:else if isRelationshipParam(parameter)}
@@ -1014,6 +1036,7 @@
         disabled={!searchEntities || !editable || fieldDisabled}
         loading={(referenceLoading[key] ?? false) || parameter.loading === true}
         error={fieldError}
+        help={fieldHelp}
         {noResultsLabel}
         {searchingLabel}
         requiredLabel={requiredLabel}
@@ -1030,6 +1053,7 @@
         disabled={!searchEntities || !editable || fieldDisabled}
         loading={(referenceLoading[key] ?? false) || parameter.loading === true}
         error={fieldError}
+        help={fieldHelp}
         {noResultsLabel}
         {searchingLabel}
         onsearch={(query: string) => handleReferenceSearch(parameter, query)}
@@ -1095,6 +1119,8 @@
         <p class="afr-file-error" role="alert">{fileError[key]}</p>
       {:else if fieldError}
         <p class="afr-file-error" role="alert">{fieldError}</p>
+      {:else if fieldHelp}
+        <span class="afr-param-help">{fieldHelp}</span>
       {/if}
     </div>
   {:else if kind === "geometry"}
@@ -1126,6 +1152,7 @@
         {layers}
         {onoutofbounds}
         error={fieldError ?? plan.error ?? geoError}
+        help={fieldHelp}
         label={String(parameter.label ?? key)}
         center={mapInitialCenter(parameter)}
         searchProviderUrl={geocoderFor(parameter)}
@@ -1140,6 +1167,7 @@
         {boundary}
         {layers}
         error={fieldError ?? plan.error ?? geoError}
+        help={fieldHelp}
         label={String(parameter.label ?? key)}
         center={mapInitialCenter(parameter)}
         searchProviderUrl={geocoderFor(parameter)}
@@ -1162,6 +1190,7 @@
       {layers}
       {onoutofbounds}
       error={fieldError ?? geoError}
+      help={fieldHelp}
       label={String(parameter.label ?? key)}
       center={mapInitialCenter(parameter) ??
         (Array.isArray(parameter.default_value)
@@ -1182,6 +1211,7 @@
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
+      help={fieldHelp}
       oninput={(event: Event) => setValue(key, (event.target as HTMLInputElement).value)}
       aria-required={ariaRequired}
     />
@@ -1409,6 +1439,13 @@
     font-family: var(--input-font);
     font-size: var(--input-font-size);
     color: var(--color-text);
+  }
+
+  .afr-param-help {
+    display: block;
+    font-family: var(--input-help-font);
+    font-size: var(--input-help-size);
+    color: var(--input-help-color);
   }
 
   .afr-file-current-hint {
