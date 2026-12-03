@@ -557,11 +557,31 @@
    *  `address`, the picker's resolved address (search pick or reverse
    *  geocode) fills it — tracking the pin; the person can still edit the
    *  field afterwards (a later pin overwrites). Shape-mode pickers never
-   *  call it: a search there only pans the map. */
+   *  call it: a search there only pans the map.
+   *  OPT-OUT (atelier#2905, D38): a parameter keyed `address` that declares
+   *  `fill_from_map: false` is the person's own words (e.g. an address "as the
+   *  person said it"), so the map never writes it — not on a pick, not on a
+   *  click, and never over what they typed. No flag → fills, as before. */
   function fillSiblingAddress(displayName: string) {
-    if (renderedParameters.some((p) => parameterKey(p) === "address")) {
+    const sibling = renderedParameters.find((p) => parameterKey(p) === "address");
+    if (sibling && !optsOutOfMapFill(sibling)) {
       setValue("address", displayName);
     }
+  }
+
+  /** `fill_from_map: false` in either shape a parameter carries it: top-level
+   *  (a form contract's field summary, copied there like `hint`) or under
+   *  `ui_schema` (a declared action's raw parameter, as the sheet declares
+   *  it). */
+  function optsOutOfMapFill(parameter: Entity): boolean {
+    if (parameter.fill_from_map === false) return true;
+    const uiSchema = parameter.ui_schema;
+    return (
+      !!uiSchema &&
+      typeof uiSchema === "object" &&
+      !Array.isArray(uiSchema) &&
+      (uiSchema as Record<string, unknown>).fill_from_map === false
+    );
   }
 
   function setValue(key: string, value: unknown) {

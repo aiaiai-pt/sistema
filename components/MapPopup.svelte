@@ -26,7 +26,7 @@
 </script>
 
 {#if visible}
-  <div class="map-popup {className}" {...rest}>
+  <div class="map-popup {className}" class:map-popup-closable={!!onclose} {...rest}>
     <div class="map-popup-content">
       {#if children}{@render children()}{/if}
     </div>
@@ -61,10 +61,17 @@
     line-height: var(--type-body-sm-line-height);
   }
 
+  /* The close button sits over the top inline-end corner: the content keeps
+     clear of it (its width plus its inset), so a title never runs under the
+     "×" (atelier#2905). */
+  .map-popup-closable .map-popup-content {
+    padding-inline-end: calc(var(--icon-size-md) + var(--space-2xs));
+  }
+
   .map-popup-close {
     position: absolute;
     top: var(--space-2xs);
-    right: var(--space-2xs);
+    inset-inline-end: var(--space-2xs);
     display: flex;
     align-items: center;
     justify-content: center;

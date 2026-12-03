@@ -35,6 +35,8 @@
     color: var(--nav-section-color);
     padding: var(--space-sm) var(--space-sm) var(--space-xs);
     margin-top: var(--nav-section-margin-top);
+    /* Keeps its height in an overflowing (scrolling) nav, as items do. */
+    flex-shrink: 0;
   }
 
   .nav-section:first-child {

@@ -30,9 +30,11 @@
   import { createTileLayer, createMapStyles, createOverlayLayers, clusterFeatureStyle, clusterTooltipLabel, popupCenter, watchTheme, renderMapError } from './map-utils.js';
 
   let {
-    /** @type {{ id: string, lon: number, lat: number, label?: string, pin?: string, active?: boolean, [key: string]: any }[]}
+    /** @type {{ id: string, lon: number, lat: number, label?: string, pin?: string, active?: boolean, color?: string, [key: string]: any }[]}
      *  `pin`: text drawn as the marker (a price, a time). `active`: draw
-     *  that pin in the active style (chosen, saved, current). */
+     *  that pin in the active style (chosen, saved, current). `color`: a
+     *  CSS colour (a token such as `var(--color-info)`) filling that plain
+     *  marker's dot, e.g. its state's colour; unset → --map-marker-fill. */
     markers = [],
     /** @type {[number, number] | undefined} — initial center [lon, lat].
      *  Omit to auto-FIT the markers' extent (the right default for "show
@@ -297,6 +299,13 @@
         map.getView().fit(ext, { padding: [48, 48, 48, 48], maxZoom: 15 });
       }
 
+      /** Whether `feature` is the open popup's marker, or a pile holding it. */
+      const showsOpenPopup = (feature) => {
+        if (!popup || !selected) return false;
+        const clustered = feature.get('features');
+        return !!clustered?.some((f) => f.get('markerData')?.id === selected.id);
+      };
+
       // Hover: show tooltip
       map.on('pointermove', (evt) => {
         const feature = map?.forEachFeatureAtPixel(evt.pixel, f => f);
@@ -308,7 +317,10 @@
 
         if (container) container.style.cursor = 'pointer';
 
-        const label = clusterTooltipLabel(feature);
+        // The marker whose popup is open (or the pile it sits in) already
+        // shows its card: a tooltip there would sit under the popup
+        // (atelier#2905).
+        const label = showsOpenPopup(feature) ? null : clusterTooltipLabel(feature);
         if (label == null) {
           tooltipEl.style.display = 'none';
           return;
@@ -330,6 +342,9 @@
         if (!data) return;
         if (popup) {
           selected = data;
+          // The pointer is still on the pin: its hover tooltip would stay up
+          // under the popup.
+          tooltipEl.style.display = 'none';
           if (coords) {
             _popupOverlay?.setPosition(coords);
             // Fly TO the clicked marker: animate the view so the marker and

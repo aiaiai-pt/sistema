@@ -6,6 +6,59 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.66.0] — 2026-12-03
+
+### Added
+
+- **`ActionFormRenderer`: a parameter can opt out of the sibling-address fill.** A parameter
+  keyed `address` that declares `fill_from_map: false` is never written by the map: not by a
+  search pick, not by a map click's reverse geocode, and never over what the person typed.
+  Both shapes count: top-level on the parameter (a form contract's field summary) and
+  `ui_schema.fill_from_map` (a declared action's raw parameter). Without the flag (or with
+  `fill_from_map: true`) the convention is unchanged. Atelier A5
+  keys the statement's address "as the person said it" `address`; the geocoder's text was
+  saved as the person's own words, and a pin placed after typing overwrote them (atelier#2905,
+  owner ruling D38).
+- **`MapCluster` markers take their own `color`.** A marker's `color` (any CSS colour
+  expression, a token such as `var(--color-info)` included) fills that plain marker's dot,
+  resolved against the map and re-resolved on a theme change; new map style `markerOf(color)`.
+  No `color`, or one that resolves to nothing visible, keeps `--map-marker-fill`. Pins (`pin`
+  text) and clusters of many are unchanged. A per-marker `color` now wins over a host's
+  `--map-marker-fill` override for that marker.
+
+### Fixed
+
+- **`GeoSearch` options are the address alone.** Each result showed its raw OpenStreetMap
+  feature type (`type`, or `class` when the type is `yes`) as a second line: always English,
+  an enum value ("pedestrian", "city"). The forward-search options and the reverse-geocoded
+  entry now carry the address only (atelier#2905).
+- **`GeoSearch` reverse-geocodes at the endpoint beside its `/search`.** It built the reverse
+  URL by replacing the FIRST `/search` in the geocoder URL, so a route such as
+  `/bff/search_app/public/geocoder/search` reverse-geocoded at
+  `/bff/reverse_app/public/geocoder/search`, and a host named `search.example` became
+  `reverse.example`. Only a trailing `/search` segment becomes `/reverse` (atelier#2905).
+- **`MapCluster` drew every marker in one colour.** It never read a marker's `color`, so
+  Atelier's "New" occurrence pin was the accent while its "New" badge is blue (atelier#2905).
+- **`MapCluster`'s hover tooltip stayed up under an open popup.** Clicking a pin opened its
+  popup and left the tooltip shown beneath it (its text stuck out on both sides of the card),
+  and every move over the pin showed it again. Opening a popup hides the tooltip; while it is
+  open, hovering that marker, or the pile it sits in, keeps the tooltip hidden; other markers
+  keep theirs, and the marker's tooltip returns once the popup closes (atelier#2905).
+- **Sidebar items squashed when the nav overflows.** `.sidebar-nav` is a scrolling flex column,
+  and neither `SidebarItem` nor `SidebarSection` set `flex-shrink: 0`, so with more items than
+  fit every row shrank to its text before the nav scrolled (rows at about 19 px instead of
+  `--nav-item-height`). Both now keep their height and the nav scrolls (atelier#2905).
+- **`MapPopup`'s close button sat over the title.** It is positioned at the top inline-end
+  corner and the content reserved no room for it, so the "×" covered the title's last letter.
+  With `onclose`, the content now keeps clear of the button (its width plus its inset) on the
+  inline-end side, and the button sits at `inset-inline-end`, so right-to-left popups match.
+  Without `onclose` the content keeps its full width (atelier#2905).
+- **`MapDisplay` carries the tile attribution and a zoom control.** It built its map with
+  `controls: []`, so a read-only OSM map showed no "© OpenStreetMap contributors" notice (OSM's
+  tile policy requires it) and no zoom buttons. It now keeps OpenLayers' default controls, as
+  `MapPicker`, `MapCluster` and `MapHeatmap` do. Consumers already import `ol/ol.css` for those
+  (atelier#2905).
+
 ## [0.65.0] — 2026-12-03
 
 ### Added
