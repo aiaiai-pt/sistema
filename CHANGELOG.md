@@ -39,6 +39,11 @@ feat → MINOR, breaking → MAJOR.
   and neither `SidebarItem` nor `SidebarSection` set `flex-shrink: 0`, so with more items than
   fit every row shrank to its text before the nav scrolled (rows at about 19 px instead of
   `--nav-item-height`). Both now keep their height and the nav scrolls (atelier#2905).
+- **`MapPopup`'s close button sat over the title.** It is positioned at the top inline-end
+  corner and the content reserved no room for it, so the "×" covered the title's last letter.
+  With `onclose`, the content now keeps clear of the button (its width plus its inset) on the
+  inline-end side, and the button sits at `inset-inline-end`, so right-to-left popups match.
+  Without `onclose` the content keeps its full width (atelier#2905).
 - **`MapDisplay` carries the tile attribution and a zoom control.** It built its map with
   `controls: []`, so a read-only OSM map showed no "© OpenStreetMap contributors" notice (OSM's
   tile policy requires it) and no zoom buttons. It now keeps OpenLayers' default controls, as
