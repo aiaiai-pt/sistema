@@ -83,7 +83,9 @@
       const result = await resp.json();
       if (result.display_name) {
         value = `${lon},${lat}`;
-        items = [{ value: `${lon},${lat}`, label: result.display_name, description: result.type?.replace(/_/g, ' ') ?? '' }];
+        // The address alone: a raw OSM feature type ('house', 'pedestrian')
+        // is an English enum value, never something to show a person.
+        items = [{ value: `${lon},${lat}`, label: result.display_name }];
         onresolved?.(result.display_name, { source: 'reverse', coords: [lon, lat] });
       }
     } catch {
@@ -123,12 +125,13 @@
         items = [];
         return;
       }
-      /** @type {Array<{lat: string, lon: string, display_name: string, type: string, class: string}>} */
+      /** @type {Array<{lat: string, lon: string, display_name: string}>} */
       const results = await resp.json();
+      // Each option is its address alone. The raw OSM `type`/`class`
+      // ('pedestrian', 'city') is an untranslated enum value (atelier#2905).
       items = results.map((r) => ({
         value: `${r.lon},${r.lat}`,
         label: r.display_name,
-        description: r.type !== 'yes' ? r.type.replace(/_/g, ' ') : r.class.replace(/_/g, ' '),
       }));
     } catch {
       items = [];

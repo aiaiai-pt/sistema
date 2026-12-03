@@ -16,6 +16,13 @@ feat → MINOR, breaking → MAJOR.
   saved as the person's own words, and a pin placed after typing overwrote them (atelier#2905,
   owner ruling D38).
 
+### Fixed
+
+- **`GeoSearch` options are the address alone.** Each result showed its raw OpenStreetMap
+  feature type (`type`, or `class` when the type is `yes`) as a second line: always English,
+  an enum value ("pedestrian", "city"). The forward-search options and the reverse-geocoded
+  entry now carry the address only (atelier#2905).
+
 ## [0.65.0] — 2026-12-03
 
 ### Added
