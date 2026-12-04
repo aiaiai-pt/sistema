@@ -223,6 +223,10 @@
     dropLabel?: string;
     /** Default section heading when no section label is declared. */
     defaultSectionLabel?: string;
+    /** atelier#2838 — the address search box's placeholder on every map
+     *  field (`geometry` in point or shape mode, legacy `geo`): MapPicker's
+     *  `searchPlaceholder`. */
+    mapSearchPlaceholder?: string;
     /** A11y hint shown when the submit button is disabled because required
      *  fields are empty. Rendered as a polite `role="status"` so screen
      *  readers announce why the form cannot be submitted. */
@@ -276,6 +280,7 @@
     searchingLabel = "Searching…",
     dropLabel = "Drop files here or click to browse",
     defaultSectionLabel = "Details",
+    mapSearchPlaceholder = "Search address or place...",
     requiredFieldsMessage = "Fill in all required fields to submit.",
     unsupportedGeometryLabel = (geometryType: string) =>
       `Unsupported geometry type: ${geometryType}. This field cannot be edited here.`,
@@ -1193,6 +1198,7 @@
         label={String(parameter.label ?? key)}
         center={mapInitialCenter(parameter)}
         searchProviderUrl={geocoderFor(parameter)}
+        searchPlaceholder={mapSearchPlaceholder}
         value={plan.coords ?? undefined}
         onchange={(coords: [number, number]) => setValue(key, lonLatToGeoJsonPoint(coords))}
         onaddress={fillSiblingAddress}
@@ -1208,6 +1214,7 @@
         label={String(parameter.label ?? key)}
         center={mapInitialCenter(parameter)}
         searchProviderUrl={geocoderFor(parameter)}
+        searchPlaceholder={mapSearchPlaceholder}
         geometry={plan.geometry}
         ongeometry={(geometry: unknown) => setValue(key, geometry ?? null)}
         {...geometryLabels}
@@ -1237,6 +1244,7 @@
         ? (values[key] as [number, number])
         : undefined}
       searchProviderUrl={geocoderFor(parameter)}
+      searchPlaceholder={mapSearchPlaceholder}
       onchange={(coords: [number, number]) => setValue(key, coords)}
       onaddress={fillSiblingAddress}
     />

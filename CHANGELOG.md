@@ -11,6 +11,13 @@ feat → MINOR, breaking → MAJOR.
 - **`MapCluster` `pileLabel`** (`(count) => string`, default `` `${count} items here` ``): names the
   chooser a pile of markers opens (below), for a host's language.
 - **`--map-pile-list-max-height`** (240px): the pile chooser's list scrolls past it.
+- **`MapPicker` `searchPlaceholder`; `ActionFormRenderer` `mapSearchPlaceholder`** (atelier#2838
+  RC6, B3-01). The picker's address search box read "Search address or place..." in every
+  language: the placeholder was written into MapPicker, and the renderer could not pass one, so
+  the Atelier console's Portuguese "Ponto" field showed English. MapPicker's `searchPlaceholder`
+  (default the same English) is its GeoSearch placeholder; the renderer's `mapSearchPlaceholder`
+  reaches it on every map field (`geometry` in point or shape mode, legacy `geo`). Unset →
+  today's English.
 - **`ActionFormRenderer` `dateLocale` and `dateFormat`; `DateTimePicker` `dateFormat`**
   (atelier#2838 RC21, B17a-01). The renderer gave its date pickers no locale and no format, and
   DateTimePicker never applied the `displayFormat` it declared, so every form date read

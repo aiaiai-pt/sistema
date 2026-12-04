@@ -89,6 +89,8 @@
     searchProviderUrl = undefined,
     /** @type {[number, number, number, number] | undefined} — viewbox bias for search */
     searchViewbox = undefined,
+    /** @type {string} — the search box's placeholder, in the host's language */
+    searchPlaceholder = 'Search address or place...',
     /** @type {import('./map-utils.js').TileSourceConfig} */
     tileSource = { type: 'osm' },
     /** @type {import('./map-utils.js').OverlayLayerDef[]} — ordered GeoJSON
@@ -630,7 +632,7 @@
 
   {#if search && !disabled}
     <GeoSearch
-      placeholder="Search address or place..."
+      placeholder={searchPlaceholder}
       providerUrl={searchProviderUrl}
       viewbox={searchViewbox}
       onlocation={handleGeoLocation}
