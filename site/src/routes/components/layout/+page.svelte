@@ -23,7 +23,7 @@
 
 	const layoutTokens = [
 		'--separator-color: var(--color-border)',
-		'--separator-thickness: var(--border-width-default)',
+		'--separator-thickness: var(--border-width)',
 		'--list-gap: var(--space-sm)',
 		'--list-border: var(--elevation-border)',
 		'--list-border-radius: var(--radius-md)',

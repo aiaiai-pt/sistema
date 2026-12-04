@@ -18,7 +18,6 @@ import { describe, expect, it } from "vitest";
 const ROOT = join(import.meta.dirname, "..");
 
 const KNOWN: Record<string, string[]> = {
-  "--border-width-default": ["LogViewer.svelte", "components.css"],
   "--color-primary": ["utilities.css"],
   "--color-text-tertiary": ["components.css"],
   // No space step below --space-2xs exists: open, not mapped to a guess.

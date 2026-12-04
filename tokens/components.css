@@ -425,7 +425,7 @@
      ═══════════════════════════════════════════════ */
 
   --separator-color: var(--color-border);
-  --separator-thickness: var(--border-width-default);
+  --separator-thickness: var(--border-width);
 
   /* ═══════════════════════════════════════════════
      PROGRESS
