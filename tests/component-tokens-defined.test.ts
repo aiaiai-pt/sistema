@@ -18,7 +18,6 @@ import { describe, expect, it } from "vitest";
 const ROOT = join(import.meta.dirname, "..");
 
 const KNOWN: Record<string, string[]> = {
-  "--color-primary": ["utilities.css"],
   // No space step below --space-2xs exists: open, not mapped to a guess.
   "--space-3xs": ["ValueSourcePicker.svelte"],
 };
