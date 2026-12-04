@@ -126,7 +126,7 @@
     gap: var(--space-sm);
     align-items: start;
     padding: var(--space-sm) 0;
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: var(--border-width) solid var(--color-border);
   }
 
   .check-answers-term {

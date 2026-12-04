@@ -29,32 +29,21 @@ const KNOWN: Record<string, string[]> = {
     STRICT("{ev.color", "color"),
     STRICT("{ev.color", "color"),
   ],
-  "CallToAction.svelte": [BORDER("border")],
   "CheckAnswers.svelte": [
-    BORDER("border-bottom"),
     SPACE("margin"),
     STRICT("-1px", "margin"),
   ],
-  "Confirmation.svelte": [BORDER("border")],
-  "ConsentManager.svelte": [BORDER("border-top")],
-  "EChart.svelte": [BORDER("border-block-end")],
-  "FaqList.svelte": [BORDER("border-bottom")],
   "LayoutCompactMobile.svelte": [SPACE("gap"), STRICT("2px", "gap")],
   "NotificationBell.svelte": [SPACE("margin-top"), STRICT("6px", "margin-top")],
   "PhaseTimeline.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
-  "RankingBoard.svelte": [BORDER("border")],
-  "ResultsChart.svelte": [BORDER("border-block-end")],
   "SealChip.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
   "SearchInput.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
-  "ServiceFlow.svelte": [BORDER("border"), BORDER("border-top")],
-  "SiteFooter.svelte": [BORDER("border-top")],
   "Status.svelte": [
     'aiaiai/token-roles: Expected "box-shadow" to use a --color-* semantic token or component token',
   ],
   "StatusTimeline.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
   "Testimonial.svelte": [BORDER("border-left")],
   "TextSizeAdjuster.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
-  "VotingWidget.svelte": [BORDER("border")],
 };
 
 let results: stylelint.LintResult[] = [];

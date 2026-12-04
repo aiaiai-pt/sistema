@@ -96,7 +96,7 @@
     flex-direction: column;
     gap: var(--space-lg);
     padding: var(--space-xl);
-    border: 1px solid var(--color-success);
+    border: var(--border-width) solid var(--color-success);
     border-radius: var(--radius-lg);
     background: var(--color-success-subtle);
   }
