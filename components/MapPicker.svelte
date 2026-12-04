@@ -199,6 +199,14 @@
   /** JSON of the geometry last drawn or emitted — an incoming `geometry`
    *  equal to it is our own echo, not an outside change. */
   let _lastGeometryJson = '';
+  /** Point mode: "lon,lat" of the pin on the map ('' when none) — an
+   *  incoming `value` equal to it is our own echo, not an outside change. */
+  let _lastPointKey = '';
+
+  /** @param {[number, number] | null | undefined} coords */
+  function pointKey(coords) {
+    return Array.isArray(coords) ? `${coords[0]},${coords[1]}` : '';
+  }
 
   /** @param {any} feature */
   function setSelected(feature) {
@@ -286,6 +294,34 @@
     untrack(() => renderShapes(g));
   });
 
+  // Point mode: an outside change to `value` (a host moving the pin, e.g. the
+  // Place field showing a picked place or address; an edit form whose record
+  // arrives after mount) redraws the pin and centres on it; an outside
+  // undefined removes it. The mount reads `value` past an `await`, so without
+  // this a later value never reached the map (atelier#2905 D41 #3). The
+  // person's own placements echo back unchanged and are skipped.
+  // FALLBACK (owner may revise): the pin moves by a click or a search pick;
+  // point mode adds no drag (only shape modes have Modify).
+  $effect(() => {
+    const v = value;
+    const map = _map;
+    if (shaped || !map) return;
+    if (pointKey(v) === _lastPointKey) return;
+    untrack(() => renderPoint(map, v));
+  });
+
+  /** Draw the outside `value` as the pin — never emits.
+   *  @param {import('ol/Map.js').default} map
+   *  @param {[number, number] | null | undefined} coords */
+  function renderPoint(map, coords) {
+    if (!_vectorSource || !_Feature || !_Point) return;
+    _lastPointKey = pointKey(coords);
+    _vectorSource.clear();
+    if (!Array.isArray(coords)) return;
+    _vectorSource.addFeature(new _Feature({ geometry: new _Point(fromLonLat(coords)) }));
+    map.getView()?.setCenter(fromLonLat(coords));
+  }
+
   // Bidirectional coords for GeoSearch: search → map, map click → reverse geocode
   let searchCoords = $state(/** @type {[number, number] | undefined} */ (undefined));
   let initialReverseDone = false;
@@ -334,6 +370,7 @@
     if (mode === 'point' && _vectorSource && _Feature && _Point) {
       _vectorSource.clear();
       _vectorSource.addFeature(new _Feature({ geometry: new _Point(fromLonLat([lon, lat])) }));
+      _lastPointKey = pointKey([lon, lat]);
       value = [lon, lat];
       checkBoundary([lon, lat]);
       onchange?.([lon, lat]);
@@ -478,6 +515,7 @@
       if (value && mode === 'point') {
         vectorSource.addFeature(new Feature({ geometry: new Point(fromLonLat(value)) }));
       }
+      _lastPointKey = mode === 'point' ? pointKey(value) : '';
 
       const vectorLayer = new VectorLayer({
         source: vectorSource,
@@ -517,6 +555,7 @@
           if (!geom) return;
           const coords = /** @type {import('ol/geom/Point.js').default} */ (geom).getCoordinates();
           const wgs84 = /** @type {[number, number]} */ (toLonLat(coords));
+          _lastPointKey = pointKey(wgs84);
           value = wgs84;
           handleMapPointPlaced(wgs84[0], wgs84[1]);
           checkBoundary(wgs84);
