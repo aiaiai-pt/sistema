@@ -593,7 +593,7 @@
   .vsp-args {
     margin-inline-start: var(--space-md);
     padding: var(--space-sm);
-    border: var(--border-width) solid var(--color-border-subtle);
+    border: var(--elevation-border);
     border-radius: var(--radius-md);
     background: var(--color-surface-secondary);
     display: flex;
