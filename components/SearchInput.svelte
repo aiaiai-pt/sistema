@@ -53,6 +53,8 @@
     disabled = false,
     /** @type {string} Accessible label (sr-only) */
     label = 'Search',
+    /** @type {string} Accessible label for the clear button */
+    clearLabel = 'Clear search',
     /** @type {string | undefined} */
     id = undefined,
     /** @type {string} */
@@ -209,7 +211,7 @@
       <button
         class="search-clear search-clear-{size}"
         onclick={handleClear}
-        aria-label="Clear search"
+        aria-label={clearLabel}
         tabindex="-1"
         type="button"
       >
