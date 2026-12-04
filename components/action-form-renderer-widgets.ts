@@ -230,6 +230,19 @@ export function mapGeocoderUrl(parameter: {
   return typeof url === "string" && url.trim() !== "" ? url.trim() : undefined;
 }
 
+/** Which parameter a POINT map picker's resolved address fills (search pick
+ *  or the reverse geocode of the person's click), declared per parameter:
+ *  `ui_schema.map.address_field`, the key of a sibling parameter (e.g. a core
+ *  location's `location_full_address`). Absent, blank or not a string →
+ *  `address`, the renderer's original sibling-address convention. */
+export function mapAddressField(parameter: {
+  ui_schema?: unknown;
+  [key: string]: unknown;
+}): string {
+  const field = uiSchemaMap(parameter)?.address_field;
+  return typeof field === "string" && field.trim() !== "" ? field.trim() : "address";
+}
+
 export type StoredFile = { name: string; url?: string };
 
 /** #40 — normalize a file param's stored-current value (the edit form's

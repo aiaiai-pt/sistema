@@ -10,6 +10,17 @@ feat → MINOR, breaking → MAJOR.
 
 ### Added
 
+- **`ActionFormRenderer`: a point picker's `ui_schema.map.address_field`** names the parameter its
+  resolved address fills (atelier#2838 batch 4 `D1:location-create:picked-address-not-kept`). The
+  sibling-address convention filled only a parameter keyed exactly `address`; Atelier's core
+  location keeps its address in `location_full_address`, and the Atelier BFF and console already
+  send `ui_schema.map.address_field: location_full_address` (the a6 assets sheet declares it), so
+  "New location" showed the reverse-geocoded address in the picker's search box and created the
+  place with no address. Declared, the address fills that field instead of `address`; undeclared
+  (absent, blank, not a string) it is `address`, as before. A field the form does not render gets
+  nothing, the person can still edit the filled value, and a declared field with
+  `fill_from_map: false` is never written (0.66.0's opt-out holds). Both point branches
+  (`geometry` point mode, legacy `geo`). Reader: `mapAddressField` (`action-form-renderer-widgets`).
 - **`MapCluster` `pileLabel`** (`(count) => string`, default `` `${count} items here` ``): names the
   chooser a pile of markers opens (below), for a host's language.
 - **`--map-pile-list-max-height`** (240px): the pile chooser's list scrolls past it.

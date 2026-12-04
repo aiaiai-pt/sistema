@@ -56,6 +56,7 @@
     dateToDateOnly,
     geometryFieldPlan,
     lonLatToGeoJsonPoint,
+    mapAddressField,
     mapGeocoderUrl,
     mapInitialCenter,
     storedFileDescriptor,
@@ -571,20 +572,25 @@
   }
 
   /** SIBLING-ADDRESS CONVENTION, shared by every POINT map field (`geo` and
-   *  `geometry` in point mode): when the form also declares a parameter keyed
-   *  `address`, the picker's resolved address (search pick or reverse
-   *  geocode) fills it — tracking the pin; the person can still edit the
-   *  field afterwards (a later pin overwrites). Shape-mode pickers never
-   *  call it: a search there only pans the map.
-   *  OPT-OUT (atelier#2905, D38): a parameter keyed `address` that declares
+   *  `geometry` in point mode): when the form also renders the picker's
+   *  address field — `ui_schema.map.address_field`, else a parameter keyed
+   *  `address` (`mapAddressField`, atelier#2838) — the picker's resolved
+   *  address (search pick or reverse geocode of the person's click) fills it,
+   *  tracking the pin; the person can still edit the field afterwards (a
+   *  later pin overwrites). Shape-mode pickers never call it: a search there
+   *  only pans the map.
+   *  OPT-OUT (atelier#2905, D38): an address field that declares
    *  `fill_from_map: false` is the person's own words (e.g. an address "as the
    *  person said it"), so the map never writes it — not on a pick, not on a
    *  click, and never over what they typed. No flag → fills, as before. */
-  function fillSiblingAddress(displayName: string) {
-    const sibling = renderedParameters.find((p) => parameterKey(p) === "address");
-    if (sibling && !optsOutOfMapFill(sibling)) {
-      setValue("address", displayName);
-    }
+  function fillSiblingAddress(parameter: Entity) {
+    const target = mapAddressField(parameter);
+    return (displayName: string) => {
+      const sibling = renderedParameters.find((p) => parameterKey(p) === target);
+      if (sibling && !optsOutOfMapFill(sibling)) {
+        setValue(target, displayName);
+      }
+    };
   }
 
   /** `fill_from_map: false` in either shape a parameter carries it: top-level
@@ -1201,7 +1207,7 @@
         searchPlaceholder={mapSearchPlaceholder}
         value={plan.coords ?? undefined}
         onchange={(coords: [number, number]) => setValue(key, lonLatToGeoJsonPoint(coords))}
-        onaddress={fillSiblingAddress}
+        onaddress={fillSiblingAddress(parameter)}
       />
     {:else}
       <MapPicker
@@ -1225,7 +1231,8 @@
          [lon, lat] the BFF's GEO_PARSE binding transform turns into a Point.
          The renderer stays generic — geo is just another param type, the
          occurrence/location coupling lives entirely in the ontology binding.
-         The sibling `address` auto-fill is `fillSiblingAddress` (shared with
+         The sibling-address auto-fill (`ui_schema.map.address_field`, else
+         `address`) is `fillSiblingAddress` (shared with
          the geometry point picker above). -->
     <MapPicker
       mode="point"
@@ -1246,7 +1253,7 @@
       searchProviderUrl={geocoderFor(parameter)}
       searchPlaceholder={mapSearchPlaceholder}
       onchange={(coords: [number, number]) => setValue(key, coords)}
-      onaddress={fillSiblingAddress}
+      onaddress={fillSiblingAddress(parameter)}
     />
   {:else}
     <Input
