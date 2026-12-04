@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.68.0] — 2026-12-04
+
 ### Added
 
 - **`MapCluster` `pileLabel`** (`(count) => string`, default `` `${count} items here` ``): names the
