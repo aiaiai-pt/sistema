@@ -20,6 +20,7 @@
   import Select from "./Select.svelte";
   import Tag from "./Tag.svelte";
   import type { Snippet } from "svelte";
+  import type { Locale } from "date-fns";
   import {
     buildActionPayload,
     isPayloadIncluded,
@@ -169,6 +170,16 @@
      *  the host's policy. Unset (and no declaration) → the picker's own
      *  default (public Nominatim), unchanged. */
     geocoderUrl?: string;
+    /** The host's language for `date` and `datetime` fields: a date-fns
+     *  Locale (month and weekday names, week start) forwarded to every
+     *  DatePicker / DateTimePicker. Unset → the pickers' default (enUS). */
+    dateLocale?: Locale;
+    /** How `date` and `datetime` fields display their date: a date-fns
+     *  pattern forwarded to the pickers. `"PP"` is the locale's own medium
+     *  date ("3 Dec 2026", "3 dic 2026"), which no reader can misread the way
+     *  "03/12/2026" is read as 12 March in English. Unset → the DatePicker's
+     *  default (`dd/MM/yyyy`). */
+    dateFormat?: string;
     /** Service-flow wizard (#105 P6): render ONLY the section whose
      *  name (its label, falling back to its key) matches — one screen per
      *  step. The value bag still spans ALL parameters (so answers persist
@@ -248,6 +259,8 @@
     onoutofbounds = undefined,
     geoError = undefined,
     geocoderUrl = undefined,
+    dateLocale = undefined,
+    dateFormat = undefined,
     activeSectionKey = null,
     hideSubmit = false,
     onchange = undefined,
@@ -961,6 +974,8 @@
     <DatePicker
       label={String(parameter.label ?? key)}
       value={dateOnlyToDate(values[key])}
+      locale={dateLocale}
+      displayFormat={dateFormat}
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
@@ -1025,6 +1040,8 @@
     <DateTimePicker
       label={String(parameter.label ?? key)}
       value={datetimeValue(values[key])}
+      locale={dateLocale}
+      {dateFormat}
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}

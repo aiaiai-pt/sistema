@@ -11,6 +11,16 @@ feat → MINOR, breaking → MAJOR.
 - **`MapCluster` `pileLabel`** (`(count) => string`, default `` `${count} items here` ``): names the
   chooser a pile of markers opens (below), for a host's language.
 - **`--map-pile-list-max-height`** (240px): the pile chooser's list scrolls past it.
+- **`ActionFormRenderer` `dateLocale` and `dateFormat`; `DateTimePicker` `dateFormat`**
+  (atelier#2838 RC21, B17a-01). The renderer gave its date pickers no locale and no format, and
+  DateTimePicker never applied the `displayFormat` it declared, so every form date read
+  `dd/MM/yyyy`: the Atelier lifecycle drawer's "Effective date 04/12/2026" beside console dates
+  written "4 Dec 2026", though the console already passed both props. The renderer now forwards
+  `dateLocale` (a date-fns Locale: month and weekday names, week start) and `dateFormat` (a
+  date-fns pattern; `"PP"` is the locale's medium date, "4 Dec 2026") to every `date` and
+  `datetime` field; DateTimePicker forwards `dateFormat` to its DatePicker. All unset → today's
+  display (`dd/MM/yyyy`, enUS). DateTimePicker's `displayFormat` stays accepted and is marked
+  deprecated: it was never applied (the time has its own selects).
 
 ### Fixed
 
