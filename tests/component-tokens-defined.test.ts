@@ -17,10 +17,7 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = join(import.meta.dirname, "..");
 
-const KNOWN: Record<string, string[]> = {
-  // No space step below --space-2xs exists: open, not mapped to a guess.
-  "--space-3xs": ["ValueSourcePicker.svelte"],
-};
+const KNOWN: Record<string, string[]> = {};
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

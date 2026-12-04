@@ -544,7 +544,7 @@
 
   .vsp-required {
     color: var(--color-destructive-text);
-    margin-inline-start: var(--space-3xs);
+    margin-inline-start: var(--space-2xs);
   }
 
   .vsp-row {
