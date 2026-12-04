@@ -159,7 +159,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--color-text-primary);
+    color: var(--color-text);
   }
 
   .results-bar-track {
@@ -180,7 +180,7 @@
   .results-bar-value {
     font-variant-numeric: tabular-nums;
     font-weight: 600;
-    color: var(--color-text-primary);
+    color: var(--color-text);
     white-space: nowrap;
   }
 
@@ -204,12 +204,12 @@
 
   .results-chart-table tbody th {
     font-weight: 400;
-    color: var(--color-text-primary);
+    color: var(--color-text);
   }
 
   .results-chart-table td {
     text-align: end;
     font-variant-numeric: tabular-nums;
-    color: var(--color-text-primary);
+    color: var(--color-text);
   }
 </style>

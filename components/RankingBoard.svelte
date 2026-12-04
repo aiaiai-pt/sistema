@@ -132,7 +132,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--color-text-primary);
+    color: var(--color-text);
   }
 
   .ranking-bar {
@@ -153,7 +153,7 @@
   .ranking-value {
     font-variant-numeric: tabular-nums;
     font-weight: 600;
-    color: var(--color-text-primary);
+    color: var(--color-text);
     white-space: nowrap;
   }
 </style>
