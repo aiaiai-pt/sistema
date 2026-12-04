@@ -45,6 +45,7 @@
     createBoundaryLayer,
     boundaryToRings,
     pointInRings,
+    tileMaxZoom,
     watchTheme,
     renderMapError,
     cssPx,
@@ -577,6 +578,9 @@
         view: new View({
           center: initialCenter,
           zoom,
+          // Never past what the tiles serve: deeper, the base map is a flat
+          // colour (tileMaxZoom, map-utils.js).
+          maxZoom: tileMaxZoom(tileLayer),
         }),
       });
 

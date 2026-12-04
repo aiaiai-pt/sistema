@@ -49,11 +49,12 @@ feat → MINOR, breaking → MAJOR.
 
 ### Fixed
 
-- **`MapCluster` never zooms past what its tiles serve** (atelier#2838 RC12, B13-02). Its View had
-  no `maxZoom`, so OpenLayers' default 28 let a person (and a pile's zoom-per-click) go 9 levels
-  past the OSM tiles' 19: the upscaled base map was one flat colour, no streets, no labels. The
-  view is now capped at the tile source's own max zoom (`tileMaxZoom`, map-utils.js: OSM 19, a
-  Stadia layer's, an `xyz` source's declared `maxZoom`), never widened past OpenLayers' 28.
+- **No map zooms past what its tiles serve** (atelier#2838 RC12, B13-02). `MapCluster`,
+  `MapDisplay`, `MapPicker` and `MapHeatmap` built their Views with no `maxZoom`, so OpenLayers'
+  default 28 let a person (and a pile's zoom-per-click) go 9 levels past the OSM tiles' 19: the
+  upscaled base map was one flat colour, no streets, no labels. Every View is now capped at the
+  tile source's own max zoom (`tileMaxZoom`, map-utils.js: OSM 19, a Stadia layer's, an `xyz`
+  source's declared `maxZoom`), never widened past OpenLayers' 28.
 - **A pile of markers at one place opens every member, not member 0** (atelier#2838 RC12,
   B13-02). `MapCluster` zoomed a pile 2 levels per click until max zoom, then opened
   `clustered[0]`: of three assets in one place, two were unreachable from the map. A cluster

@@ -26,6 +26,7 @@
     createMapStyles,
     createOverlayLayers,
     cssPx,
+    tileMaxZoom,
     watchTheme,
     renderMapError,
   } from './map-utils.js';
@@ -194,6 +195,9 @@
         view: new View({
           center: fromLonLat(center),
           zoom,
+          // Never past what the tiles serve: deeper, the base map is a flat
+          // colour (tileMaxZoom, map-utils.js).
+          maxZoom: tileMaxZoom(tileLayer),
         }),
         // OpenLayers' default controls, as MapPicker, MapCluster and
         // MapHeatmap keep them: the tile source's attribution (OSM's tile
