@@ -23,6 +23,7 @@
 -->
 <script>
   import Combobox from './Combobox.svelte';
+  import { DEFAULT_GEOCODER_URL, forwardGeocode, reverseGeocode } from './geocoder.js';
 
   let {
     /** @type {string | undefined} */
@@ -38,7 +39,7 @@
     /** @type {string} */
     size = 'md',
     /** @type {string} — Nominatim-compatible search endpoint */
-    providerUrl = 'https://nominatim.openstreetmap.org/search',
+    providerUrl = DEFAULT_GEOCODER_URL,
     /** @type {[number, number, number, number] | undefined} — [minLon, minLat, maxLon, maxLat] bias */
     viewbox = undefined,
     /** @type {((lon: number, lat: number, item: { label: string, value: string }) => void) | undefined} */
@@ -69,27 +70,19 @@
     const key = `${coords[0]},${coords[1]}`;
     if (key === lastReversed) return;
     lastReversed = key;
-    reverseGeocode(coords[0], coords[1]);
+    lookupAddress(coords[0], coords[1]);
   });
 
-  async function reverseGeocode(lon, lat) {
+  // The calls themselves live in ./geocoder.js (shared with PlaceField):
+  // the trailing-`/search` → `/reverse` rule and address-only labels.
+  async function lookupAddress(lon, lat) {
     loading = true;
     try {
-      // The endpoint is the URL's LAST path segment: only a trailing `/search`
-      // becomes `/reverse` (a route like /bff/search_app/…/search, or a host
-      // named search.example, kept its first "/search" swapped before).
-      const base = providerUrl.replace(/\/search(\/?)$/, '/reverse$1');
-      const resp = await fetch(`${base}?lon=${lon}&lat=${lat}&format=json`, {
-        headers: { 'Accept': 'application/json' },
-      });
-      if (!resp.ok) return;
-      const result = await resp.json();
-      if (result.display_name) {
+      const displayName = await reverseGeocode(providerUrl, lon, lat);
+      if (displayName) {
         value = `${lon},${lat}`;
-        // The address alone: a raw OSM feature type ('house', 'pedestrian')
-        // is an English enum value, never something to show a person.
-        items = [{ value: `${lon},${lat}`, label: result.display_name }];
-        onresolved?.(result.display_name, { source: 'reverse', coords: [lon, lat] });
+        items = [{ value: `${lon},${lat}`, label: displayName }];
+        onresolved?.(displayName, { source: 'reverse', coords: [lon, lat] });
       }
     } catch {
       // Reverse geocoding failed — leave search bar as-is
@@ -111,31 +104,8 @@
 
   async function fetchResults(query) {
     try {
-      const params = new URLSearchParams({
-        q: query,
-        format: 'json',
-        limit: '6',
-        addressdetails: '1',
-      });
-      if (viewbox) {
-        params.set('viewbox', viewbox.join(','));
-        params.set('bounded', '0'); // bias, not restrict
-      }
-      const resp = await fetch(`${providerUrl}?${params}`, {
-        headers: { 'Accept': 'application/json' },
-      });
-      if (!resp.ok) {
-        items = [];
-        return;
-      }
-      /** @type {Array<{lat: string, lon: string, display_name: string}>} */
-      const results = await resp.json();
-      // Each option is its address alone. The raw OSM `type`/`class`
-      // ('pedestrian', 'city') is an untranslated enum value (atelier#2905).
-      items = results.map((r) => ({
-        value: `${r.lon},${r.lat}`,
-        label: r.display_name,
-      }));
+      const hits = await forwardGeocode(providerUrl, query, { viewbox, limit: 6 });
+      items = hits.map(({ value, label }) => ({ value, label }));
     } catch {
       items = [];
     } finally {
