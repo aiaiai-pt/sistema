@@ -24,11 +24,6 @@ const STRICT = (value: string, prop: string) =>
   `scale-unlimited/declaration-strict-value: Expected variable, function or keyword for "${value}" of "${prop}"`;
 
 const KNOWN: Record<string, string[]> = {
-  "Calendar.svelte": [
-    STRICT("{ev.color", "color"),
-    STRICT("{ev.color", "color"),
-    STRICT("{ev.color", "color"),
-  ],
   "CheckAnswers.svelte": [
     SPACE("margin"),
     STRICT("-1px", "margin"),
