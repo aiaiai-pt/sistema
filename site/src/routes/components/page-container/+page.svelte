@@ -81,7 +81,7 @@
 	</DemoGrid>
 </section>
 
-<TokenRef {tokens} />
+<TokenRef component="PageContainer" file="semantic.css" {tokens} />
 
 <style>
 	.demo-container {

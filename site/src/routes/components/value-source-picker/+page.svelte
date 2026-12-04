@@ -320,4 +320,4 @@
 	</DemoGrid>
 </section>
 
-<TokenRef tokens={tokens} />
+<TokenRef component="ValueSourcePicker" file="semantic.css" tokens={tokens} />
