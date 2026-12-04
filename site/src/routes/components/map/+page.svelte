@@ -363,7 +363,7 @@
 				geocoderViewbox={lisbonViewbox}
 				center={[-9.145, 38.725]}
 				zoom={13}
-				onchange={(next, cause) => {
+				onchange={(next: PlaceValue, cause: string) => {
 					placeValue = next;
 					placeCause = cause;
 				}}
@@ -381,7 +381,7 @@
 				geocoderViewbox={lisbonViewbox}
 				center={[-9.145, 38.725]}
 				zoom={13}
-				onchange={(next) => (degradedValue = next)}
+				onchange={(next: PlaceValue) => (degradedValue = next)}
 				data-testid="place-field-degraded"
 			/>
 			<code class="type-data geometry-readout" data-testid="readout-place-degraded">{JSON.stringify(degradedValue)}</code>
