@@ -543,7 +543,7 @@
   }
 
   .vsp-required {
-    color: var(--color-text-error);
+    color: var(--color-destructive-text);
     margin-inline-start: var(--space-3xs);
   }
 
