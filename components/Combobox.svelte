@@ -12,6 +12,16 @@
     bind:value={selected}
   />
 
+  @example Free text: the input keeps the person's own words across a pick
+  <Combobox
+    freeText
+    bind:query={typed}
+    items={[{ value: 'p1', label: 'Rua do Carmo', group: 'Places' }]}
+    groupNotes={{ Addresses: 'Addresses could not be searched.' }}
+    onsearch={search}
+    onchange={choose}
+  />
+
   @example With groups and descriptions
   <Combobox
     label="NODE TYPE"
@@ -61,6 +71,23 @@
     searchingLabel = 'Searching…',
     /** @type {string} — shown when the filtered list is empty */
     noResultsLabel = 'No results found',
+    /** @type {boolean} — the input shows `query` (the person's own text) at
+     *  all times: a pick neither replaces nor clears it, and closing the list
+     *  keeps it. `onsearch` then fires on typing only, never for a `query`
+     *  set from outside. Off (default): a pick clears the query and the
+     *  closed input shows the picked item's label. */
+    freeText = false,
+    /** @type {string} — the input's text (bindable). With `freeText` it is
+     *  what the input shows; without, it is the transient search text. */
+    query = $bindable(''),
+    /** @type {Record<string, string> | undefined} — per group name, a muted,
+     *  non-selectable line under that group's heading (e.g. "Places could
+     *  not be searched"). A group with a note and no items still shows,
+     *  before the groups that have items. */
+    groupNotes = undefined,
+    /** @type {string | undefined} — more element ids for the input's
+     *  `aria-describedby`, after the help/error line's. */
+    describedby = undefined,
     /** @type {string} */
     class: className = '',
     ...rest
@@ -75,11 +102,13 @@
   let anchorEl = $state();
 
   let open = $state(false);
-  let query = $state('');
   let activeIndex = $state(-1);
 
   const hintId = $derived(`${comboboxId}-hint`);
   const hasHint = $derived(!!error || !!help);
+  const describedBy = $derived(
+    [hasHint ? hintId : '', describedby ?? ''].filter(Boolean).join(' ') || undefined,
+  );
 
   // Selected item label for display
   const selectedItem = $derived(items.find(i => i.value === value));
@@ -87,14 +116,26 @@
   // Debounced onsearch dispatch
   let _searchTimer = 0;
   $effect(() => {
-    // Subscribe to query changes; only fire if onsearch is set
+    // Subscribe to query changes; only fire if onsearch is set. With
+    // `freeText` the query can arrive from outside (a stored address), which
+    // is not a search: `scheduleTypedSearch` fires on typing instead.
     const q = query;
-    if (!onsearch) return;
+    if (!onsearch || freeText) return;
     clearTimeout(_searchTimer);
     if (!q) return;
     _searchTimer = /** @type {any} */ (setTimeout(() => onsearch(q), 300));
     return () => clearTimeout(_searchTimer);
   });
+
+  /** @param {string} q */
+  function scheduleTypedSearch(q) {
+    if (!onsearch) return;
+    clearTimeout(_searchTimer);
+    if (!q) return;
+    _searchTimer = /** @type {any} */ (setTimeout(() => onsearch(q), 300));
+  }
+
+  $effect(() => () => clearTimeout(_searchTimer));
 
   // Filter items by query — skip when onsearch is set (parent controls items)
   const filtered = $derived.by(() => {
@@ -119,6 +160,11 @@
     return groups;
   });
 
+  // Groups that have a note but no items: shown first, heading + note.
+  const noteOnlyGroups = $derived(
+    groupNotes ? Object.keys(groupNotes).filter((name) => name && !grouped.has(name)) : [],
+  );
+
   // Precompute index map for O(1) lookup in grouped render loop
   const filteredIndexMap = $derived(new Map(filtered.map((item, i) => [item, i])));
 
@@ -127,7 +173,7 @@
    */
   function selectItem(item) {
     value = item.value;
-    query = '';
+    if (!freeText) query = '';
     open = false;
     onchange?.(item.value);
     inputEl?.focus();
@@ -187,7 +233,7 @@
   }
 
   function handlePopoverClose() {
-    query = '';
+    if (!freeText) query = '';
     activeIndex = -1;
   }
 
@@ -226,11 +272,15 @@
     aria-controls={listboxId}
     aria-activedescendant={activeIndex >= 0 ? `${comboboxId}-option-${activeIndex}` : undefined}
     aria-invalid={error ? true : undefined}
-    aria-describedby={hasHint ? hintId : undefined}
+    aria-describedby={describedBy}
     {placeholder}
     {disabled}
-    value={open ? query : (selectedItem?.label ?? '')}
-    oninput={(e) => { query = /** @type {HTMLInputElement} */ (e.currentTarget).value; handleInput(); }}
+    value={freeText || open ? query : (selectedItem?.label ?? '')}
+    oninput={(e) => {
+      query = /** @type {HTMLInputElement} */ (e.currentTarget).value;
+      if (freeText) scheduleTypedSearch(query);
+      handleInput();
+    }}
     onkeydown={handleKeydown}
     onfocus={handleFocus}
     autocomplete="off"
@@ -253,14 +303,25 @@
         <li class="combobox-empty" role="option" aria-selected="false" aria-disabled="true">
           {searchingLabel}
         </li>
-      {:else if filtered.length === 0}
+      {:else if filtered.length === 0 && noteOnlyGroups.length === 0}
         <li class="combobox-empty" role="option" aria-selected="false" aria-disabled="true">
           {noResultsLabel}
         </li>
       {:else}
+        {#each noteOnlyGroups as group}
+          <li class="combobox-group" role="presentation">{group}</li>
+          <li class="combobox-empty combobox-note" role="option" aria-selected="false" aria-disabled="true">
+            {groupNotes?.[group]}
+          </li>
+        {/each}
         {#each [...grouped.entries()] as [group, groupItems]}
           {#if group}
             <li class="combobox-group" role="presentation">{group}</li>
+          {/if}
+          {#if group && groupNotes?.[group]}
+            <li class="combobox-empty combobox-note" role="option" aria-selected="false" aria-disabled="true">
+              {groupNotes[group]}
+            </li>
           {/if}
           {#each groupItems as item}
             {@const idx = filteredIndexMap.get(item) ?? -1}
