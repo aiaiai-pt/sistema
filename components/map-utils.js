@@ -83,6 +83,8 @@ export async function createTileLayer(config) {
  *   — a label drawn as the marker itself (a price, a time, a short name),
  *   from the --map-pin-* tokens; `active` uses the --map-pin-active-* set
  * @property {() => void} refresh — re-read CSS tokens, mutate styles in place
+ * @property {() => number} clusterMaxRadius — the radius, px, of the largest
+ *   cluster bubble at the current tokens (see clusterBubbleRadius)
  */
 
 /**
@@ -225,7 +227,7 @@ export async function createMapStyles(el) {
 
     const style = new Style({
       image: new CircleStyle({
-        radius: clusterBaseRadiusVal + Math.min(size, 20),
+        radius: clusterBubbleRadius(clusterBaseRadiusVal, size),
         fill: new Fill({ color: clusterFillColor }),
       }),
       text: new Text({
@@ -333,7 +335,16 @@ export async function createMapStyles(el) {
     markerColorCache.clear();
   }
 
-  return { marker, markerOf, polygon, selection, cluster, pin, refresh };
+  return {
+    marker,
+    markerOf,
+    polygon,
+    selection,
+    cluster,
+    pin,
+    refresh,
+    clusterMaxRadius: () => clusterBubbleRadius(clusterBaseRadiusVal, Infinity),
+  };
 }
 
 // ─── Read-only geometry (MapDisplay `geometry`, atelier#2838) ────
@@ -702,6 +713,51 @@ export async function createOverlayLayers(defs, styles) {
 }
 
 // ─── Clustered marker style ──────────────────────────────────────
+
+/** How many px a cluster bubble grows past `--map-cluster-radius`: one per
+ *  member, up to this many. */
+export const CLUSTER_RADIUS_GROWTH = 20;
+
+/**
+ * The radius, px, of the bubble drawn for a cluster of `size` markers:
+ * the `--map-cluster-radius` token plus one px per member, capped at
+ * CLUSTER_RADIUS_GROWTH.
+ *
+ * @param {number} baseRadius — `--map-cluster-radius`, px
+ * @param {number} size — the cluster's member count
+ * @returns {number}
+ */
+export function clusterBubbleRadius(baseRadius, size) {
+  return baseRadius + Math.min(size, CLUSTER_RADIUS_GROWTH);
+}
+
+/**
+ * The OpenLayers Cluster source's `distance` and `minDistance` for a map
+ * whose largest bubble has radius `maxRadius`, chosen so that no two bubbles
+ * can overlap.
+ *
+ * OpenLayers seeds each cluster at a marker no other cluster took and
+ * gathers the markers within `distance` px of it on either axis, so two
+ * seeds are always more than `distance` apart. It then draws the bubble
+ * between the members' centroid and the seed: at the seed when
+ * `minDistance` equals `distance`, at the centroid when it is 0. A centroid
+ * lies within `distance` of its seed, so a bubble sits at most
+ * (1 - minDistance / distance) x distance from its seed, and two bubbles are
+ * more than 2 x minDistance - distance apart. That must cover two of the
+ * largest bubbles (2 x maxRadius):
+ *
+ * - `distance` is at least 2 x maxRadius (a wider request is kept);
+ * - `minDistance` is maxRadius + distance / 2, capped at `distance` (at the
+ *   floor the bubble sits on its seed; wider, it keeps some of the centroid).
+ *
+ * @param {number} distance — the clustering distance the consumer asked for, px
+ * @param {number} maxRadius — the largest bubble's radius, px
+ * @returns {{ distance: number, minDistance: number }}
+ */
+export function clusterSpacing(distance, maxRadius) {
+  const spaced = Math.max(Number(distance) || 0, 2 * maxRadius);
+  return { distance: spaced, minDistance: Math.min(spaced, maxRadius + spaced / 2) };
+}
 
 /**
  * Decide how one feature of the cluster layer is drawn.

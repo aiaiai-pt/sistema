@@ -27,7 +27,7 @@
   import { tick } from 'svelte';
   import { fromLonLat } from 'ol/proj.js';
   import { boundingExtent } from 'ol/extent.js';
-  import { createTileLayer, createMapStyles, createOverlayLayers, clusterFeatureStyle, clusterTooltipLabel, popupCenter, watchTheme, renderMapError } from './map-utils.js';
+  import { createTileLayer, createMapStyles, createOverlayLayers, clusterFeatureStyle, clusterSpacing, clusterTooltipLabel, popupCenter, watchTheme, renderMapError } from './map-utils.js';
 
   let {
     /** @type {{ id: string, lon: number, lat: number, label?: string, pin?: string, active?: boolean, color?: string, [key: string]: any }[]}
@@ -43,7 +43,9 @@
     center = undefined,
     /** @type {number} */
     zoom = 6,
-    /** @type {number} — cluster distance in pixels */
+    /** @type {number} — cluster distance in pixels. Floored at the largest
+     *  bubble's diameter (2 x (--map-cluster-radius + 20)), so bubbles never
+     *  overlap; see `clusterSpacing` in map-utils.js. */
     distance = 40,
     /** @type {import('./map-utils.js').TileSourceConfig} */
     tileSource = { type: 'osm' },
@@ -209,7 +211,10 @@
       });
 
       const vectorSource = new VectorSource({ features });
-      const clusterSource = new Cluster({ distance, source: vectorSource });
+      const clusterSource = new Cluster({
+        ...clusterSpacing(distance, styles.clusterMaxRadius()),
+        source: vectorSource,
+      });
 
       // Store refs for reactive effects
       _vectorSource = vectorSource;
@@ -411,8 +416,16 @@
         });
       }
 
+      // A theme can change --map-cluster-radius: re-space the clusters for
+      // the new bubble size.
+      const respace = () => {
+        const spacing = clusterSpacing(distance, styles.clusterMaxRadius());
+        clusterSource.setDistance(spacing.distance);
+        clusterSource.setMinDistance(spacing.minDistance);
+      };
       disposeTheme = watchTheme(() => {
         styles.refresh();
+        respace();
         clusterSource.changed();
       });
       // Pins are drawn on canvas with the token font. If the web font was

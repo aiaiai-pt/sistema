@@ -6,6 +6,19 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`MapCluster` bubbles never overlap** (atelier#2838 RC13, `D7:dashboard-map:overlapping-clusters`). A
+  bubble's radius is `--map-cluster-radius` plus one px per member up to 20 (36 px at the shipped
+  token, a 72 px disc), but markers clustered at 40 px and each bubble sat at its members'
+  centroid, so neighbouring counts merged into one blob. The Cluster source now gets
+  `clusterSpacing(distance, maxRadius)`: `distance` is floored at the largest bubble's diameter
+  (a wider request is kept) and `minDistance` holds each bubble near its seed marker, which
+  OpenLayers keeps more than `distance` apart, so two bubbles are always at least two radii apart
+  (proved over the real OL Cluster in `tests/map-cluster-spacing.test.ts`). It is re-derived on a
+  theme change. This changes every consumer's map on purpose: the overlap was the defect for
+  everyone; a bubble now sits at or near its first member rather than at the centroid.
+
 ## [0.66.0] — 2026-12-03
 
 ### Added
