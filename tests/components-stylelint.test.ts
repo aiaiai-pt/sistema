@@ -42,7 +42,6 @@ const KNOWN: Record<string, string[]> = {
     'aiaiai/token-roles: Expected "box-shadow" to use a --color-* semantic token or component token',
   ],
   "StatusTimeline.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
-  "Testimonial.svelte": [BORDER("border-left")],
   "TextSizeAdjuster.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
 };
 
