@@ -19,7 +19,6 @@ const ROOT = join(import.meta.dirname, "..");
 
 const KNOWN: Record<string, string[]> = {
   "--color-primary": ["utilities.css"],
-  "--color-text-tertiary": ["components.css"],
   // No space step below --space-2xs exists: open, not mapped to a guess.
   "--space-3xs": ["ValueSourcePicker.svelte"],
 };
