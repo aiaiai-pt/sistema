@@ -1,5 +1,5 @@
-// Every custom property a component reads with no fallback must be defined:
-// in tokens/, or set by the package itself. An undefined one makes its whole
+// Every custom property a component or a tokens file reads with no fallback
+// must be defined: in tokens/, or set by the package itself. An undefined one makes its whole
 // declaration invalid at computed-value time, so the property silently falls
 // back: a `border` shorthand loses its border, a `color` inherits. Stylelint's
 // token rule only checks that a value IS a var(), not that the var exists.
@@ -18,9 +18,11 @@ import { describe, expect, it } from "vitest";
 const ROOT = join(import.meta.dirname, "..");
 
 const KNOWN: Record<string, string[]> = {
-  "--border-width-default": ["LogViewer.svelte"],
+  "--border-width-default": ["LogViewer.svelte", "components.css"],
+  "--color-primary": ["utilities.css"],
   "--color-text-error": ["ValueSourcePicker.svelte"],
   "--color-text-primary": ["RankingBoard.svelte", "ResultsChart.svelte"],
+  "--color-text-tertiary": ["components.css"],
   "--shadow-md": ["MegaMenu.svelte", "ServiceNavigation.svelte"],
   "--space-3xs": ["ValueSourcePicker.svelte"],
   "--type-body-sm-line-height": ["MapPopup.svelte"],
@@ -55,7 +57,9 @@ for (const f of componentFiles) {
 
 let reads = 0;
 const undefinedTokens: Record<string, string[]> = {};
-for (const f of componentFiles) {
+// A tokens file's own reads count too: a component token aliasing an
+// undefined semantic one breaks every component that uses it.
+for (const f of [...componentFiles, ...tokenFiles]) {
   const name = f.split("/").pop()!;
   for (const m of readFileSync(f, "utf8").matchAll(
     /var\(\s*(--[a-zA-Z0-9-]+)\s*([,)])/g,
@@ -68,13 +72,13 @@ for (const f of componentFiles) {
 }
 for (const files of Object.values(undefinedTokens)) files.sort();
 
-describe("tokens the components read are defined", () => {
+describe("tokens the components and tokens files read are defined", () => {
   it("finds the definitions and reads it is meant to police", () => {
     expect(defined.size).toBeGreaterThan(500);
     expect(reads).toBeGreaterThan(1000);
   });
 
-  it("no component reads an undefined token, beyond the known defects", () => {
+  it("nothing reads an undefined token, beyond the known defects", () => {
     expect(undefinedTokens).toEqual(KNOWN);
   });
 });
