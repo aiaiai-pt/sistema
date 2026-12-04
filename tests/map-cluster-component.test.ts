@@ -279,6 +279,18 @@ describe("MapCluster co-located pile", () => {
     expect(chooser(t)?.textContent).toContain("2 neste local");
   });
 
+  it("names the chooser's close button in the consumer's words", async () => {
+    const { t, map } = await render({
+      markers: [PUMP_A, PUMP_B],
+      onclick: vi.fn(),
+      closeLabel: "Fechar",
+    });
+    map.click(clusterFeature([PUMP_A, PUMP_B]));
+    expect(t.querySelector(".map-cluster-pile .map-popup-close")?.getAttribute("aria-label")).toBe(
+      "Fechar",
+    );
+  });
+
   it("closes the chooser on Escape", async () => {
     const { t, map } = await render({ markers: [PUMP_A, PUMP_B], onclick: vi.fn() });
     map.click(clusterFeature([PUMP_A, PUMP_B]));

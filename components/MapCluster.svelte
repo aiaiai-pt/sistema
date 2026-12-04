@@ -78,6 +78,10 @@
     /** @type {(count: number) => string} — names the chooser a pile of
      *  markers at one place opens (lists every member to pick from). */
     pileLabel = (count) => `${count} items here`,
+    /** @type {string} — the pile chooser's close button, in the host's
+     *  language (MapPopup `closeLabel`). A `popup` snippet composes its own
+     *  MapPopup and names its close button there. */
+    closeLabel = 'Close',
     /** @type {string} */
     height = '100%',
     /** @type {string} */
@@ -517,7 +521,7 @@
 {#if popup || onclick}
   <div bind:this={popupEl} class="map-cluster-popup">
     {#if pile}
-      <MapPopup visible onclose={closePopup} class="map-cluster-pile">
+      <MapPopup visible onclose={closePopup} {closeLabel} class="map-cluster-pile">
         <p id={pileHeadingId} class="map-cluster-pile-heading">{pileLabel(pile.length)}</p>
         <ul class="map-cluster-pile-list" aria-labelledby={pileHeadingId}>
           {#each pile as marker}

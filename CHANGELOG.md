@@ -10,6 +10,11 @@ feat → MINOR, breaking → MAJOR.
 
 ### Added
 
+- **`MapPopup` `closeLabel`; `MapCluster` `closeLabel`** (atelier#2838 batch 5). MapPopup named its
+  close button "Close" in every language, so every map popup (a host's marker card, MapCluster's
+  pile chooser) announced English on a Portuguese page. `closeLabel` (default "Close", as Modal and
+  SealChip) names it; MapCluster forwards its own `closeLabel` to the pile chooser. A `popup`
+  snippet composes its own MapPopup and passes `closeLabel` there. MapPicker renders no popup.
 - **`ActionFormRenderer`: a point picker's `ui_schema.map.address_field`** names the parameter its
   resolved address fills (atelier#2838 batch 4 `D1:location-create:picked-address-not-kept`). The
   sibling-address convention filled only a parameter keyed exactly `address`; Atelier's core
