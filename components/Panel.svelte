@@ -38,7 +38,7 @@
     /** @type {boolean} */
     open = false,
     /** @type {string | undefined} */
-    title,
+    title = undefined,
     /** @type {Width} */
     width = 'default',
     /** @type {Side} */
@@ -56,7 +56,7 @@
     /** @type {boolean} When false, body doesn't scroll — children manage their own overflow. */
     scrollBody = true,
     /** @type {(() => void) | undefined} */
-    onclose,
+    onclose = undefined,
     /** @type {string} */
     class: className = '',
     /** @type {import('svelte').Snippet | undefined} */

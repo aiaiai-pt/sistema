@@ -135,7 +135,7 @@
 
 	{#if showPersistentPanel}
 		<div style="display: flex; border: var(--elevation-border); border-radius: var(--radius-md); overflow: hidden; height: 240px; margin-top: var(--space-md);">
-			<Panel open persistent side="left" width="narrow" title="History" onclose={() => showPersistentPanel = false}>
+			<Panel open persistent side="left" width="narrow" title="History">
 				<div style="display: flex; flex-direction: column; gap: var(--space-xs);">
 					<div class="demo-session-item">API integration</div>
 					<div class="demo-session-item">Budget analysis</div>
