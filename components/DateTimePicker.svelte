@@ -9,7 +9,10 @@
   <DateTimePicker label="SCHEDULED AT" bind:value={scheduledAt} />
 
   @example With constraints
-  <DateTimePicker label="MEETING" min={new Date()} displayFormat="dd/MM/yyyy HH:mm" />
+  <DateTimePicker label="MEETING" min={new Date()} />
+
+  @example Locale and an unambiguous date ("3 Dec 2026")
+  <DateTimePicker label="EFFECTIVE" locale={enGB} dateFormat="PP" />
 -->
 <script module>
   let _datetimepickerUid = 0;
@@ -45,8 +48,14 @@
     min = undefined,
     /** @type {Date | undefined} */
     max = undefined,
-    /** @type {string} */
+    /** @type {string} — @deprecated never applied: the time shows in its own
+     *  selects. Set the date part's format with `dateFormat`. */
     displayFormat = 'dd/MM/yyyy HH:mm',
+    /** @type {string | undefined} — the date part's date-fns display pattern,
+     *  forwarded to the DatePicker. Pair it with `locale`: `'PP'` is the
+     *  locale's medium date ("3 Dec 2026"). Unset → the DatePicker's default
+     *  (`dd/MM/yyyy`). */
+    dateFormat = undefined,
     /** @type {import('date-fns').Locale} */
     locale = enUS,
     /** @type {number} */
@@ -129,6 +138,7 @@
         {min}
         {max}
         {locale}
+        displayFormat={dateFormat}
         onchange={handleDateChange}
         id={pickerId}
       />

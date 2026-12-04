@@ -20,6 +20,7 @@
   import Select from "./Select.svelte";
   import Tag from "./Tag.svelte";
   import type { Snippet } from "svelte";
+  import type { Locale } from "date-fns";
   import {
     buildActionPayload,
     isPayloadIncluded,
@@ -55,6 +56,7 @@
     dateToDateOnly,
     geometryFieldPlan,
     lonLatToGeoJsonPoint,
+    mapAddressField,
     mapGeocoderUrl,
     mapInitialCenter,
     storedFileDescriptor,
@@ -169,6 +171,16 @@
      *  the host's policy. Unset (and no declaration) → the picker's own
      *  default (public Nominatim), unchanged. */
     geocoderUrl?: string;
+    /** The host's language for `date` and `datetime` fields: a date-fns
+     *  Locale (month and weekday names, week start) forwarded to every
+     *  DatePicker / DateTimePicker. Unset → the pickers' default (enUS). */
+    dateLocale?: Locale;
+    /** How `date` and `datetime` fields display their date: a date-fns
+     *  pattern forwarded to the pickers. `"PP"` is the locale's own medium
+     *  date ("3 Dec 2026", "3 dic 2026"), which no reader can misread the way
+     *  "03/12/2026" is read as 12 March in English. Unset → the DatePicker's
+     *  default (`dd/MM/yyyy`). */
+    dateFormat?: string;
     /** Service-flow wizard (#105 P6): render ONLY the section whose
      *  name (its label, falling back to its key) matches — one screen per
      *  step. The value bag still spans ALL parameters (so answers persist
@@ -212,6 +224,10 @@
     dropLabel?: string;
     /** Default section heading when no section label is declared. */
     defaultSectionLabel?: string;
+    /** atelier#2838 — the address search box's placeholder on every map
+     *  field (`geometry` in point or shape mode, legacy `geo`): MapPicker's
+     *  `searchPlaceholder`. */
+    mapSearchPlaceholder?: string;
     /** A11y hint shown when the submit button is disabled because required
      *  fields are empty. Rendered as a polite `role="status"` so screen
      *  readers announce why the form cannot be submitted. */
@@ -248,6 +264,8 @@
     onoutofbounds = undefined,
     geoError = undefined,
     geocoderUrl = undefined,
+    dateLocale = undefined,
+    dateFormat = undefined,
     activeSectionKey = null,
     hideSubmit = false,
     onchange = undefined,
@@ -263,6 +281,7 @@
     searchingLabel = "Searching…",
     dropLabel = "Drop files here or click to browse",
     defaultSectionLabel = "Details",
+    mapSearchPlaceholder = "Search address or place...",
     requiredFieldsMessage = "Fill in all required fields to submit.",
     unsupportedGeometryLabel = (geometryType: string) =>
       `Unsupported geometry type: ${geometryType}. This field cannot be edited here.`,
@@ -553,20 +572,25 @@
   }
 
   /** SIBLING-ADDRESS CONVENTION, shared by every POINT map field (`geo` and
-   *  `geometry` in point mode): when the form also declares a parameter keyed
-   *  `address`, the picker's resolved address (search pick or reverse
-   *  geocode) fills it — tracking the pin; the person can still edit the
-   *  field afterwards (a later pin overwrites). Shape-mode pickers never
-   *  call it: a search there only pans the map.
-   *  OPT-OUT (atelier#2905, D38): a parameter keyed `address` that declares
+   *  `geometry` in point mode): when the form also renders the picker's
+   *  address field — `ui_schema.map.address_field`, else a parameter keyed
+   *  `address` (`mapAddressField`, atelier#2838) — the picker's resolved
+   *  address (search pick or reverse geocode of the person's click) fills it,
+   *  tracking the pin; the person can still edit the field afterwards (a
+   *  later pin overwrites). Shape-mode pickers never call it: a search there
+   *  only pans the map.
+   *  OPT-OUT (atelier#2905, D38): an address field that declares
    *  `fill_from_map: false` is the person's own words (e.g. an address "as the
    *  person said it"), so the map never writes it — not on a pick, not on a
    *  click, and never over what they typed. No flag → fills, as before. */
-  function fillSiblingAddress(displayName: string) {
-    const sibling = renderedParameters.find((p) => parameterKey(p) === "address");
-    if (sibling && !optsOutOfMapFill(sibling)) {
-      setValue("address", displayName);
-    }
+  function fillSiblingAddress(parameter: Entity) {
+    const target = mapAddressField(parameter);
+    return (displayName: string) => {
+      const sibling = renderedParameters.find((p) => parameterKey(p) === target);
+      if (sibling && !optsOutOfMapFill(sibling)) {
+        setValue(target, displayName);
+      }
+    };
   }
 
   /** `fill_from_map: false` in either shape a parameter carries it: top-level
@@ -961,6 +985,8 @@
     <DatePicker
       label={String(parameter.label ?? key)}
       value={dateOnlyToDate(values[key])}
+      locale={dateLocale}
+      displayFormat={dateFormat}
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
@@ -1025,6 +1051,8 @@
     <DateTimePicker
       label={String(parameter.label ?? key)}
       value={datetimeValue(values[key])}
+      locale={dateLocale}
+      {dateFormat}
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
@@ -1176,9 +1204,10 @@
         label={String(parameter.label ?? key)}
         center={mapInitialCenter(parameter)}
         searchProviderUrl={geocoderFor(parameter)}
+        searchPlaceholder={mapSearchPlaceholder}
         value={plan.coords ?? undefined}
         onchange={(coords: [number, number]) => setValue(key, lonLatToGeoJsonPoint(coords))}
-        onaddress={fillSiblingAddress}
+        onaddress={fillSiblingAddress(parameter)}
       />
     {:else}
       <MapPicker
@@ -1191,6 +1220,7 @@
         label={String(parameter.label ?? key)}
         center={mapInitialCenter(parameter)}
         searchProviderUrl={geocoderFor(parameter)}
+        searchPlaceholder={mapSearchPlaceholder}
         geometry={plan.geometry}
         ongeometry={(geometry: unknown) => setValue(key, geometry ?? null)}
         {...geometryLabels}
@@ -1201,7 +1231,8 @@
          [lon, lat] the BFF's GEO_PARSE binding transform turns into a Point.
          The renderer stays generic — geo is just another param type, the
          occurrence/location coupling lives entirely in the ontology binding.
-         The sibling `address` auto-fill is `fillSiblingAddress` (shared with
+         The sibling-address auto-fill (`ui_schema.map.address_field`, else
+         `address`) is `fillSiblingAddress` (shared with
          the geometry point picker above). -->
     <MapPicker
       mode="point"
@@ -1220,8 +1251,9 @@
         ? (values[key] as [number, number])
         : undefined}
       searchProviderUrl={geocoderFor(parameter)}
+      searchPlaceholder={mapSearchPlaceholder}
       onchange={(coords: [number, number]) => setValue(key, coords)}
-      onaddress={fillSiblingAddress}
+      onaddress={fillSiblingAddress(parameter)}
     />
   {:else}
     <Input

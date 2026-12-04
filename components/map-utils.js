@@ -68,6 +68,24 @@ export async function createTileLayer(config) {
   return new TileLayer({ className, source: new OSM() });
 }
 
+/** OpenLayers' own View max zoom, used when a source names none. */
+export const OL_VIEW_MAX_ZOOM = 28;
+
+/**
+ * The deepest zoom a map's view may reach over `tileLayer`: the tile source's
+ * own max zoom (OSM 19, a Stadia layer's, an xyz source's declared
+ * `maxZoom`), never past OpenLayers' View default. Past the tiles' max zoom
+ * OpenLayers upscales the last tiles: a few levels in, the base map is one
+ * flat colour, with no streets or labels to say where a marker is.
+ *
+ * @param {import('ol/layer/Tile.js').default | undefined} tileLayer
+ * @returns {number}
+ */
+export function tileMaxZoom(tileLayer) {
+  const max = tileLayer?.getSource?.()?.getTileGrid?.()?.getMaxZoom?.();
+  return Number.isFinite(max) ? Math.min(max, OL_VIEW_MAX_ZOOM) : OL_VIEW_MAX_ZOOM;
+}
+
 // ─── Theme-Reactive Style Factory ────────────────────────────────
 
 /**
@@ -83,6 +101,8 @@ export async function createTileLayer(config) {
  *   — a label drawn as the marker itself (a price, a time, a short name),
  *   from the --map-pin-* tokens; `active` uses the --map-pin-active-* set
  * @property {() => void} refresh — re-read CSS tokens, mutate styles in place
+ * @property {() => number} clusterMaxRadius — the radius, px, of the largest
+ *   cluster bubble at the current tokens (see clusterBubbleRadius)
  */
 
 /**
@@ -225,7 +245,7 @@ export async function createMapStyles(el) {
 
     const style = new Style({
       image: new CircleStyle({
-        radius: clusterBaseRadiusVal + Math.min(size, 20),
+        radius: clusterBubbleRadius(clusterBaseRadiusVal, size),
         fill: new Fill({ color: clusterFillColor }),
       }),
       text: new Text({
@@ -333,7 +353,16 @@ export async function createMapStyles(el) {
     markerColorCache.clear();
   }
 
-  return { marker, markerOf, polygon, selection, cluster, pin, refresh };
+  return {
+    marker,
+    markerOf,
+    polygon,
+    selection,
+    cluster,
+    pin,
+    refresh,
+    clusterMaxRadius: () => clusterBubbleRadius(clusterBaseRadiusVal, Infinity),
+  };
 }
 
 // ─── Read-only geometry (MapDisplay `geometry`, atelier#2838) ────
@@ -703,6 +732,51 @@ export async function createOverlayLayers(defs, styles) {
 
 // ─── Clustered marker style ──────────────────────────────────────
 
+/** How many px a cluster bubble grows past `--map-cluster-radius`: one per
+ *  member, up to this many. */
+export const CLUSTER_RADIUS_GROWTH = 20;
+
+/**
+ * The radius, px, of the bubble drawn for a cluster of `size` markers:
+ * the `--map-cluster-radius` token plus one px per member, capped at
+ * CLUSTER_RADIUS_GROWTH.
+ *
+ * @param {number} baseRadius — `--map-cluster-radius`, px
+ * @param {number} size — the cluster's member count
+ * @returns {number}
+ */
+export function clusterBubbleRadius(baseRadius, size) {
+  return baseRadius + Math.min(size, CLUSTER_RADIUS_GROWTH);
+}
+
+/**
+ * The OpenLayers Cluster source's `distance` and `minDistance` for a map
+ * whose largest bubble has radius `maxRadius`, chosen so that no two bubbles
+ * can overlap.
+ *
+ * OpenLayers seeds each cluster at a marker no other cluster took and
+ * gathers the markers within `distance` px of it on either axis, so two
+ * seeds are always more than `distance` apart. It then draws the bubble
+ * between the members' centroid and the seed: at the seed when
+ * `minDistance` equals `distance`, at the centroid when it is 0. A centroid
+ * lies within `distance` of its seed, so a bubble sits at most
+ * (1 - minDistance / distance) x distance from its seed, and two bubbles are
+ * more than 2 x minDistance - distance apart. That must cover two of the
+ * largest bubbles (2 x maxRadius):
+ *
+ * - `distance` is at least 2 x maxRadius (a wider request is kept);
+ * - `minDistance` is maxRadius + distance / 2, capped at `distance` (at the
+ *   floor the bubble sits on its seed; wider, it keeps some of the centroid).
+ *
+ * @param {number} distance — the clustering distance the consumer asked for, px
+ * @param {number} maxRadius — the largest bubble's radius, px
+ * @returns {{ distance: number, minDistance: number }}
+ */
+export function clusterSpacing(distance, maxRadius) {
+  const spaced = Math.max(Number(distance) || 0, 2 * maxRadius);
+  return { distance: spaced, minDistance: Math.min(spaced, maxRadius + spaced / 2) };
+}
+
 /**
  * Decide how one feature of the cluster layer is drawn.
  *
@@ -750,6 +824,31 @@ export function clusterFeatureStyle(feature, styles, selectedId) {
 export function popupCenter(coords, popupHeight, mapHeight, resolution, margin = 24) {
   const shift = Math.max(0, Math.min(popupHeight / 2, mapHeight / 2 - margin));
   return [coords[0], coords[1] + shift * resolution];
+}
+
+// ─── Cluster click ───────────────────────────────────────────────
+
+/**
+ * What a click on a cluster of many does.
+ *
+ * A cluster zooms in 2 levels toward its members, so the person can pick one.
+ * When zooming cannot split it, it opens a chooser that lists every member:
+ * a pile at one place (members less than 1 m apart, e.g. two assets in one
+ * room), at any zoom, and any cluster at max zoom, where a zoom does nothing.
+ * Never "the first member": the others would be unreachable from the map.
+ *
+ * @param {number[][]} coords — the members' coordinates, view projection (m)
+ * @param {number} currentZoom
+ * @param {number} maxZoom
+ * @returns {{ kind: 'zoom', zoom: number } | { kind: 'choose' }}
+ */
+export function clusterClickPlan(coords, currentZoom, maxZoom) {
+  const lons = coords.map((c) => c[0]);
+  const lats = coords.map((c) => c[1]);
+  const spread = Math.max(...lons) - Math.min(...lons) + (Math.max(...lats) - Math.min(...lats));
+  const stacked = spread < 1; // metres in web-mercator units
+  if (stacked || currentZoom >= maxZoom - 0.5) return { kind: 'choose' };
+  return { kind: 'zoom', zoom: Math.min(currentZoom + 2, maxZoom) };
 }
 
 // ─── Hover tooltip label ─────────────────────────────────────────

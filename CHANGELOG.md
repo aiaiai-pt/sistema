@@ -6,6 +6,76 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.68.0] — 2026-12-04
+
+### Added
+
+- **`MapPopup` `closeLabel`; `MapCluster` `closeLabel`** (atelier#2838 batch 5). MapPopup named its
+  close button "Close" in every language, so every map popup (a host's marker card, MapCluster's
+  pile chooser) announced English on a Portuguese page. `closeLabel` (default "Close", as Modal and
+  SealChip) names it; MapCluster forwards its own `closeLabel` to the pile chooser. A `popup`
+  snippet composes its own MapPopup and passes `closeLabel` there. MapPicker renders no popup.
+- **`ActionFormRenderer`: a point picker's `ui_schema.map.address_field`** names the parameter its
+  resolved address fills (atelier#2838 batch 4 `D1:location-create:picked-address-not-kept`). The
+  sibling-address convention filled only a parameter keyed exactly `address`; Atelier's core
+  location keeps its address in `location_full_address`, and the Atelier BFF and console already
+  send `ui_schema.map.address_field: location_full_address` (the a6 assets sheet declares it), so
+  "New location" showed the reverse-geocoded address in the picker's search box and created the
+  place with no address. Declared, the address fills that field instead of `address`; undeclared
+  (absent, blank, not a string) it is `address`, as before. A field the form does not render gets
+  nothing, the person can still edit the filled value, and a declared field with
+  `fill_from_map: false` is never written (0.66.0's opt-out holds). Both point branches
+  (`geometry` point mode, legacy `geo`). Reader: `mapAddressField` (`action-form-renderer-widgets`).
+- **`MapCluster` `pileLabel`** (`(count) => string`, default `` `${count} items here` ``): names the
+  chooser a pile of markers opens (below), for a host's language.
+- **`--map-pile-list-max-height`** (240px): the pile chooser's list scrolls past it.
+- **`MapPicker` `searchPlaceholder`; `ActionFormRenderer` `mapSearchPlaceholder`** (atelier#2838
+  RC6, B3-01). The picker's address search box read "Search address or place..." in every
+  language: the placeholder was written into MapPicker, and the renderer could not pass one, so
+  the Atelier console's Portuguese "Ponto" field showed English. MapPicker's `searchPlaceholder`
+  (default the same English) is its GeoSearch placeholder; the renderer's `mapSearchPlaceholder`
+  reaches it on every map field (`geometry` in point or shape mode, legacy `geo`). Unset →
+  today's English.
+- **`ActionFormRenderer` `dateLocale` and `dateFormat`; `DateTimePicker` `dateFormat`**
+  (atelier#2838 RC21, B17a-01). The renderer gave its date pickers no locale and no format, and
+  DateTimePicker never applied the `displayFormat` it declared, so every form date read
+  `dd/MM/yyyy`: the Atelier lifecycle drawer's "Effective date 04/12/2026" beside console dates
+  written "4 Dec 2026", though the console already passed both props. The renderer now forwards
+  `dateLocale` (a date-fns Locale: month and weekday names, week start) and `dateFormat` (a
+  date-fns pattern; `"PP"` is the locale's medium date, "4 Dec 2026") to every `date` and
+  `datetime` field; DateTimePicker forwards `dateFormat` to its DatePicker. All unset → today's
+  display (`dd/MM/yyyy`, enUS). DateTimePicker's `displayFormat` stays accepted and is marked
+  deprecated: it was never applied (the time has its own selects).
+
+### Fixed
+
+- **No map zooms past what its tiles serve** (atelier#2838 RC12, B13-02). `MapCluster`,
+  `MapDisplay`, `MapPicker` and `MapHeatmap` built their Views with no `maxZoom`, so OpenLayers'
+  default 28 let a person (and a pile's zoom-per-click) go 9 levels past the OSM tiles' 19: the
+  upscaled base map was one flat colour, no streets, no labels. Every View is now capped at the
+  tile source's own max zoom (`tileMaxZoom`, map-utils.js: OSM 19, a Stadia layer's, an `xyz`
+  source's declared `maxZoom`), never widened past OpenLayers' 28.
+- **A pile of markers at one place opens every member, not member 0** (atelier#2838 RC12,
+  B13-02). `MapCluster` zoomed a pile 2 levels per click until max zoom, then opened
+  `clustered[0]`: of three assets in one place, two were unreachable from the map. A cluster
+  zooming cannot split (members less than 1 m apart, at any zoom; or any cluster at max zoom,
+  where a zoom did nothing) now opens a chooser in the click overlay: a heading (`pileLabel`) and
+  one button per member, by `label` else `id`, focus on the first. The pick opens that member's
+  `popup`, or fires `onclick` with it; Escape, the close button or a click on the empty map
+  dismiss it. A cluster that zooming can split still zooms 2 levels. `clusterClickPlan`
+  (map-utils.js) is the decision. Every consumer gets the chooser: today's behaviour was the
+  defect for everyone.
+- **`MapCluster` bubbles never overlap** (atelier#2838 RC13, `D7:dashboard-map:overlapping-clusters`). A
+  bubble's radius is `--map-cluster-radius` plus one px per member up to 20 (36 px at the shipped
+  token, a 72 px disc), but markers clustered at 40 px and each bubble sat at its members'
+  centroid, so neighbouring counts merged into one blob. The Cluster source now gets
+  `clusterSpacing(distance, maxRadius)`: `distance` is floored at the largest bubble's diameter
+  (a wider request is kept) and `minDistance` holds each bubble near its seed marker, which
+  OpenLayers keeps more than `distance` apart, so two bubbles are always at least two radii apart
+  (proved over the real OL Cluster in `tests/map-cluster-spacing.test.ts`). It is re-derived on a
+  theme change. This changes every consumer's map on purpose: the overlap was the defect for
+  everyone; a bubble now sits at or near its first member rather than at the centroid.
+
 ## [0.66.0] — 2026-12-03
 
 ### Added

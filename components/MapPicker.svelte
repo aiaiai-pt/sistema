@@ -45,6 +45,7 @@
     createBoundaryLayer,
     boundaryToRings,
     pointInRings,
+    tileMaxZoom,
     watchTheme,
     renderMapError,
     cssPx,
@@ -89,6 +90,8 @@
     searchProviderUrl = undefined,
     /** @type {[number, number, number, number] | undefined} — viewbox bias for search */
     searchViewbox = undefined,
+    /** @type {string} — the search box's placeholder, in the host's language */
+    searchPlaceholder = 'Search address or place...',
     /** @type {import('./map-utils.js').TileSourceConfig} */
     tileSource = { type: 'osm' },
     /** @type {import('./map-utils.js').OverlayLayerDef[]} — ordered GeoJSON
@@ -575,6 +578,9 @@
         view: new View({
           center: initialCenter,
           zoom,
+          // Never past what the tiles serve: deeper, the base map is a flat
+          // colour (tileMaxZoom, map-utils.js).
+          maxZoom: tileMaxZoom(tileLayer),
         }),
       });
 
@@ -630,7 +636,7 @@
 
   {#if search && !disabled}
     <GeoSearch
-      placeholder="Search address or place..."
+      placeholder={searchPlaceholder}
       providerUrl={searchProviderUrl}
       viewbox={searchViewbox}
       onlocation={handleGeoLocation}

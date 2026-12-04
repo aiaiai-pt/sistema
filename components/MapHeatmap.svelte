@@ -21,7 +21,7 @@
 -->
 <script>
   import { fromLonLat } from 'ol/proj.js';
-  import { createTileLayer, createMapStyles, createOverlayLayers, getHeatmapGradient, watchTheme, renderMapError } from './map-utils.js';
+  import { createTileLayer, createMapStyles, createOverlayLayers, getHeatmapGradient, tileMaxZoom, watchTheme, renderMapError } from './map-utils.js';
 
   let {
     /** @type {{ lon: number, lat: number, weight?: number }[]} */
@@ -156,6 +156,9 @@
         view: new View({
           center: fromLonLat(center),
           zoom,
+          // Never past what the tiles serve: deeper, the base map is a flat
+          // colour (tileMaxZoom, map-utils.js).
+          maxZoom: tileMaxZoom(tileLayer),
         }),
       });
       _map = map;

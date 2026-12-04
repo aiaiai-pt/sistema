@@ -19,6 +19,8 @@
     children = undefined,
     /** @type {(() => void) | undefined} */
     onclose = undefined,
+    /** @type {string} — the close button's accessible name, in the host's language */
+    closeLabel = 'Close',
     /** @type {string} */
     class: className = '',
     ...rest
@@ -31,7 +33,7 @@
       {#if children}{@render children()}{/if}
     </div>
     {#if onclose}
-      <button class="map-popup-close" onclick={onclose} aria-label="Close">
+      <button class="map-popup-close" onclick={onclose} aria-label={closeLabel}>
         <svg viewBox="0 0 256 256" aria-hidden="true">
           <line x1="80" y1="80" x2="176" y2="176" stroke="currentColor" stroke-width="16" stroke-linecap="round" />
           <line x1="176" y1="80" x2="80" y2="176" stroke="currentColor" stroke-width="16" stroke-linecap="round" />

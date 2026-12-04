@@ -16,6 +16,11 @@
   the --map-pin-* tokens; `active: true` uses the active pin style, and the
   marker whose popup is open is drawn active too.
 
+  A click on a cluster zooms toward it. A cluster that zooming cannot split (a
+  pile of markers at one place, or any cluster at max zoom) opens a chooser
+  listing every member by `label` (else `id`); the pick opens its `popup`, or
+  fires `onclick` without one. `pileLabel(count)` names the chooser.
+
   @example
   <MapCluster
     markers={[{ id: 'h1', lon: -9.14, lat: 38.71, label: 'Hotel Lis', pin: '€182', active: true }]}
@@ -23,11 +28,16 @@
     {popup}
   />
 -->
+<script module>
+  let _mapClusterUid = 0;
+</script>
+
 <script>
   import { tick } from 'svelte';
+  import MapPopup from './MapPopup.svelte';
   import { fromLonLat } from 'ol/proj.js';
   import { boundingExtent } from 'ol/extent.js';
-  import { createTileLayer, createMapStyles, createOverlayLayers, clusterFeatureStyle, clusterTooltipLabel, popupCenter, watchTheme, renderMapError } from './map-utils.js';
+  import { createTileLayer, createMapStyles, createOverlayLayers, clusterClickPlan, clusterFeatureStyle, clusterSpacing, clusterTooltipLabel, popupCenter, tileMaxZoom, watchTheme, renderMapError } from './map-utils.js';
 
   let {
     /** @type {{ id: string, lon: number, lat: number, label?: string, pin?: string, active?: boolean, color?: string, [key: string]: any }[]}
@@ -43,7 +53,9 @@
     center = undefined,
     /** @type {number} */
     zoom = 6,
-    /** @type {number} — cluster distance in pixels */
+    /** @type {number} — cluster distance in pixels. Floored at the largest
+     *  bubble's diameter (2 x (--map-cluster-radius + 20)), so bubbles never
+     *  overlap; see `clusterSpacing` in map-utils.js. */
     distance = 40,
     /** @type {import('./map-utils.js').TileSourceConfig} */
     tileSource = { type: 'osm' },
@@ -63,6 +75,13 @@
      *  legacy click-to-navigate behaviour. Compose with the DS `MapPopup` for
      *  the card chrome (the original `let:popup` contract, now a snippet). */
     popup = undefined,
+    /** @type {(count: number) => string} — names the chooser a pile of
+     *  markers at one place opens (lists every member to pick from). */
+    pileLabel = (count) => `${count} items here`,
+    /** @type {string} — the pile chooser's close button, in the host's
+     *  language (MapPopup `closeLabel`). A `popup` snippet composes its own
+     *  MapPopup and names its close button there. */
+    closeLabel = 'Close',
     /** @type {string} */
     height = '100%',
     /** @type {string} */
@@ -77,12 +96,80 @@
   let popupEl = $state();
   /** @type {any} — the marker data of the open popup, or null. */
   let selected = $state(null);
+  /** @type {any[] | null} — the markers of the open pile chooser, or null. */
+  let pile = $state(null);
+  /** @type {number[] | undefined} — where the open pile sits (view projection). */
+  let _pileCoords;
+  const pileHeadingId = `map-cluster-pile-${_mapClusterUid++}`;
   /** @type {any} — popup OL Overlay ref, set at mount. */
   let _popupOverlay;
+  /** @type {HTMLElement | undefined} — the hover tooltip, set at mount. */
+  let _tooltipEl;
+
+  function hideTooltip() {
+    if (_tooltipEl) _tooltipEl.style.display = 'none';
+  }
 
   function closePopup() {
     selected = null;
+    pile = null;
     _popupOverlay?.setPosition(undefined);
+  }
+
+  /**
+   * Anchor the overlay at `coords` and fly TO it: animate the view so the
+   * marker and its anchored card are centred together — a clear "the map
+   * moved to what I tapped" gesture. Measured after the content renders, so
+   * a tall card is not cut off at the top of a short map.
+   * @param {number[]} coords
+   */
+  function showOverlayAt(coords) {
+    _popupOverlay?.setPosition(coords);
+    void tick().then(() => {
+      const view = _map?.getView();
+      const height = _map?.getSize()?.[1] ?? 0;
+      if (!view) return;
+      view.animate({
+        center: popupCenter(coords, popupEl?.offsetHeight ?? 0, height, view.getResolution() ?? 0),
+        duration: 400,
+      });
+    });
+  }
+
+  // `popup` opens the anchored ficha-resumo overlay; otherwise `onclick`
+  // navigates (legacy). A single marker, or the member picked from a pile,
+  // "selects".
+  /** @param {any} data @param {number[] | undefined} coords */
+  function selectMarker(data, coords) {
+    if (!data) return;
+    pile = null;
+    if (popup) {
+      selected = data;
+      // The pointer is still on the pin: its hover tooltip would stay up
+      // under the popup.
+      hideTooltip();
+      if (coords) showOverlayAt(coords);
+    } else {
+      _popupOverlay?.setPosition(undefined);
+      onclick?.(data);
+    }
+  }
+
+  /** Open the chooser for a pile zooming cannot split.
+   *  @param {any[]} markers @param {number[] | undefined} coords */
+  function openPile(markers, coords) {
+    // The pointer is still on the pile: its "N items" tooltip would sit
+    // under the chooser.
+    hideTooltip();
+    selected = null;
+    pile = markers;
+    _pileCoords = coords;
+    if (coords) showOverlayAt(coords);
+    void tick().then(() => {
+      /** @type {HTMLElement | null | undefined} */
+      const first = popupEl?.querySelector('.map-cluster-pile-item');
+      first?.focus({ preventScroll: true });
+    });
   }
 
   // Hoisted references for reactive effects
@@ -209,7 +296,10 @@
       });
 
       const vectorSource = new VectorSource({ features });
-      const clusterSource = new Cluster({ distance, source: vectorSource });
+      const clusterSource = new Cluster({
+        ...clusterSpacing(distance, styles.clusterMaxRadius()),
+        source: vectorSource,
+      });
 
       // Store refs for reactive effects
       _vectorSource = vectorSource;
@@ -240,6 +330,7 @@
       `;
       tooltipEl.style.display = 'none';
       container.appendChild(tooltipEl);
+      _tooltipEl = tooltipEl;
 
       const tooltipOverlay = new Overlay({
         element: tooltipEl,
@@ -253,13 +344,13 @@
         stopEvent: false,
       });
 
-      // Click-popup overlay (the "ficha resumo"): anchored above the marker.
-      // `stopEvent: true` (OL default) keeps it in the interactive overlay
-      // pane so the link/close button inside the popup snippet are clickable.
+      // Click-popup overlay (the "ficha resumo", or a pile's chooser): anchored
+      // above the marker. `stopEvent: true` (OL default) keeps it in the
+      // interactive overlay pane so the links/buttons inside are clickable.
       // Its element is the Svelte-rendered `popupEl`; Svelte owns the content,
-      // OL owns the position. Only created when a `popup` snippet is supplied.
+      // OL owns the position. Only created when the map is clickable.
       const overlays = [tooltipOverlay];
-      if (popup && popupEl) {
+      if (popupEl) {
         _popupOverlay = new Overlay({
           element: popupEl,
           positioning: 'bottom-center',
@@ -287,6 +378,9 @@
         view: new View({
           center: viewCenter,
           zoom,
+          // Never past what the tiles serve: deeper, the base map is a flat
+          // colour (a pile's click and the +/scroll zoom stop here too).
+          maxZoom: tileMaxZoom(tileLayer),
         }),
       });
       _map = map;
@@ -335,37 +429,6 @@
         tooltipOverlay.setPosition(coords);
       });
 
-      // `popup` opens the anchored ficha-resumo overlay; otherwise `onclick`
-      // navigates (legacy). A single marker (or a stacked pile that can't split
-      // by zoom) "selects"; a spread cluster zooms in.
-      const selectMarker = (data, coords) => {
-        if (!data) return;
-        if (popup) {
-          selected = data;
-          // The pointer is still on the pin: its hover tooltip would stay up
-          // under the popup.
-          tooltipEl.style.display = 'none';
-          if (coords) {
-            _popupOverlay?.setPosition(coords);
-            // Fly TO the clicked marker: animate the view so the marker and
-            // its anchored popup are centred together — a clear "the map moved
-            // to what I tapped" gesture. Measured after the snippet renders, so
-            // a tall card is not cut off at the top of a short map.
-            void tick().then(() => {
-              const view = map?.getView();
-              const height = map?.getSize()?.[1] ?? 0;
-              if (!view) return;
-              view.animate({
-                center: popupCenter(coords, popupEl?.offsetHeight ?? 0, height, view.getResolution() ?? 0),
-                duration: 400,
-              });
-            });
-          }
-        } else {
-          onclick?.(data);
-        }
-      };
-
       // Click handler
       if (onclick || popup) {
         map.on('click', (evt) => {
@@ -380,39 +443,42 @@
               (/** @type {any} */ (feature.getGeometry()))?.getCoordinates(),
             );
           } else if (clustered?.length > 1) {
-            // A cluster ALWAYS expands first — zoom in toward it so the citizen
-            // picks an individual marker; only a SINGLE marker opens a popup.
-            // The lone exception is a genuinely STACKED pile (near-identical
-            // coords — stacked reports at one point are common in civic data)
-            // that can't split by zooming: once we're already at max zoom and
-            // it's still piled, fall back to opening the first item so it stays
-            // reachable instead of zoom-looping forever.
+            // A cluster zooms in toward its members so the person picks one.
+            // A pile zooming cannot split (markers at one place — stacked
+            // reports, assets in one room — or any cluster at max zoom) opens
+            // a chooser listing EVERY member instead: never a zoom loop, never
+            // "member 0" with the rest unreachable (clusterClickPlan).
             const view = map?.getView();
             const currentZoom = view?.getZoom() ?? zoom;
             const maxZoom = view?.getMaxZoom?.() ?? 19;
             const coords = clustered.map((f) => f.getGeometry()?.getCoordinates()).filter(Boolean);
-            const lons = coords.map((c) => c[0]);
-            const lats = coords.map((c) => c[1]);
-            const spread = Math.max(...lons) - Math.min(...lons) + (Math.max(...lats) - Math.min(...lats));
-            const stacked = spread < 1; // metres in web-mercator units
-            if (stacked && currentZoom >= maxZoom - 0.5) {
-              selectMarker(
-                clustered[0].get('markerData'),
+            const plan = clusterClickPlan(coords, currentZoom, maxZoom);
+            if (plan.kind === 'choose') {
+              openPile(
+                clustered.map((f) => f.get('markerData')).filter(Boolean),
                 (/** @type {any} */ (feature.getGeometry()))?.getCoordinates(),
               );
               return;
             }
             view?.animate({
               center: feature.getGeometry()?.getCoordinates(),
-              zoom: Math.min(currentZoom + 2, maxZoom),
+              zoom: plan.zoom,
               duration: 300,
             });
           }
         });
       }
 
+      // A theme can change --map-cluster-radius: re-space the clusters for
+      // the new bubble size.
+      const respace = () => {
+        const spacing = clusterSpacing(distance, styles.clusterMaxRadius());
+        clusterSource.setDistance(spacing.distance);
+        clusterSource.setMinDistance(spacing.minDistance);
+      };
       disposeTheme = watchTheme(() => {
         styles.refresh();
+        respace();
         clusterSource.changed();
       });
       // Pins are drawn on canvas with the token font. If the web font was
@@ -448,12 +514,30 @@
   {...rest}
 ></div>
 
-<!-- Popup overlay element. Always in the DOM (OL moves it into the overlay
-     pane + positions it); Svelte owns its content. The snippet receives the
-     selected marker + a `close` callback (the original `let:popup` contract). -->
-{#if popup}
+<!-- Popup overlay element. Always in the DOM on a clickable map (OL moves it
+     into the overlay pane + positions it); Svelte owns its content: a pile's
+     chooser, or the `popup` snippet with the selected marker + a `close`
+     callback (the original `let:popup` contract). -->
+{#if popup || onclick}
   <div bind:this={popupEl} class="map-cluster-popup">
-    {#if selected}{@render popup(selected, closePopup)}{/if}
+    {#if pile}
+      <MapPopup visible onclose={closePopup} {closeLabel} class="map-cluster-pile">
+        <p id={pileHeadingId} class="map-cluster-pile-heading">{pileLabel(pile.length)}</p>
+        <ul class="map-cluster-pile-list" aria-labelledby={pileHeadingId}>
+          {#each pile as marker}
+            <li>
+              <button
+                type="button"
+                class="map-cluster-pile-item"
+                onclick={() => selectMarker(marker, _pileCoords)}
+              >{marker.label ?? marker.id}</button>
+            </li>
+          {/each}
+        </ul>
+      </MapPopup>
+    {:else if selected && popup}
+      {@render popup(selected, closePopup)}
+    {/if}
   </div>
 {/if}
 
@@ -481,5 +565,44 @@
      MapPopup. */
   .map-cluster-popup {
     z-index: 2;
+  }
+
+  /* A pile's chooser: a heading, then one row per member (--list-item-*). */
+  .map-cluster-pile-heading {
+    margin: 0 0 var(--space-xs);
+    padding-right: var(--icon-size-md);
+    font-family: var(--type-label-font);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    color: var(--color-text-secondary);
+  }
+
+  .map-cluster-pile-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: var(--map-pile-list-max-height);
+    overflow-y: auto;
+  }
+
+  .map-cluster-pile-item {
+    all: unset;
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    padding: var(--space-xs) var(--list-item-padding-x);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background var(--list-item-transition);
+  }
+
+  .map-cluster-pile-item:hover {
+    background: var(--list-item-bg-hover);
+  }
+
+  .map-cluster-pile-item:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(-1 * var(--focus-ring-offset));
   }
 </style>
