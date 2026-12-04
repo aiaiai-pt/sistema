@@ -464,3 +464,31 @@ describe("Calendar nav aria-labels", () => {
     expect(buttons[1].getAttribute("aria-label")).toBe("Seguinte");
   });
 });
+
+// ─── SearchInput ────────────────────────────────────────────────────────────
+
+describe("SearchInput label props", () => {
+  async function renderSearchInput(props: Record<string, unknown> = {}) {
+    const SearchInput = (await import("../components/SearchInput.svelte"))
+      .default;
+    app = mount(SearchInput, {
+      target: el(),
+      props: { value: "query", ...props },
+    });
+    flushSync();
+  }
+
+  it("default clearLabel is 'Clear search'", async () => {
+    await renderSearchInput();
+    const btn = target!.querySelector(".search-clear");
+    expect(btn).not.toBeNull();
+    expect(btn?.getAttribute("aria-label")).toBe("Clear search");
+  });
+
+  it("overridden clearLabel renders on clear button aria-label", async () => {
+    await renderSearchInput({ clearLabel: "Limpar pesquisa" });
+    const btn = target!.querySelector(".search-clear");
+    expect(btn).not.toBeNull();
+    expect(btn?.getAttribute("aria-label")).toBe("Limpar pesquisa");
+  });
+});
