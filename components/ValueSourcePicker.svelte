@@ -543,8 +543,8 @@
   }
 
   .vsp-required {
-    color: var(--color-text-error);
-    margin-inline-start: var(--space-3xs);
+    color: var(--color-destructive-text);
+    margin-inline-start: var(--space-2xs);
   }
 
   .vsp-row {
@@ -593,7 +593,7 @@
   .vsp-args {
     margin-inline-start: var(--space-md);
     padding: var(--space-sm);
-    border: var(--border-width) solid var(--color-border-subtle);
+    border: var(--elevation-border);
     border-radius: var(--radius-md);
     background: var(--color-surface-secondary);
     display: flex;

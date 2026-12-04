@@ -58,7 +58,7 @@
     font-family: var(--type-body-sm-font);
     font-size: var(--type-body-sm-size);
     color: var(--color-text);
-    line-height: var(--type-body-sm-line-height);
+    line-height: var(--type-body-sm-leading);
   }
 
   /* The close button sits over the top inline-end corner: the content keeps

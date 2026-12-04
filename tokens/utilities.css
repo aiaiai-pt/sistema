@@ -1784,7 +1784,7 @@
   opacity: 1;
 }
 .group:hover .group-hover\:bg-primary {
-  background: var(--color-primary);
+  background: var(--color-accent);
 }
 .active\:cursor-grabbing:active {
   cursor: grabbing;

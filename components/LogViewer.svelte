@@ -315,7 +315,7 @@
   }
 
   .log-viewer-toolbar-separator {
-    width: var(--border-width-default);
+    width: var(--border-width);
     height: 20px;
     background: var(--color-border);
     flex-shrink: 0;
