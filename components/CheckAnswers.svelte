@@ -126,7 +126,7 @@
     gap: var(--space-sm);
     align-items: start;
     padding: var(--space-sm) 0;
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: var(--border-width) solid var(--color-border);
   }
 
   .check-answers-term {
@@ -179,7 +179,6 @@
     width: 1px;
     height: 1px;
     padding: 0;
-    margin: -1px;
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
