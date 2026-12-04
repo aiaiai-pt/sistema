@@ -28,7 +28,6 @@ const KNOWN: Record<string, string[]> = {
     SPACE("margin"),
     STRICT("-1px", "margin"),
   ],
-  "LayoutCompactMobile.svelte": [SPACE("gap"), STRICT("2px", "gap")],
   "NotificationBell.svelte": [SPACE("margin-top"), STRICT("6px", "margin-top")],
   "PhaseTimeline.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
   "SealChip.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
