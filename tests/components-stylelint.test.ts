@@ -38,9 +38,6 @@ const KNOWN: Record<string, string[]> = {
   "PhaseTimeline.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
   "SealChip.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
   "SearchInput.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
-  "Status.svelte": [
-    'aiaiai/token-roles: Expected "box-shadow" to use a --color-* semantic token or component token',
-  ],
   "StatusTimeline.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
   "TextSizeAdjuster.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
 };
