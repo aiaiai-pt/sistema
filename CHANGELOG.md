@@ -6,6 +6,51 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.67.0] — 2026-12-04
+
+### Added
+
+- **`PlaceField`: one Place field over a known place, a point and an address.** One input
+  searches two groups: the known places (`searchPlaces`, from 2 characters) and the
+  geocoder's addresses (`geocoderUrl`, from 3 characters, biased by `geocoderViewbox`). The
+  two never wait on each other; a failed places search shows a note in its group while the
+  addresses and the map keep working. A point map under the input takes a pin. Every change
+  leaves through `onchange(next, cause)` with one rule: at most one of `place` and `point` is
+  set. Picking a known place clears the point, picking an address or dropping a pin clears
+  the place. Only the person's typing writes `address`, never a pick, a pin or a geocode, and
+  the typed text stays in the input. A status line names the choice, with a Clear button;
+  strings translate through `labels` (atelier#2905 D41 #3). FALLBACK (owner may revise): a
+  fragment typed only to find a known place is kept as the address; a value arriving with both
+  `place` and `point` set is emitted with the place only.
+- **`ActionFormRenderer` renders a `place_field` declaration as one Place field.** A
+  single-value relationship parameter with a top-level `place_field: { point, address }`
+  mounts `PlaceField` in its slot. The two partners stay values and payload keys (the submit
+  gate still counts them) but render nowhere on their own; a section left with only claimed
+  partners does not render. The field writes the three keys at once: the place id or null, a
+  GeoJSON Point (a `geo` partner: `[lon, lat]`) or null, and the typed text or null. A
+  claimed `address` is never filled from any map. New props `geocoderViewbox` and
+  `placeFieldLabels`; a `searchEntities` option may carry `point` (`[lon, lat]`) so a picked
+  place shows on the map. A parameter without `place_field` renders as before.
+- **`Combobox`: `freeText`, a bindable `query`, `groupNotes` and `describedby`**, all optional
+  and off by default. `freeText` keeps the person's own text in the input across a pick and
+  a close, and searches on typing only. `groupNotes` puts a muted, non-selectable line under a
+  group's heading; a group with a note and no items still shows, first. `describedby` adds
+  ids to the input's `aria-describedby`.
+- **`components/geocoder.js`**: `forwardGeocode`, `reverseGeocode`, `reverseGeocoderUrl` and
+  `DEFAULT_GEOCODER_URL`, GeoSearch's Nominatim calls as a pure module (also exported from the
+  root). GeoSearch now calls it; its behaviour is unchanged.
+- **Token `--map-field-height`** (20rem): a form's map field. The renderer's map fields and
+  the Place field's map use it (the same height as before).
+
+### Fixed
+
+- **`MapPicker` point mode follows a `value` set from outside.** It read `value` only while
+  mounting, so a host that moved the pin after mount (an edit form whose record arrives late,
+  the Place field showing a picked place or address) changed nothing on the map. An outside
+  value now redraws the pin and centres on it; an outside `undefined` removes it. The person's
+  own placements, fed back as `value`, do not redraw or move the view. FALLBACK (owner may
+  revise): point mode still has no drag; the pin moves by a click or a search pick.
+
 ## [0.66.0] — 2026-12-03
 
 ### Added
