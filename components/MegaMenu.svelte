@@ -190,7 +190,7 @@
     background: var(--color-surface-raised);
     border-top: var(--border-width) solid var(--color-border);
     border-bottom: var(--border-width) solid var(--color-border);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--elevation-overlay);
   }
 
   .mega-menu-heading {

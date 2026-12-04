@@ -21,7 +21,6 @@ const KNOWN: Record<string, string[]> = {
   "--border-width-default": ["LogViewer.svelte", "components.css"],
   "--color-primary": ["utilities.css"],
   "--color-text-tertiary": ["components.css"],
-  "--shadow-md": ["MegaMenu.svelte", "ServiceNavigation.svelte"],
   // No space step below --space-2xs exists: open, not mapped to a guess.
   "--space-3xs": ["ValueSourcePicker.svelte"],
   "--type-body-sm-line-height": ["MapPopup.svelte"],
