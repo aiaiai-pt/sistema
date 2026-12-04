@@ -24,16 +24,7 @@ const STRICT = (value: string, prop: string) =>
   `scale-unlimited/declaration-strict-value: Expected variable, function or keyword for "${value}" of "${prop}"`;
 
 const KNOWN: Record<string, string[]> = {
-  "CheckAnswers.svelte": [
-    SPACE("margin"),
-    STRICT("-1px", "margin"),
-  ],
   "NotificationBell.svelte": [SPACE("margin-top"), STRICT("6px", "margin-top")],
-  "PhaseTimeline.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
-  "SealChip.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
-  "SearchInput.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
-  "StatusTimeline.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
-  "TextSizeAdjuster.svelte": [SPACE("margin"), STRICT("-1px", "margin")],
 };
 
 let results: stylelint.LintResult[] = [];
