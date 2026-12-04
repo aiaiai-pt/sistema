@@ -68,6 +68,24 @@ export async function createTileLayer(config) {
   return new TileLayer({ className, source: new OSM() });
 }
 
+/** OpenLayers' own View max zoom, used when a source names none. */
+export const OL_VIEW_MAX_ZOOM = 28;
+
+/**
+ * The deepest zoom a map's view may reach over `tileLayer`: the tile source's
+ * own max zoom (OSM 19, a Stadia layer's, an xyz source's declared
+ * `maxZoom`), never past OpenLayers' View default. Past the tiles' max zoom
+ * OpenLayers upscales the last tiles: a few levels in, the base map is one
+ * flat colour, with no streets or labels to say where a marker is.
+ *
+ * @param {import('ol/layer/Tile.js').default | undefined} tileLayer
+ * @returns {number}
+ */
+export function tileMaxZoom(tileLayer) {
+  const max = tileLayer?.getSource?.()?.getTileGrid?.()?.getMaxZoom?.();
+  return Number.isFinite(max) ? Math.min(max, OL_VIEW_MAX_ZOOM) : OL_VIEW_MAX_ZOOM;
+}
+
 // ─── Theme-Reactive Style Factory ────────────────────────────────
 
 /**
@@ -806,6 +824,31 @@ export function clusterFeatureStyle(feature, styles, selectedId) {
 export function popupCenter(coords, popupHeight, mapHeight, resolution, margin = 24) {
   const shift = Math.max(0, Math.min(popupHeight / 2, mapHeight / 2 - margin));
   return [coords[0], coords[1] + shift * resolution];
+}
+
+// ─── Cluster click ───────────────────────────────────────────────
+
+/**
+ * What a click on a cluster of many does.
+ *
+ * A cluster zooms in 2 levels toward its members, so the person can pick one.
+ * When zooming cannot split it, it opens a chooser that lists every member:
+ * a pile at one place (members less than 1 m apart, e.g. two assets in one
+ * room), at any zoom, and any cluster at max zoom, where a zoom does nothing.
+ * Never "the first member": the others would be unreachable from the map.
+ *
+ * @param {number[][]} coords — the members' coordinates, view projection (m)
+ * @param {number} currentZoom
+ * @param {number} maxZoom
+ * @returns {{ kind: 'zoom', zoom: number } | { kind: 'choose' }}
+ */
+export function clusterClickPlan(coords, currentZoom, maxZoom) {
+  const lons = coords.map((c) => c[0]);
+  const lats = coords.map((c) => c[1]);
+  const spread = Math.max(...lons) - Math.min(...lons) + (Math.max(...lats) - Math.min(...lats));
+  const stacked = spread < 1; // metres in web-mercator units
+  if (stacked || currentZoom >= maxZoom - 0.5) return { kind: 'choose' };
+  return { kind: 'zoom', zoom: Math.min(currentZoom + 2, maxZoom) };
 }
 
 // ─── Hover tooltip label ─────────────────────────────────────────

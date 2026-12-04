@@ -904,6 +904,8 @@
   --map-cluster-text-fill: var(--color-text-on-accent);
   --map-cluster-font: var(--type-label-font);
   --map-cluster-font-size: var(--type-label-size);
+  /* The chooser a pile of markers at one place opens: its list scrolls past this */
+  --map-pile-list-max-height: 240px;
 
   /* Polygon / draw */
   --map-polygon-fill: color-mix(in srgb, var(--color-accent) 20%, transparent);

@@ -6,8 +6,29 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Added
+
+- **`MapCluster` `pileLabel`** (`(count) => string`, default `` `${count} items here` ``): names the
+  chooser a pile of markers opens (below), for a host's language.
+- **`--map-pile-list-max-height`** (240px): the pile chooser's list scrolls past it.
+
 ### Fixed
 
+- **`MapCluster` never zooms past what its tiles serve** (atelier#2838 RC12, B13-02). Its View had
+  no `maxZoom`, so OpenLayers' default 28 let a person (and a pile's zoom-per-click) go 9 levels
+  past the OSM tiles' 19: the upscaled base map was one flat colour, no streets, no labels. The
+  view is now capped at the tile source's own max zoom (`tileMaxZoom`, map-utils.js: OSM 19, a
+  Stadia layer's, an `xyz` source's declared `maxZoom`), never widened past OpenLayers' 28.
+- **A pile of markers at one place opens every member, not member 0** (atelier#2838 RC12,
+  B13-02). `MapCluster` zoomed a pile 2 levels per click until max zoom, then opened
+  `clustered[0]`: of three assets in one place, two were unreachable from the map. A cluster
+  zooming cannot split (members less than 1 m apart, at any zoom; or any cluster at max zoom,
+  where a zoom did nothing) now opens a chooser in the click overlay: a heading (`pileLabel`) and
+  one button per member, by `label` else `id`, focus on the first. The pick opens that member's
+  `popup`, or fires `onclick` with it; Escape, the close button or a click on the empty map
+  dismiss it. A cluster that zooming can split still zooms 2 levels. `clusterClickPlan`
+  (map-utils.js) is the decision. Every consumer gets the chooser: today's behaviour was the
+  defect for everyone.
 - **`MapCluster` bubbles never overlap** (atelier#2838 RC13, `D7:dashboard-map:overlapping-clusters`). A
   bubble's radius is `--map-cluster-radius` plus one px per member up to 20 (36 px at the shipped
   token, a 72 px disc), but markers clustered at 40 px and each bubble sat at its members'
