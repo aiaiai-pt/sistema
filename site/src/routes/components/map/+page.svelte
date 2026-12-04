@@ -6,9 +6,34 @@
 	import MapCluster from '$ui/MapCluster.svelte';
 	import MapHeatmap from '$ui/MapHeatmap.svelte';
 	import MapPopup from '$ui/MapPopup.svelte';
+	import PlaceField from '$ui/PlaceField.svelte';
 	import 'ol/ol.css';
 
 	let pickedPoint = $state<[number, number] | undefined>(undefined);
+
+	// PlaceField (atelier#2905 D41 #3): one field over a known place, a new
+	// place's point and the address as the person said it.
+	type LonLat = [number, number];
+	type PlaceValue = { place: string | null; point: LonLat | null; address: string | null };
+	const knownPlaces: { value: string; label: string; point: LonLat }[] = [
+		{ value: 'loc-1', label: 'Escola Básica Luís de Camões', point: [-9.139, 38.722] },
+		{ value: 'loc-2', label: 'Centro de Saúde Alameda', point: [-9.15, 38.737] },
+		{ value: 'loc-3', label: 'Biblioteca Municipal', point: [-9.133, 38.713] },
+		{ value: 'loc-4', label: 'Mercado Municipal', point: [-9.16, 38.728] },
+	];
+	// A host's place search (the admin's is the estate search, nearest the
+	// pin first). Here: a filter over four places.
+	const searchKnownPlaces = async (query: string) => {
+		const needle = query.toLowerCase();
+		return knownPlaces.filter((place) => place.label.toLowerCase().includes(needle));
+	};
+	const placesDown = async (): Promise<never> => {
+		throw new Error('place search unavailable');
+	};
+	const lisbonViewbox: [number, number, number, number] = [-9.23, 38.69, -9.09, 38.8];
+	let placeValue = $state<PlaceValue>({ place: null, point: null, address: null });
+	let placeCause = $state('');
+	let degradedValue = $state<PlaceValue>({ place: null, point: null, address: null });
 	// MapDisplay `geometry` (atelier#2838): any GeoJSON geometry, drawn in
 	// full. A stored location may be a GeometryCollection wrapping a Point.
 	const displayGeometries = [
@@ -154,6 +179,7 @@
 	const mapTokens = [
 		'--map-radius: var(--radius-md)',
 		'--map-border: var(--elevation-border)',
+		'--map-field-height: 20rem',
 		'--map-marker-radius: var(--space-sm)',
 		'--map-marker-fill: var(--color-accent)',
 		'--map-marker-stroke: var(--color-surface)',
@@ -315,6 +341,50 @@
 				geometry={{ type: 'Polygon', coordinates: [[[-9.15, 38.72], [-9.14, 38.72], [-9.14, 38.73], [-9.15, 38.72]]] }}
 				height="280px"
 			/>
+		</div>
+	</div>
+</section>
+
+<!-- PlaceField -->
+<section style="margin-bottom: var(--space-2xl);">
+	<h2 class="type-heading" style="margin-bottom: var(--space-md);">PlaceField</h2>
+	<p class="type-body-sm" style="margin-bottom: var(--space-md);">One field for where something happened: a known place, a new place at an address, or a new place at a pin. One input searches two groups. The first is the known places (<code>searchPlaces</code>, from 2 characters; its heading is <code>placesGroupLabel</code>). The second is the geocoder's addresses (<code>geocoderUrl</code>, from 3 characters, biased by <code>geocoderViewbox</code>). Neither waits on the other. If the places search fails, its group says so, and addresses and the map keep working. The map under the input takes a pin.</p>
+	<p class="type-body-sm" style="margin-bottom: var(--space-md);">It writes three values through <code>onchange(next, cause)</code>, with one rule: at most one of <code>place</code> and <code>point</code> is set. Picking a known place clears the point; picking an address or dropping a pin clears the place. <code>address</code> is the person's own words: only their typing writes it, never a pick, a pin or a geocode, and the typed text stays in the input. A status line under the input names the choice, with a Clear button. <code>ActionFormRenderer</code> renders it for a relationship parameter that declares <code>place_field: &#123; point, address &#125;</code>, and the two partners render nowhere else.</p>
+
+	<div class="map-demo-grid">
+		<div>
+			<span class="type-label" style="margin-bottom: var(--space-sm); display: block;">KNOWN PLACE, ADDRESS OR PIN</span>
+			<PlaceField
+				label="PLACE"
+				help="Or drop a pin on the map. The organization comes from the place."
+				placesGroupLabel="Places"
+				value={placeValue}
+				searchPlaces={searchKnownPlaces}
+				geocoderViewbox={lisbonViewbox}
+				center={[-9.145, 38.725]}
+				zoom={13}
+				onchange={(next: PlaceValue, cause: string) => {
+					placeValue = next;
+					placeCause = cause;
+				}}
+				data-testid="place-field"
+			/>
+			<code class="type-data geometry-readout" data-testid="readout-place">{JSON.stringify(placeValue)}{placeCause ? ` · ${placeCause}` : ''}</code>
+		</div>
+		<div>
+			<span class="type-label" style="margin-bottom: var(--space-sm); display: block;">PLACES UNAVAILABLE → ADDRESSES AND THE MAP STILL WORK</span>
+			<PlaceField
+				label="PLACE"
+				placesGroupLabel="Places"
+				value={degradedValue}
+				searchPlaces={placesDown}
+				geocoderViewbox={lisbonViewbox}
+				center={[-9.145, 38.725]}
+				zoom={13}
+				onchange={(next: PlaceValue) => (degradedValue = next)}
+				data-testid="place-field-degraded"
+			/>
+			<code class="type-data geometry-readout" data-testid="readout-place-degraded">{JSON.stringify(degradedValue)}</code>
 		</div>
 	</div>
 </section>

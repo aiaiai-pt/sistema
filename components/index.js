@@ -177,6 +177,14 @@ export { default as MapCluster } from "./MapCluster.svelte";
 export { default as MapHeatmap } from "./MapHeatmap.svelte";
 export { default as MapPopup } from "./MapPopup.svelte";
 export { default as GeoSearch } from "./GeoSearch.svelte";
+export { default as PlaceField } from "./PlaceField.svelte";
+// Nominatim-compatible geocoding shared by GeoSearch and PlaceField.
+export {
+  DEFAULT_GEOCODER_URL,
+  forwardGeocode,
+  reverseGeocode,
+  reverseGeocoderUrl,
+} from "./geocoder.js";
 
 // Scheduling
 export { default as Calendar } from "./Calendar.svelte";

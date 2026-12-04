@@ -15,6 +15,7 @@
   import MapPicker from "./MapPicker.svelte";
   import MoneyInput from "./MoneyInput.svelte";
   import MultiSelectCombobox from "./MultiSelectCombobox.svelte";
+  import PlaceField from "./PlaceField.svelte";
   import FileUpload from "./FileUpload.svelte";
   import FileUploadItem from "./FileUploadItem.svelte";
   import Select from "./Select.svelte";
@@ -44,6 +45,7 @@
     isMultiRelationship,
     isRelationshipParam,
     normalizeRelIds,
+    relationshipMeta,
     relationshipTypeCode,
     relationshipDisplayName,
   } from "./action-form-renderer-relationships";
@@ -53,6 +55,7 @@
   import {
     dateOnlyToDate,
     dateToDateOnly,
+    geoJsonPointToLonLat,
     geometryFieldPlan,
     lonLatToGeoJsonPoint,
     mapGeocoderUrl,
@@ -70,6 +73,30 @@
    */
   type Entity = Record<string, unknown>;
   type SelectOption = { value: string; label: string };
+  /** A `searchEntities` option. `description` is its second line (what tells
+   *  same-named rows apart), shown by the picker and the Place field alike.
+   *  `point` ([lon, lat]) lets the Place field show a picked place on its map
+   *  (atelier#2905 D41 #3). */
+  type EntityOption = SelectOption & {
+    description?: string;
+    point?: [number, number];
+  };
+  /** atelier#2905 D41 #3 — the Place field's strings (see PlaceField). */
+  type PlaceFieldLabels = {
+    placeholder?: string;
+    addressesGroupLabel?: string;
+    placesUnavailableLabel?: string;
+    chosenPlaceLabel?: (name: string) => string;
+    chosenAddressLabel?: (label: string) => string;
+    chosenPinLabel?: string;
+    clearChoiceLabel?: string;
+  };
+  type PlaceFieldDecl = { point: string; address: string };
+  type PlaceFieldValue = {
+    place: string | null;
+    point: [number, number] | null;
+    address: string | null;
+  };
   type ActionSchema = {
     found?: boolean;
     schema_version?: string;
@@ -124,7 +151,7 @@
       typeCode: string,
       query: string,
       filter?: Record<string, string>,
-    ) => Promise<SelectOption[]>;
+    ) => Promise<EntityOption[]>;
     /** Edit-time label hydration for relationship params (#34): receives the
      *  target entity type code and the currently-linked ids, returns
      *  `{value, label}` items so the picker renders labels, never raw ids.
@@ -169,6 +196,13 @@
      *  the host's policy. Unset (and no declaration) → the picker's own
      *  default (public Nominatim), unchanged. */
     geocoderUrl?: string;
+    /** atelier#2905 D41 #3 — the Place field's address search bias,
+     *  [minLon, minLat, maxLon, maxLat] (a bias, never a restriction), as
+     *  GeoSearch's `viewbox`. */
+    geocoderViewbox?: [number, number, number, number];
+    /** atelier#2905 D41 #3 — the Place field's strings, translated by the
+     *  consumer; each defaults to English (see PlaceField). */
+    placeFieldLabels?: PlaceFieldLabels;
     /** Service-flow wizard (#105 P6): render ONLY the section whose
      *  name (its label, falling back to its key) matches — one screen per
      *  step. The value bag still spans ALL parameters (so answers persist
@@ -248,6 +282,8 @@
     onoutofbounds = undefined,
     geoError = undefined,
     geocoderUrl = undefined,
+    geocoderViewbox = undefined,
+    placeFieldLabels = {},
     activeSectionKey = null,
     hideSubmit = false,
     onchange = undefined,
@@ -336,10 +372,32 @@
   );
   // Wizard pagination (#105 P6): when a section is active, render only it. The
   // value bag is unaffected — every parameter is still seeded and submitted.
-  const displaySections = $derived(
+  const pagedSections = $derived(
     activeSectionKey == null
       ? liveSections
       : liveSections.filter((section) => section.name === activeSectionKey),
+  );
+  // atelier#2905 D41 #3 — the partners a Place field claims (its `point` and
+  // `address`) render inside it, never on their own; a section left with only
+  // claimed partners does not render. They stay values and payload keys, and
+  // the submit gate (`gateParameters`) still counts them.
+  const claimedKeys = $derived(
+    new Set(
+      visibleParameters.flatMap((parameter) => {
+        const decl = placeFieldOf(parameter);
+        return decl ? [decl.point, decl.address] : [];
+      }),
+    ),
+  );
+  const displaySections = $derived(
+    claimedKeys.size === 0
+      ? pagedSections
+      : pagedSections
+          .map((section) => ({
+            ...section,
+            items: section.items.filter((parameter) => !claimedKeys.has(parameterKey(parameter))),
+          }))
+          .filter((section) => section.items.length > 0),
   );
   const payload = $derived(buildPayload());
   const payloadJson = $derived(JSON.stringify(payload, null, 2));
@@ -561,10 +619,12 @@
    *  OPT-OUT (atelier#2905, D38): a parameter keyed `address` that declares
    *  `fill_from_map: false` is the person's own words (e.g. an address "as the
    *  person said it"), so the map never writes it — not on a pick, not on a
-   *  click, and never over what they typed. No flag → fills, as before. */
+   *  click, and never over what they typed. No flag → fills, as before.
+   *  An `address` a Place field claims is never filled either (atelier#2905
+   *  D41 #3): only the person's typing writes it. */
   function fillSiblingAddress(displayName: string) {
     const sibling = renderedParameters.find((p) => parameterKey(p) === "address");
-    if (sibling && !optsOutOfMapFill(sibling)) {
+    if (sibling && !optsOutOfMapFill(sibling) && !claimedKeys.has("address")) {
       setValue("address", displayName);
     }
   }
@@ -586,6 +646,112 @@
 
   function setValue(key: string, value: unknown) {
     values = { ...values, [key]: value };
+  }
+
+  // ── atelier#2905 D41 #3 — the Place field ──
+  // A single-value relationship parameter with a top-level
+  // `place_field: { point, address }` renders as ONE Place field (PlaceField)
+  // writing three keys: itself (a known place's id), `point` (a new place's
+  // point) and `address` (the person's words). The host lifts the
+  // declaration from `ui_schema` for a raw action parameter.
+
+  /** The parameter's Place field declaration, or null. */
+  function placeFieldOf(parameter: Entity): PlaceFieldDecl | null {
+    const decl = parameter.place_field;
+    if (!decl || typeof decl !== "object" || Array.isArray(decl)) return null;
+    const { point, address } = decl as Record<string, unknown>;
+    if (typeof point !== "string" || !point || typeof address !== "string" || !address) {
+      return null;
+    }
+    if (!isRelationshipParam(parameter) || isMultiRelationship(parameter)) return null;
+    return { point, address };
+  }
+
+  function parameterByKey(key: string): Entity | undefined {
+    return orderedParameters.find((parameter) => parameterKey(parameter) === key);
+  }
+
+  /** [lon, lat] from either point wire shape: a `geo` tuple or a GeoJSON
+   *  Point. */
+  function lonLatOf(value: unknown): [number, number] | null {
+    if (Array.isArray(value)) {
+      const [lon, lat] = value;
+      return typeof lon === "number" && typeof lat === "number" ? [lon, lat] : null;
+    }
+    return geoJsonPointToLonLat(value).coords;
+  }
+
+  function placeFieldValue(key: string, decl: PlaceFieldDecl): PlaceFieldValue {
+    const place = values[key];
+    const address = values[decl.address];
+    return {
+      place: typeof place === "string" && place ? place : null,
+      point: lonLatOf(values[decl.point]),
+      address: typeof address === "string" && address !== "" ? address : null,
+    };
+  }
+
+  /** The field's change onto the three keys, in one write: the anchor gets
+   *  the place id or null; the point partner a GeoJSON Point (a `geo`
+   *  partner: [lon, lat]) or null; the address partner the text or null. */
+  function applyPlaceField(
+    key: string,
+    decl: PlaceFieldDecl,
+    next: PlaceFieldValue,
+    cause: string,
+  ) {
+    if (cause === "place" && next.place) {
+      const label = placeOptionLabels[key]?.get(next.place);
+      if (label) relLabels = { ...relLabels, [key]: { ...(relLabels[key] ?? {}), [next.place]: label } };
+    }
+    const partner = parameterByKey(decl.point);
+    const point = next.point
+      ? partner && parameterType(partner) === "geo"
+        ? [next.point[0], next.point[1]]
+        : lonLatToGeoJsonPoint(next.point)
+      : null;
+    values = {
+      ...values,
+      [key]: next.place ?? null,
+      [decl.point]: point,
+      [decl.address]: next.address || null,
+    };
+  }
+
+  /** The labels of the places the field has listed, per anchor key, so a
+   *  picked place keeps its name after later searches. */
+  const placeOptionLabels: Record<string, Map<string, string>> = {};
+
+  /** The Places group's source: the `searchEntities` seam, for the anchor's
+   *  type and `object_filter`. A rejection reaches the field (it shows its
+   *  "could not be searched" note). */
+  async function searchPlacesFor(parameter: Entity, query: string) {
+    if (!searchEntities) return [];
+    const key = parameterKey(parameter);
+    const found = await searchEntities(
+      relationshipTypeCode(parameter),
+      query,
+      objectFilter(parameter),
+    );
+    const seen = (placeOptionLabels[key] ??= new Map());
+    return (Array.isArray(found) ? found : []).map((option) => {
+      const value = String(option.value ?? "");
+      const label = String(option.label ?? value);
+      seen.set(value, label);
+      // The second line the plain picker shows: dropping it left same-named
+      // places indistinguishable in the Place field.
+      const description =
+        typeof option.description === "string" && option.description
+          ? option.description
+          : undefined;
+      const point = Array.isArray(option.point) ? lonLatOf(option.point) : null;
+      return {
+        value,
+        label,
+        ...(description ? { description } : {}),
+        ...(point ? { point } : {}),
+      };
+    });
   }
 
   function visibleValueBag(): Record<string, unknown> {
@@ -879,7 +1045,42 @@
   <!-- atelier#2905 — the declared help line, on the field's own `help` slot
        (an error, when there is one, takes that slot as before). -->
   {@const fieldHelp = parameterHelp(parameter)}
-  {#if kind === "currency"}
+  {@const placeDecl = placeFieldOf(parameter)}
+  {#if placeDecl}
+    <!-- atelier#2905 D41 #3 — one Place field over this parameter (a known
+         place), its `point` partner (a new place's point) and its `address`
+         partner (the person's words). The partners render nowhere else
+         (claimedKeys). The field's one error is the first server error of
+         the three keys. -->
+    {@const placeValue = placeFieldValue(key, placeDecl)}
+    <PlaceField
+      label={String(parameter.label ?? key)}
+      help={fieldHelp}
+      error={fieldErrors?.[key] ??
+        fieldErrors?.[placeDecl.point] ??
+        fieldErrors?.[placeDecl.address] ??
+        geoError}
+      disabled={fieldDisabled || !editable}
+      value={placeValue}
+      placeLabel={placeValue.place ? relLabels[key]?.[placeValue.place] : undefined}
+      placesGroupLabel={relationshipMeta(parameter)?.targetDisplayName ?? "Places"}
+      searchPlaces={searchEntities
+        ? (query: string) => searchPlacesFor(parameter, query)
+        : undefined}
+      geocoderUrl={geocoderFor(parameter)}
+      {geocoderViewbox}
+      center={mapInitialCenter(parameterByKey(placeDecl.point) ?? {}) ??
+        mapInitialCenter(parameter)}
+      {boundary}
+      {layers}
+      {onoutofbounds}
+      labels={placeFieldLabels}
+      {searchingLabel}
+      {noResultsLabel}
+      onchange={(next: PlaceFieldValue, cause: string) =>
+        applyPlaceField(key, placeDecl, next, cause)}
+    />
+  {:else if kind === "currency"}
     <!-- #35 — money: the bag carries the RAW number ("" when empty — the
          number-field empty sentinel); formatting is display-only. -->
     <MoneyInput
@@ -1167,7 +1368,7 @@
     {:else if plan.mode === "point"}
       <MapPicker
         mode="point"
-        height="20rem"
+        height="var(--map-field-height)"
         {boundary}
         {layers}
         {onoutofbounds}
@@ -1183,7 +1384,7 @@
     {:else}
       <MapPicker
         mode={plan.mode}
-        height="20rem"
+        height="var(--map-field-height)"
         {boundary}
         {layers}
         error={fieldError ?? plan.error ?? geoError}
@@ -1205,7 +1406,7 @@
          the geometry point picker above). -->
     <MapPicker
       mode="point"
-      height="20rem"
+      height="var(--map-field-height)"
       {boundary}
       {layers}
       {onoutofbounds}
