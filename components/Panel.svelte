@@ -3,6 +3,9 @@
 
   Slide-over drawer surface. Opens from the left or right edge.
   Consumes --panel-* tokens from components.css.
+  The panel is named by `title`, or by a `header` snippet. With neither,
+  pass `aria-label` (or `aria-labelledby` pointing into the body), as for
+  Modal. A panel that opens with no name warns in the console.
 
   @example Right (default)
   <Panel open={showEditor} title="Edit Step" onclose={() => showEditor = false}>
@@ -22,6 +25,10 @@
   @example Modeless drawer (fixed slide-over, page behind stays interactive)
   <Panel open modeless title="Execute action" onclose={() => showAction = false}>
     Action form here — focus moves to the heading, Escape closes while inside
+  </Panel>
+  @example Untitled
+  <Panel open persistent side="left" aria-label="Filters">
+    Filter controls
   </Panel>
 -->
 <script module>
@@ -155,6 +162,16 @@
       // no-op by contract.
       if (previouslyFocused?.isConnected) previouslyFocused.focus();
     };
+  });
+
+  // An open panel with no name is announced only by its role, and a
+  // modeless `region` with no name is not a landmark at all.
+  $effect(() => {
+    if (open && !title && !header && !rest['aria-label'] && !rest['aria-labelledby']) {
+      console.warn(
+        '[aiaiai] <Panel> has no accessible name — pass a title, a header snippet, or aria-label.',
+      );
+    }
   });
 </script>
 
