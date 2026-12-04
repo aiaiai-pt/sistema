@@ -263,7 +263,7 @@
     height: 8px;
     border-radius: var(--radius-pill);
     flex-shrink: 0;
-    margin-top: 6px;
+    margin-top: var(--space-xs);
   }
 
   .notification-item-body {

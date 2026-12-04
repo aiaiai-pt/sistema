@@ -18,14 +18,8 @@ const CONFIG = join(ROOT, "site/.stylelintrc.json");
 
 const BORDER = (prop: string) =>
   `aiaiai/token-roles: Border shorthand "${prop}" contains a raw width value. Use a --border-width token`;
-const SPACE = (prop: string) =>
-  `aiaiai/token-roles: Expected "${prop}" to use a --space-* semantic token or component token`;
-const STRICT = (value: string, prop: string) =>
-  `scale-unlimited/declaration-strict-value: Expected variable, function or keyword for "${value}" of "${prop}"`;
 
-const KNOWN: Record<string, string[]> = {
-  "NotificationBell.svelte": [SPACE("margin-top"), STRICT("6px", "margin-top")],
-};
+const KNOWN: Record<string, string[]> = {};
 
 let results: stylelint.LintResult[] = [];
 
