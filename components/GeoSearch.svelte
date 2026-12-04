@@ -23,7 +23,7 @@
 -->
 <script>
   import Combobox from './Combobox.svelte';
-  import { DEFAULT_GEOCODER_URL, forwardGeocode, reverseGeocode } from './geocoder.js';
+  import { forwardGeocode, reverseGeocode } from './geocoder.js';
 
   let {
     /** @type {string | undefined} */
@@ -38,8 +38,11 @@
     help = undefined,
     /** @type {string} */
     size = 'md',
-    /** @type {string} — Nominatim-compatible search endpoint */
-    providerUrl = DEFAULT_GEOCODER_URL,
+    /** @type {string} — Nominatim-compatible search endpoint. The default is
+     *  DEFAULT_GEOCODER_URL written as a literal: the published .d.ts types a
+     *  prop from its default's syntax, and a constant would make it
+     *  `typeof` that constant (tests/geocoder-url-host-types.test.ts). */
+    providerUrl = 'https://nominatim.openstreetmap.org/search',
     /** @type {[number, number, number, number] | undefined} — [minLon, minLat, maxLon, maxLat] bias */
     viewbox = undefined,
     /** @type {((lon: number, lat: number, item: { label: string, value: string }) => void) | undefined} */

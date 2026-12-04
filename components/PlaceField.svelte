@@ -70,7 +70,7 @@
   import Button from './Button.svelte';
   import Combobox from './Combobox.svelte';
   import MapPicker from './MapPicker.svelte';
-  import { DEFAULT_GEOCODER_URL, forwardGeocode } from './geocoder.js';
+  import { forwardGeocode } from './geocoder.js';
   import { boundaryToRings, pointInRings } from './map-utils.js';
 
   let {
@@ -96,8 +96,10 @@
      *  option's `point` lets the map show a picked place. Unset: no places
      *  group. */
     searchPlaces = undefined,
-    /** @type {string} — a Nominatim-compatible `/search` URL */
-    geocoderUrl = DEFAULT_GEOCODER_URL,
+    /** @type {string} — a Nominatim-compatible `/search` URL. The default is
+     *  DEFAULT_GEOCODER_URL written as a literal, so the published prop type
+     *  is `string` (see GeoSearch's `providerUrl`). */
+    geocoderUrl = 'https://nominatim.openstreetmap.org/search',
     /** @type {[number, number, number, number] | undefined} — address
      *  search bias [minLon, minLat, maxLon, maxLat] (never a restriction) */
     geocoderViewbox = undefined,

@@ -177,4 +177,29 @@ describe("GeoSearch geocodes through the module", () => {
       { timeout: 3000 },
     );
   });
+
+  it("with no providerUrl, it searches DEFAULT_GEOCODER_URL", async () => {
+    // GeoSearch's default is a string literal so its published prop type is
+    // `string` (geocoder-url-host-types.test.ts); this pins it to the constant.
+    target = document.createElement("div");
+    document.body.appendChild(target);
+    component = mount(GeoSearch, { target, props: {} });
+    flushSync();
+    const input = target.querySelector(
+      "input[role='combobox']",
+    ) as HTMLInputElement;
+    input.focus();
+    input.value = "rua direita";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    flushSync();
+    await vi.waitFor(
+      () =>
+        expect(geocoder.forwardGeocode).toHaveBeenCalledWith(
+          geocoder.DEFAULT_GEOCODER_URL,
+          "rua direita",
+          { viewbox: undefined, limit: 6 },
+        ),
+      { timeout: 3000 },
+    );
+  });
 });

@@ -28,6 +28,7 @@ vi.mock("../components/MapPicker.svelte", async () => ({
 }));
 
 import Harness from "./fixtures/PlaceFieldHarness.svelte";
+import { DEFAULT_GEOCODER_URL } from "../components/geocoder.js";
 
 type LonLat = [number, number];
 type Value = {
@@ -346,6 +347,17 @@ describe("the two groups", () => {
     render();
     await type("carmo");
     expect(rows()).toEqual(["Addresses", HIT_LABEL]);
+  });
+
+  it("no geocoderUrl: Addresses come from DEFAULT_GEOCODER_URL", async () => {
+    // The default is a string literal so the published prop type is `string`
+    // (geocoder-url-host-types.test.ts); this pins it to the constant.
+    render({}, { geocoderUrl: undefined });
+    await type("carmo");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(
+      String(fetchMock.mock.calls[0][0]).startsWith(`${DEFAULT_GEOCODER_URL}?`),
+    ).toBe(true);
   });
 
   it("no searchPlaces: Addresses and the map only", async () => {

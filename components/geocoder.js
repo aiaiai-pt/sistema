@@ -3,7 +3,12 @@
 // debounce (Nominatim's usage policy allows 1 request per second; both
 // callers wait 400 ms after typing stops) and what a failure shows.
 
-/** Public Nominatim: the default when a host sets no geocoder. */
+/**
+ * Public Nominatim: the default when a host sets no geocoder. Declared as a
+ * `string`, not its literal value, so a host's own URL type-checks wherever
+ * this type is used.
+ * @type {string}
+ */
 export const DEFAULT_GEOCODER_URL =
   "https://nominatim.openstreetmap.org/search";
 
