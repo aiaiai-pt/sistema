@@ -371,6 +371,48 @@ describe("the host's props reach the field", () => {
   });
 });
 
+describe("the Place field shows no less than the picker it replaces", () => {
+  // Same-named places are told apart only by the option's second line
+  // (`description`: the distance, when it was added). a5proofd holds 49
+  // places with one name.
+  const SAME_NAMED = [
+    { value: "p1", label: "Largo do Carmo", description: "120 m · added 3 Dec 2026" },
+    { value: "p2", label: "Largo do Carmo", description: "2.4 km · added 1 Nov 2026" },
+  ];
+
+  function carmoRows(): string[][] {
+    return [...document.querySelectorAll(".combobox-item")]
+      .map((li) => [
+        li.querySelector(".combobox-item-label")?.textContent?.trim() ?? "",
+        li.querySelector(".combobox-item-description")?.textContent?.trim() ?? "",
+      ])
+      .filter(([label]) => label === "Largo do Carmo");
+  }
+
+  it("each known place keeps its second line, as the plain picker shows it", async () => {
+    const { place_field: _drop, ...plainAnchor } = anchor;
+    render([plainAnchor, point, address], {
+      searchEntities: vi.fn(async () => SAME_NAMED),
+    });
+    await type("carmo");
+    const picker = carmoRows();
+    unmount(component!);
+    component = undefined;
+    document.body.innerHTML = "";
+
+    render([anchor, point, address], {
+      searchEntities: vi.fn(async () => SAME_NAMED),
+    });
+    await type("carmo");
+
+    expect(picker).toEqual([
+      ["Largo do Carmo", "120 m · added 3 Dec 2026"],
+      ["Largo do Carmo", "2.4 km · added 1 Nov 2026"],
+    ]);
+    expect(carmoRows()).toEqual(picker);
+  });
+});
+
 describe("the claimed address and the unclaimed form", () => {
   it("another map in the form never fills a claimed address", async () => {
     const site = {

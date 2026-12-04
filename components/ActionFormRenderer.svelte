@@ -73,9 +73,14 @@
    */
   type Entity = Record<string, unknown>;
   type SelectOption = { value: string; label: string };
-  /** A `searchEntities` option. `point` ([lon, lat]) lets the Place field
-   *  show a picked place on its map (atelier#2905 D41 #3). */
-  type EntityOption = SelectOption & { point?: [number, number] };
+  /** A `searchEntities` option. `description` is its second line (what tells
+   *  same-named rows apart), shown by the picker and the Place field alike.
+   *  `point` ([lon, lat]) lets the Place field show a picked place on its map
+   *  (atelier#2905 D41 #3). */
+  type EntityOption = SelectOption & {
+    description?: string;
+    point?: [number, number];
+  };
   /** atelier#2905 D41 #3 — the Place field's strings (see PlaceField). */
   type PlaceFieldLabels = {
     placeholder?: string;
@@ -733,8 +738,19 @@
       const value = String(option.value ?? "");
       const label = String(option.label ?? value);
       seen.set(value, label);
+      // The second line the plain picker shows: dropping it left same-named
+      // places indistinguishable in the Place field.
+      const description =
+        typeof option.description === "string" && option.description
+          ? option.description
+          : undefined;
       const point = Array.isArray(option.point) ? lonLatOf(option.point) : null;
-      return point ? { value, label, point } : { value, label };
+      return {
+        value,
+        label,
+        ...(description ? { description } : {}),
+        ...(point ? { point } : {}),
+      };
     });
   }
 
