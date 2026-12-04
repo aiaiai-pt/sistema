@@ -22,7 +22,6 @@ const KNOWN: Record<string, string[]> = {
   "--color-text-tertiary": ["components.css"],
   // No space step below --space-2xs exists: open, not mapped to a guess.
   "--space-3xs": ["ValueSourcePicker.svelte"],
-  "--type-body-sm-line-height": ["MapPopup.svelte"],
 };
 
 function walk(dir: string): string[] {
