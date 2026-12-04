@@ -868,6 +868,10 @@
   --map-display-height-sm: 200px;
   --map-display-height-md: 280px;
 
+  /* A form's map field (MapPicker in a form: a geometry field, the Place
+     field's map) */
+  --map-field-height: 20rem;
+
   /* Marker */
   --map-marker-radius: var(--space-sm);
   --map-marker-fill: var(--color-accent);
