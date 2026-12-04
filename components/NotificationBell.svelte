@@ -259,11 +259,14 @@
   }
 
   .notification-item-dot {
-    width: 8px;
-    height: 8px;
+    width: var(--status-dot-size);
+    height: var(--status-dot-size);
     border-radius: var(--radius-pill);
     flex-shrink: 0;
-    margin-top: var(--space-xs);
+    /* Centre the dot on the message's first line box. */
+    margin-top: calc(
+      (var(--type-body-sm-size) * var(--type-body-sm-leading) - var(--status-dot-size)) / 2
+    );
   }
 
   .notification-item-body {
@@ -278,7 +281,7 @@
     font-family: var(--type-body-sm-font);
     font-size: var(--type-body-sm-size);
     color: var(--color-text);
-    line-height: 1.4;
+    line-height: var(--type-body-sm-leading);
   }
 
   .notification-item--unread .notification-item-message {
