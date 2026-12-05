@@ -6,6 +6,13 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.68.1] — 2026-12-05
+
+### Fixed
+
+- **`SearchInput` `clearLabel`** (#153). Added optional `clearLabel` prop so hosts can localize the
+  clear button's `aria-label` instead of hardcoding English `"Clear search"`.
+
 ## [0.68.0] — 2026-12-04
 
 ### Added
