@@ -250,7 +250,7 @@ export async function createMapStyles(el) {
       image: new CircleStyle({
         radius: clusterBubbleRadius(clusterBaseRadiusVal, size),
         fill: new Fill({ color: clusterFillColor }),
-        stroke: highlighted ? new Stroke({ color: selStrokeObj.getColor() || '#2c2825', width: selStrokeObj.getWidth() || 2 }) : undefined,
+        stroke: highlighted ? new Stroke({ color: selStrokeObj.getColor(), width: selStrokeObj.getWidth() }) : undefined,
       }),
       text: new Text({
         text: String(size),
