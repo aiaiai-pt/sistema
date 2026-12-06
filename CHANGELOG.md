@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.70.1] — 2026-12-06
+
 ### Fixed
 
 - **`MapCluster` reports the pointer leaving the map**. `onhover` fired with `null` only on a
