@@ -83,7 +83,9 @@ export const OL_VIEW_MAX_ZOOM = 28;
  */
 export function tileMaxZoom(tileLayer) {
   const max = tileLayer?.getSource?.()?.getTileGrid?.()?.getMaxZoom?.();
-  return Number.isFinite(max) ? Math.min(max, OL_VIEW_MAX_ZOOM) : OL_VIEW_MAX_ZOOM;
+  return Number.isFinite(max)
+    ? Math.min(max, OL_VIEW_MAX_ZOOM)
+    : OL_VIEW_MAX_ZOOM;
 }
 
 // ─── Theme-Reactive Style Factory ────────────────────────────────
@@ -161,7 +163,11 @@ export async function createMapStyles(el) {
   const selection = new Style({
     fill: selFillObj,
     stroke: selStrokeObj,
-    image: new CircleStyle({ radius: 8, fill: selFillObj, stroke: selStrokeObj }),
+    image: new CircleStyle({
+      radius: 8,
+      fill: selFillObj,
+      stroke: selStrokeObj,
+    }),
   });
 
   /** @type {Map<string, import('ol/style/Style.js').default>} */
@@ -223,7 +229,9 @@ export async function createMapStyles(el) {
     selection.setImage(
       new CircleStyle({
         radius: markerRadiusVal,
-        fill: selStrokeObj.getColor() ? new Fill({ color: selStrokeObj.getColor() }) : selFillObj,
+        fill: selStrokeObj.getColor()
+          ? new Fill({ color: selStrokeObj.getColor() })
+          : selFillObj,
         stroke: markerStrokeObj,
       }),
     );
@@ -379,12 +387,15 @@ export async function createMapStyles(el) {
  */
 export async function buildGeometryFeatures(geometry) {
   if (!isGeoJsonGeometry(geometry)) return null;
-  const [{ default: GeoJSON }, { default: Feature }, { createEmpty, extend, getWidth, getHeight, getCenter }] =
-    await Promise.all([
-      import("ol/format/GeoJSON.js"),
-      import("ol/Feature.js"),
-      import("ol/extent.js"),
-    ]);
+  const [
+    { default: GeoJSON },
+    { default: Feature },
+    { createEmpty, extend, getWidth, getHeight, getCenter },
+  ] = await Promise.all([
+    import("ol/format/GeoJSON.js"),
+    import("ol/Feature.js"),
+    import("ol/extent.js"),
+  ]);
   const format = new GeoJSON();
   const features = geometryLeaves(geometry).map(
     (leaf) =>
@@ -397,7 +408,10 @@ export async function buildGeometryFeatures(geometry) {
   );
   const extent = createEmpty();
   for (const f of features) extend(extent, f.getGeometry().getExtent());
-  const center = getWidth(extent) === 0 && getHeight(extent) === 0 ? getCenter(extent) : null;
+  const center =
+    getWidth(extent) === 0 && getHeight(extent) === 0
+      ? getCenter(extent)
+      : null;
   return { features, extent, center };
 }
 
@@ -535,7 +549,9 @@ function resolveColor(el, value) {
  * @returns {boolean}
  */
 function drawsNothing(color) {
-  const c = String(color ?? "").replace(/\s+/g, "").toLowerCase();
+  const c = String(color ?? "")
+    .replace(/\s+/g, "")
+    .toLowerCase();
   return !c || c === "transparent" || /^rgba\(\d+,\d+,\d+,0(\.0+)?\)$/.test(c);
 }
 
@@ -774,7 +790,10 @@ export function clusterBubbleRadius(baseRadius, size) {
  */
 export function clusterSpacing(distance, maxRadius) {
   const spaced = Math.max(Number(distance) || 0, 2 * maxRadius);
-  return { distance: spaced, minDistance: Math.min(spaced, maxRadius + spaced / 2) };
+  return {
+    distance: spaced,
+    minDistance: Math.min(spaced, maxRadius + spaced / 2),
+  };
 }
 
 /**
@@ -789,9 +808,16 @@ export function clusterSpacing(distance, maxRadius) {
  * @param {Pick<MapStyles, 'marker' | 'markerOf' | 'cluster' | 'pin'>} styles
  * @param {string | number | null | undefined} [selectedId] — id of the
  *   marker whose popup is open
+ * @param {string | number | null | undefined} [highlightedId] — id of the
+ *   externally highlighted marker (e.g. from a list hover)
  * @returns {import('ol/style/Style.js').default}
  */
-export function clusterFeatureStyle(feature, styles, selectedId) {
+export function clusterFeatureStyle(
+  feature,
+  styles,
+  selectedId,
+  highlightedId,
+) {
   const members = feature.get("features");
   if (!members?.length) return styles.marker;
   if (members.length > 1) return styles.cluster(members.length);
@@ -802,7 +828,9 @@ export function clusterFeatureStyle(feature, styles, selectedId) {
     return color ? styles.markerOf(color) : styles.marker;
   }
   const active =
-    data.active === true || (selectedId != null && data.id === selectedId);
+    data.active === true ||
+    (selectedId != null && data.id === selectedId) ||
+    (highlightedId != null && data.id === highlightedId);
   return styles.pin(text, active);
 }
 
@@ -821,7 +849,13 @@ export function clusterFeatureStyle(feature, styles, selectedId) {
  * @param {number} [margin] — px kept between marker and bottom edge
  * @returns {number[]}
  */
-export function popupCenter(coords, popupHeight, mapHeight, resolution, margin = 24) {
+export function popupCenter(
+  coords,
+  popupHeight,
+  mapHeight,
+  resolution,
+  margin = 24,
+) {
   const shift = Math.max(0, Math.min(popupHeight / 2, mapHeight / 2 - margin));
   return [coords[0], coords[1] + shift * resolution];
 }
@@ -845,10 +879,13 @@ export function popupCenter(coords, popupHeight, mapHeight, resolution, margin =
 export function clusterClickPlan(coords, currentZoom, maxZoom) {
   const lons = coords.map((c) => c[0]);
   const lats = coords.map((c) => c[1]);
-  const spread = Math.max(...lons) - Math.min(...lons) + (Math.max(...lats) - Math.min(...lats));
+  const spread =
+    Math.max(...lons) -
+    Math.min(...lons) +
+    (Math.max(...lats) - Math.min(...lats));
   const stacked = spread < 1; // metres in web-mercator units
-  if (stacked || currentZoom >= maxZoom - 0.5) return { kind: 'choose' };
-  return { kind: 'zoom', zoom: Math.min(currentZoom + 2, maxZoom) };
+  if (stacked || currentZoom >= maxZoom - 0.5) return { kind: "choose" };
+  return { kind: "zoom", zoom: Math.min(currentZoom + 2, maxZoom) };
 }
 
 // ─── Hover tooltip label ─────────────────────────────────────────

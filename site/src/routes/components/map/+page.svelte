@@ -174,6 +174,18 @@
 		'--map-pin-active-text: var(--color-surface)',
 		'--map-tiles-muted-filter: grayscale(1) contrast(0.7) brightness(1.08)',
 	];
+
+	// List-sync demo: highlightedId, onhover, onviewchange
+	let syncHighlight = $state<string | null>(null);
+	let syncHoveredFromMap = $state<string | null>(null);
+	let syncExtent = $state<string>('(pan or zoom the map)');
+	const syncMarkers = [
+		{ id: 's1', lon: -9.139, lat: 38.722, label: 'Escola Basica', pin: 'A' },
+		{ id: 's2', lon: -9.150, lat: 38.737, label: 'Centro de Saude', pin: 'B' },
+		{ id: 's3', lon: -9.133, lat: 38.713, label: 'Biblioteca', pin: 'C' },
+		{ id: 's4', lon: -9.145, lat: 38.748, label: 'Pavilhao', pin: 'D' },
+		{ id: 's5', lon: -9.160, lat: 38.728, label: 'Mercado', pin: 'E' },
+	];
 </script>
 
 <svelte:head>
@@ -397,6 +409,36 @@
 			</MapPopup>
 		{/snippet}
 	</MapCluster>
+
+	<p class="type-body-sm" style="margin: var(--space-md) 0;">List sync: <code>highlightedId</code> highlights a marker from outside (hover a list row), <code>onhover</code> reports which marker the pointer is on (highlight a list row from the map), <code>onviewchange</code> reports the visible extent after pan/zoom.</p>
+
+	<div class="sync-demo" data-testid="sync-demo">
+		<div class="sync-list" data-testid="sync-list">
+			{#each syncMarkers as m (m.id)}
+				<button
+					type="button"
+					class="sync-list-item"
+					class:sync-list-item--active={syncHighlight === m.id || syncHoveredFromMap === m.id}
+					data-id={m.id}
+					onpointerenter={() => { syncHighlight = m.id; }}
+					onpointerleave={() => { if (syncHighlight === m.id) syncHighlight = null; }}
+				>{m.pin}. {m.label}</button>
+			{/each}
+			<div class="sync-extent" data-testid="sync-extent">{syncExtent}</div>
+		</div>
+		<MapCluster
+			markers={syncMarkers}
+			tileSource={{ type: 'osm', tone: 'muted' }}
+			center={[-9.145, 38.730]}
+			zoom={13}
+			distance={56}
+			highlightedId={syncHighlight}
+			onhover={(m) => { syncHoveredFromMap = m?.id ?? null; }}
+			onviewchange={(v) => { syncExtent = `[${v.extent.map(n => n.toFixed(3)).join(', ')}] z${v.zoom.toFixed(1)}`; }}
+			height="360px"
+			data-testid="sync-map"
+		/>
+	</div>
 </section>
 
 <!-- MapHeatmap -->
@@ -521,5 +563,43 @@
 	.size-row code {
 		min-width: 200px;
 		flex-shrink: 0;
+	}
+
+	.sync-demo {
+		display: grid;
+		grid-template-columns: 200px 1fr;
+		gap: var(--space-md);
+		align-items: start;
+	}
+
+	.sync-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2xs);
+	}
+
+	.sync-list-item {
+		all: unset;
+		box-sizing: border-box;
+		padding: var(--space-xs) var(--space-sm);
+		border-radius: var(--radius-sm);
+		cursor: pointer;
+		font-family: var(--type-body-sm-font);
+		font-size: var(--type-body-sm-size);
+		color: var(--color-text);
+		transition: background var(--list-item-transition);
+	}
+
+	.sync-list-item:hover,
+	.sync-list-item--active {
+		background: var(--list-item-bg-hover);
+	}
+
+	.sync-extent {
+		margin-top: var(--space-sm);
+		font-family: var(--type-data-font);
+		font-size: var(--type-caption-size);
+		color: var(--color-text-muted);
+		word-break: break-all;
 	}
 </style>

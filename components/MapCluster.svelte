@@ -35,7 +35,7 @@
 <script>
   import { tick } from 'svelte';
   import MapPopup from './MapPopup.svelte';
-  import { fromLonLat } from 'ol/proj.js';
+  import { fromLonLat, transformExtent } from 'ol/proj.js';
   import { boundingExtent } from 'ol/extent.js';
   import { createTileLayer, createMapStyles, createOverlayLayers, clusterClickPlan, clusterFeatureStyle, clusterSpacing, clusterTooltipLabel, popupCenter, tileMaxZoom, watchTheme, renderMapError } from './map-utils.js';
 
@@ -82,6 +82,18 @@
      *  language (MapPopup `closeLabel`). A `popup` snippet composes its own
      *  MapPopup and names its close button there. */
     closeLabel = 'Close',
+    /** @type {string | null} — CONTROLLED. The marker with this id is drawn
+     *  in the active style, whether or not it has `pin` text; a cluster
+     *  containing it is visibly distinguished. `null`/absent = no highlight. */
+    highlightedId = null,
+    /** @type {((marker: { id: string, lon: number, lat: number, label?: string } | null) => void) | undefined}
+     *  — fires with the marker's data when the pointer enters an unclustered
+     *  marker, `null` when it leaves. At most once per change. */
+    onhover = undefined,
+    /** @type {((view: { extent: [number, number, number, number], zoom: number }) => void) | undefined}
+     *  — fires after the user finishes panning/zooming (`moveend`), and once
+     *  after the initial fit. Extent in EPSG:4326 lon/lat degrees. */
+    onviewchange = undefined,
     /** @type {string} */
     height = '100%',
     /** @type {string} */
@@ -182,9 +194,11 @@
   /** @type {any} — Cluster vector layer */
   let _clusterLayer = $state();
 
-  // The marker whose popup is open is drawn active: restyle on change.
+  // The marker whose popup is open, or the externally highlighted one, is
+  // drawn active: restyle when either changes.
   $effect(() => {
     void selected;
+    void highlightedId;
     _clusterLayer?.changed();
   });
   /** @type {any} — shared style factory (set at mount, consumed by the
@@ -310,7 +324,7 @@
 
       const clusterLayer = new VectorLayer({
         source: clusterSource,
-        style: (feature) => clusterFeatureStyle(feature, styles, selected?.id),
+        style: (feature) => clusterFeatureStyle(feature, styles, selected?.id, highlightedId),
       });
       _clusterLayer = clusterLayer;
 
@@ -400,16 +414,38 @@
         return !!clustered?.some((f) => f.get('markerData')?.id === selected.id);
       };
 
-      // Hover: show tooltip
+      // Hover: show tooltip + fire onhover for single (unclustered) markers.
+      /** @type {string | null} — id of the last-hovered single marker, for
+       *  dedup (fire onhover at most once per change). */
+      let _lastHoveredId = null;
       map.on('pointermove', (evt) => {
         const feature = map?.forEachFeatureAtPixel(evt.pixel, f => f);
         if (!feature) {
           tooltipEl.style.display = 'none';
           if (container) container.style.cursor = '';
+          if (_lastHoveredId !== null) {
+            _lastHoveredId = null;
+            onhover?.(null);
+          }
           return;
         }
 
         if (container) container.style.cursor = 'pointer';
+
+        // Fire onhover for single (unclustered) markers only.
+        const clustered = feature.get('features');
+        if (clustered?.length === 1) {
+          const data = clustered[0].get('markerData');
+          const id = data?.id ?? null;
+          if (id !== _lastHoveredId) {
+            _lastHoveredId = id;
+            onhover?.(data);
+          }
+        } else if (_lastHoveredId !== null) {
+          // Left a single marker for a cluster or non-marker feature.
+          _lastHoveredId = null;
+          onhover?.(null);
+        }
 
         // The marker whose popup is open (or the pile it sits in) already
         // shows its card: a tooltip there would sit under the popup
@@ -466,6 +502,33 @@
               duration: 300,
             });
           }
+        });
+      }
+
+      // View change: fire onviewchange after pan/zoom and after the initial fit.
+      // Guard: a `markers` prop update may cause a re-fit that fires moveend;
+      // the host might update `markers` in response (e.g. filtering to the
+      // visible extent), which must NOT cause another moveend fire — the event
+      // fires only for user-initiated view changes and the initial fit.
+      let _viewchangeReady = false;
+      if (onviewchange) {
+        const fireViewChange = () => {
+          const view = map?.getView();
+          if (!view) return;
+          const extent3857 = view.calculateExtent(map?.getSize());
+          const extent = transformExtent(extent3857, 'EPSG:3857', 'EPSG:4326');
+          onviewchange({ extent: /** @type {[number,number,number,number]} */ (extent), zoom: view.getZoom() ?? 0 });
+        };
+        map.on('moveend', () => {
+          if (_viewchangeReady) fireViewChange();
+        });
+        // Fire once after the initial fit / view setup, then enable for user moves.
+        // Use requestAnimationFrame so the view has settled (fit is synchronous but
+        // the map may not have rendered yet).
+        requestAnimationFrame(() => {
+          if (disposed) return;
+          fireViewChange();
+          _viewchangeReady = true;
         });
       }
 
