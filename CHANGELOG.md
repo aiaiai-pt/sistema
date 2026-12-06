@@ -6,6 +6,14 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`NotificationBell` badge covers icon on multi-digit counts**. The unread badge was anchored by
+  its inline-end edge (`right: -2px`), so a two-digit count grew leftward across the bell icon and
+  a three-character count ("99+") covered it entirely. Switched to `inset-inline-start: 50%` so the
+  badge's start edge is pinned at the icon center and extra digits extend outward, in both LTR and
+  RTL. Replaced hardcoded `-2px` offset with `calc(-1 * var(--space-2xs))`.
+
 ## [0.68.1] — 2026-12-05
 
 ### Fixed
