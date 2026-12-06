@@ -6,6 +6,15 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Added
+
+- **`DataTable` active row + row hover: `active_row_key`, `on_row_hover`**. `active_row_key`
+  (controlled, `string | null`) marks one row with `aria-current="true"`, a surface-tertiary
+  background and an accent inset bar; it is not selection (checkbox and `selected_rows` are
+  unchanged, and both states coexist). `on_row_hover` fires with the row object on pointer enter or
+  focus-within, `null` on leave, at most once per row change. Both work in responsive card mode.
+  New component token `--table-row-active-bg` (default `var(--color-surface-tertiary)`).
+
 ### Fixed
 
 - **`NotificationBell` badge covers icon on multi-digit counts**. The unread badge was anchored by
