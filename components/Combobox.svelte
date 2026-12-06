@@ -96,6 +96,21 @@
     return () => clearTimeout(_searchTimer);
   });
 
+  // An async list with nothing to show asks its parent when it opens (empty
+  // query, once per opening): without it a picker over a populated list opens
+  // on the "no results" label before a key is pressed. A list the parent has
+  // already filled is left alone, so an empty query never clears it.
+  let _askedOnOpen = false;
+  $effect(() => {
+    if (!open) {
+      _askedOnOpen = false;
+      return;
+    }
+    if (!onsearch || _askedOnOpen || query || items.length > 0) return;
+    _askedOnOpen = true;
+    onsearch('');
+  });
+
   // Filter items by query — skip when onsearch is set (parent controls items)
   const filtered = $derived.by(() => {
     if (onsearch) return items;
