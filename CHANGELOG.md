@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.70.0] — 2026-12-06
+
 ### Added
 
 - **`DataTable` active row + row hover: `active_row_key`, `on_row_hover`**. `active_row_key`
