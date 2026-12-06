@@ -102,6 +102,14 @@
     on_select = undefined,
     /** @type {((row: Record<string, unknown>) => void) | undefined} */
     on_row_click = undefined,
+    /** @type {string | null} — CONTROLLED. The row whose `String(row[row_key])`
+     *  equals this value gets a distinct visual state and `aria-current="true"`.
+     *  Not selection: does not change `selected_rows` or the checkbox. */
+    active_row_key = null,
+    /** @type {((row: Record<string, unknown> | null) => void) | undefined}
+     *  — fires with the row object on pointer enter or focus-within; `null`
+     *  on pointer/focus leave. At most once per row change. */
+    on_row_hover = undefined,
     /**
      * Optional per-cell render override. When provided, called for every td
      * with `{ row, column, value }`; the snippet's output replaces the
@@ -127,6 +135,9 @@
     class: className = '',
     ...rest
   } = $props();
+
+  /** @type {string | null} — row_id of the last-hovered row, for dedup. */
+  let _hoveredRowId = null;
 
   const SKELETON_ROWS = 5;
 
@@ -308,10 +319,16 @@
               class="table-row"
               class:table-row-even={row_index % 2 === 1}
               class:table-row-selected={is_selected}
+              class:table-row-active={active_row_key != null && row_id === active_row_key}
               class:table-row-clickable={!!on_row_click}
+              aria-current={active_row_key != null && row_id === active_row_key ? 'true' : undefined}
               onclick={on_row_click ? () => on_row_click(row) : undefined}
               tabindex={on_row_click ? 0 : undefined}
               onkeydown={on_row_click ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); on_row_click(row); } } : undefined}
+              onpointerenter={() => { if (_hoveredRowId !== row_id) { _hoveredRowId = row_id; on_row_hover?.(row); } }}
+              onpointerleave={() => { if (_hoveredRowId === row_id) { _hoveredRowId = null; on_row_hover?.(null); } }}
+              onfocusin={() => { if (_hoveredRowId !== row_id) { _hoveredRowId = row_id; on_row_hover?.(row); } }}
+              onfocusout={(e) => { if (_hoveredRowId === row_id && !e.currentTarget?.contains(e.relatedTarget)) { _hoveredRowId = null; on_row_hover?.(null); } }}
             >
               {#if selectable}
                 <td
@@ -459,6 +476,17 @@
     background: var(--color-accent-subtle) !important;
   }
 
+  .table-row-active {
+    background: var(--table-row-active-bg, var(--color-surface-tertiary));
+    box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent);
+  }
+
+  /* Active + selected: active indicator bar over the selected background. */
+  .table-row-active.table-row-selected {
+    background: var(--color-accent-subtle) !important;
+    box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent);
+  }
+
   .table-row-clickable {
     cursor: pointer;
   }
@@ -570,6 +598,11 @@
 
   .table-wrap.is-card .table-td-card-title::before {
     content: none;
+  }
+
+  .table-wrap.is-card .table-row-active {
+    box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent);
+    background: var(--table-row-active-bg, var(--color-surface-tertiary));
   }
 
   /* Selection checkbox keeps its own line; no empty label pseudo. */

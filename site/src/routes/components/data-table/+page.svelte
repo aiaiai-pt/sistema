@@ -29,6 +29,11 @@
 	let sortDir: 'asc' | 'desc' = $state('desc');
 	let selectedRows = $state(new Set<string>());
 
+	// Active row demo
+	let activeKey = $state<string | null>(null);
+	let hoveredRow = $state<string>('(hover a row)');
+	let activeSelectedRows = $state(new Set<string>(['3']));
+
 	// Pagination
 	let cursorHasNext = $state(true);
 	let cursorHasPrev = $state(false);
@@ -102,6 +107,30 @@
 			empty_body="Create your first pipeline to see it here."
 		/>
 	</div>
+</section>
+
+<!-- Active row -->
+<section style="margin-bottom: var(--space-2xl);" data-testid="active-row-demo">
+	<h2 class="type-heading" style="margin-bottom: var(--space-md);">Active Row</h2>
+	<p class="type-body-sm" style="margin-bottom: var(--space-md);"><code>active_row_key</code> marks one row as the current one (a preview pane, a map pin). <code>on_row_hover</code> reports which row the pointer or keyboard focus is on. Neither is selection.</p>
+
+	<div style="display: flex; gap: var(--space-sm); margin-bottom: var(--space-md);">
+		<Button size="sm" variant={activeKey === '1' ? 'primary' : 'outline'} onclick={() => { activeKey = activeKey === '1' ? null : '1'; }}>Row 1</Button>
+		<Button size="sm" variant={activeKey === '2' ? 'primary' : 'outline'} onclick={() => { activeKey = activeKey === '2' ? null : '2'; }}>Row 2</Button>
+		<Button size="sm" variant={activeKey === '3' ? 'primary' : 'outline'} onclick={() => { activeKey = activeKey === '3' ? null : '3'; }}>Row 3</Button>
+		<span class="type-data" style="align-self: center; color: var(--color-text-muted);" data-testid="hovered-readout">{hoveredRow}</span>
+	</div>
+
+	<DataTable
+		columns={columns}
+		rows={rows.slice(0, 3)}
+		selectable
+		bind:selected_rows={activeSelectedRows}
+		active_row_key={activeKey}
+		on_row_hover={(row) => { hoveredRow = row ? String(row.name) : '(none)'; }}
+		on_row_click={(row) => { activeKey = String(row.id); }}
+		data-testid="active-row-table"
+	/>
 </section>
 
 <!-- Pagination -->
