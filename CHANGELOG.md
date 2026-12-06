@@ -6,6 +6,14 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`Combobox` with `onsearch` asks for its options when it opens**. `onsearch` fired only
+  once the person typed, so an async picker over a populated list opened on the "no results"
+  label. An empty list now calls `onsearch('')` when it opens with an empty query, once per
+  opening; a list the parent already filled is left alone (`GeoSearch` keeps its entry).
+  `MultiSelectCombobox` inherits it.
+
 ## [0.70.1] — 2026-12-06
 
 ### Fixed
