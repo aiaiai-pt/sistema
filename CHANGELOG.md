@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.69.0] — 2026-12-06
+
 ### Added
 
 - **`MapCluster` list-sync API: `highlightedId`, `onhover`, `onviewchange`**. Three props a host
