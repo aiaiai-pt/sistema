@@ -117,6 +117,8 @@
   let _popupOverlay;
   /** @type {HTMLElement | undefined} — the hover tooltip, set at mount. */
   let _tooltipEl;
+  /** @type {(() => void) | undefined} — removes the pointerleave listener. */
+  let _removePointerLeave;
 
   function hideTooltip() {
     if (_tooltipEl) _tooltipEl.style.display = 'none';
@@ -418,6 +420,19 @@
       /** @type {string | null} — id of the last-hovered single marker, for
        *  dedup (fire onhover at most once per change). */
       let _lastHoveredId = null;
+      // OpenLayers reports pointermove only over the map. A pointer that
+      // leaves the map straight from a marker sends no further move, so the
+      // leave is reported here: the tooltip goes and onhover fires with null.
+      const onPointerLeave = () => {
+        tooltipEl.style.display = 'none';
+        if (container) container.style.cursor = '';
+        if (_lastHoveredId !== null) {
+          _lastHoveredId = null;
+          onhover?.(null);
+        }
+      };
+      container.addEventListener('pointerleave', onPointerLeave);
+      _removePointerLeave = () => container?.removeEventListener('pointerleave', onPointerLeave);
       map.on('pointermove', (evt) => {
         const feature = map?.forEachFeatureAtPixel(evt.pixel, f => f);
         if (!feature) {
@@ -563,6 +578,7 @@
       disposed = true;
       disposeTheme?.();
       if (typeof window !== 'undefined') window.removeEventListener('keydown', onKeydown);
+      _removePointerLeave?.();
       map?.setTarget(undefined);
     };
   });

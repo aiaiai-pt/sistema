@@ -6,6 +6,13 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`MapCluster` reports the pointer leaving the map**. `onhover` fired with `null` only on a
+  pointer move over empty map; a pointer that left the map straight from a marker sent
+  nothing, so a host kept that marker hovered and the tooltip stayed. The map now hides the
+  tooltip and fires `onhover(null)` on `pointerleave` (once, only when a marker was hovered).
+
 ## [0.70.0] — 2026-12-06
 
 ### Added

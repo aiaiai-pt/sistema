@@ -169,6 +169,43 @@ describe("onhover", () => {
     expect(onhover).toHaveBeenCalledWith(MARKER_A);
   });
 
+  it("fires with null when the pointer leaves the map straight from a marker", async () => {
+    // OpenLayers reports pointermove only over the map: a pointer that leaves
+    // the map from a marker sends no further move, so the host would keep
+    // that marker hovered (atelier list + map, 2026-12-06).
+    const onhover = vi.fn();
+    const { t, map } = await render({
+      markers: [MARKER_A],
+      center: [-9.14, 38.72],
+      zoom: 14,
+      onhover,
+    });
+    hover(await singleMarker(MARKER_A));
+    move(map);
+    expect(onhover).toHaveBeenCalledTimes(1);
+
+    const el = t.querySelector(".map-cluster") as HTMLElement;
+    el.dispatchEvent(new Event("pointerleave"));
+    flushSync();
+    expect(onhover).toHaveBeenCalledTimes(2);
+    expect(onhover).toHaveBeenLastCalledWith(null);
+    const tooltip = [...el.querySelectorAll<HTMLElement>("div")].find(
+      (d) => d.style.pointerEvents === "none" && d.style.whiteSpace === "nowrap",
+    );
+    expect(tooltip, "the hover tooltip element").toBeTruthy();
+    expect(tooltip!.style.display).toBe("none");
+
+    // Leaving again, or leaving with nothing hovered, reports nothing.
+    el.dispatchEvent(new Event("pointerleave"));
+    flushSync();
+    expect(onhover).toHaveBeenCalledTimes(2);
+
+    // Coming back onto the same marker reports it again.
+    move(map);
+    expect(onhover).toHaveBeenCalledTimes(3);
+    expect(onhover).toHaveBeenLastCalledWith(MARKER_A);
+  });
+
   it("fires with null when the pointer leaves a marker", async () => {
     const onhover = vi.fn();
     const { map } = await render({
