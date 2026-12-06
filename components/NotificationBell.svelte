@@ -175,8 +175,8 @@
 
   .notification-bell-badge {
     position: absolute;
-    top: -2px;
-    right: -2px;
+    inset-block-start: calc(-1 * var(--space-2xs));
+    inset-inline-start: 50%;
     pointer-events: none;
   }
 
