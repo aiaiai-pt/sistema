@@ -96,7 +96,10 @@ export function tileMaxZoom(tileLayer) {
  *   too), resolved against the map and cached per colour; a colour that
  *   draws nothing (empty, transparent) is the token `marker`
  * @property {import('ol/style/Style.js').default} polygon
- * @property {(size: number) => import('ol/style/Style.js').default} cluster
+ * @property {import('ol/style/Style.js').default} selection — the
+ *   selected-marker circle (--map-selection-* tokens); used by MapPicker
+ *   for drawn shapes and by clusterFeatureStyle for highlighted plain markers
+ * @property {(size: number, highlighted?: boolean) => import('ol/style/Style.js').default} cluster
  * @property {(text: string, active?: boolean) => import('ol/style/Style.js').default} pin
  *   — a label drawn as the marker itself (a price, a time, a short name),
  *   from the --map-pin-* tokens; `active` uses the --map-pin-active-* set
@@ -232,9 +235,9 @@ export async function createMapStyles(el) {
   // Initial read
   readTokens();
 
-  /** @param {number} size */
-  function cluster(size) {
-    const key = `c-${size}`;
+  /** @param {number} size @param {boolean} [highlighted] */
+  function cluster(size, highlighted = false) {
+    const key = highlighted ? `ch-${size}` : `c-${size}`;
     let cached = clusterCache.get(key);
     if (cached) return cached;
 
@@ -247,6 +250,7 @@ export async function createMapStyles(el) {
       image: new CircleStyle({
         radius: clusterBubbleRadius(clusterBaseRadiusVal, size),
         fill: new Fill({ color: clusterFillColor }),
+        stroke: highlighted ? new Stroke({ color: selStrokeObj.getColor(), width: selStrokeObj.getWidth() }) : undefined,
       }),
       text: new Text({
         text: String(size),
@@ -783,26 +787,32 @@ export function clusterSpacing(distance, maxRadius) {
  * A cluster of one is its marker: a pin with the marker's `pin` text when it
  * has one (active when the marker says `active` or is the one whose popup is
  * open), otherwise the plain marker dot, filled with the marker's `color`
- * when it has one. A cluster of many shows its count.
+ * when it has one. A cluster of many shows its count. When `highlightedId`
+ * matches a member, single markers get the `selection` style and clusters get
+ * a selection-stroke ring.
  *
  * @param {{ get: (key: string) => any }} feature — a Cluster-source feature
- * @param {Pick<MapStyles, 'marker' | 'markerOf' | 'cluster' | 'pin'>} styles
+ * @param {Pick<MapStyles, 'marker' | 'markerOf' | 'cluster' | 'pin' | 'selection'>} styles
  * @param {string | number | null | undefined} [selectedId] — id of the
  *   marker whose popup is open
+ * @param {string | number | null | undefined} [highlightedId] — id of the
+ *   externally highlighted marker (e.g. from a list hover)
  * @returns {import('ol/style/Style.js').default}
  */
-export function clusterFeatureStyle(feature, styles, selectedId) {
+export function clusterFeatureStyle(feature, styles, selectedId, highlightedId) {
   const members = feature.get("features");
   if (!members?.length) return styles.marker;
-  if (members.length > 1) return styles.cluster(members.length);
+  const highlighted = highlightedId != null && members.some((f) => f.get("markerData")?.id === highlightedId);
+  if (members.length > 1) return styles.cluster(members.length, highlighted);
   const data = members[0].get("markerData");
   const text = data?.pin == null ? "" : String(data.pin);
   if (!text) {
+    if (highlighted && styles.selection) return styles.selection;
     const color = typeof data?.color === "string" ? data.color.trim() : "";
     return color ? styles.markerOf(color) : styles.marker;
   }
   const active =
-    data.active === true || (selectedId != null && data.id === selectedId);
+    data.active === true || (selectedId != null && data.id === selectedId) || highlighted;
   return styles.pin(text, active);
 }
 

@@ -15,6 +15,18 @@ feat → MINOR, breaking → MAJOR.
   focus-within, `null` on leave, at most once per row change. Both work in responsive card mode.
   New component token `--table-row-active-bg` (default `var(--color-surface-tertiary)`).
 
+## [0.69.0] — 2026-12-06
+
+### Added
+
+- **`MapCluster` list-sync API: `highlightedId`, `onhover`, `onviewchange`**. Three props a host
+  needs to keep a map and a side list in sync. `highlightedId` (controlled, `string | null`) draws
+  the matching marker in the existing active style and distinguishes its cluster; `onhover` fires
+  with the marker's data when the pointer enters an unclustered marker and `null` when it leaves (at
+  most once per change, pointer only); `onviewchange` fires `{ extent, zoom }` after the user
+  finishes panning/zooming and once after the initial fit, with the extent in EPSG:4326 lon/lat
+  degrees. All three are optional; absent props preserve today's behaviour byte-identically.
+
 ### Fixed
 
 - **`NotificationBell` badge covers icon on multi-digit counts**. The unread badge was anchored by
