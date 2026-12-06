@@ -23,7 +23,7 @@ vi.mock("ol/Map.js", async (importOriginal) =>
 );
 
 import MapCluster from "../components/MapCluster.svelte";
-import { clusterFeatureStyle } from "../components/map-utils.js";
+import { clusterFeatureStyle, createMapStyles } from "../components/map-utils.js";
 import {
   hover,
   installMapShims,
@@ -76,8 +76,10 @@ const clusterOf = (...markers: Record<string, unknown>[]) => ({
 });
 const fakeStyles = {
   marker: "marker",
+  selection: "selection",
   markerOf: (color: string) => `marker ${color}`,
-  cluster: (size: number) => `cluster ${size}`,
+  cluster: (size: number, highlighted?: boolean) =>
+    `${highlighted ? "highlighted " : ""}cluster ${size}`,
   pin: (text: string, active?: boolean) =>
     `${active ? "active " : ""}pin ${text}`,
 } as any;
@@ -300,5 +302,132 @@ describe("onviewchange", () => {
       map.dispatchEvent({ type: "moveend" });
       flushSync();
     }).not.toThrow();
+  });
+});
+
+// ─── highlightedId — plain markers (no pin text) ─────────────────────────────
+
+describe("highlightedId — plain markers (fake styles)", () => {
+  it("returns selection style for a plain marker matching highlightedId", () => {
+    const feature = clusterOf({ id: "a", lon: 0, lat: 0 });
+    expect(clusterFeatureStyle(feature, fakeStyles, undefined, "a")).toBe("selection");
+  });
+
+  it("returns selection style for a coloured plain marker matching highlightedId", () => {
+    const feature = clusterOf({ id: "a", lon: 0, lat: 0, color: "red" });
+    expect(clusterFeatureStyle(feature, fakeStyles, undefined, "a")).toBe("selection");
+  });
+
+  it("returns normal style for a plain marker not matching highlightedId", () => {
+    const feature = clusterOf({ id: "a", lon: 0, lat: 0 });
+    expect(clusterFeatureStyle(feature, fakeStyles, undefined, "b")).toBe("marker");
+  });
+
+  it("returns markerOf for a coloured plain marker not matching highlightedId", () => {
+    const feature = clusterOf({ id: "a", lon: 0, lat: 0, color: "red" });
+    expect(clusterFeatureStyle(feature, fakeStyles, undefined, "b")).toBe("marker red");
+  });
+
+  it("absent highlightedId returns exactly what it always returned (plain)", () => {
+    const feature = clusterOf({ id: "a", lon: 0, lat: 0 });
+    expect(clusterFeatureStyle(feature, fakeStyles)).toBe("marker");
+    expect(clusterFeatureStyle(feature, fakeStyles, undefined)).toBe("marker");
+    expect(clusterFeatureStyle(feature, fakeStyles, undefined, undefined)).toBe("marker");
+    expect(clusterFeatureStyle(feature, fakeStyles, undefined, null)).toBe("marker");
+  });
+});
+
+// ─── highlightedId — clusters (multi-member) ─────────────────────────────────
+
+describe("highlightedId — clusters (fake styles)", () => {
+  it("returns highlighted cluster when a member matches highlightedId", () => {
+    const feature = clusterOf(
+      { id: "a", lon: 0, lat: 0 },
+      { id: "b", lon: 0, lat: 0 },
+    );
+    expect(clusterFeatureStyle(feature, fakeStyles, undefined, "a")).toBe("highlighted cluster 2");
+  });
+
+  it("returns normal cluster when no member matches highlightedId", () => {
+    const feature = clusterOf(
+      { id: "a", lon: 0, lat: 0 },
+      { id: "b", lon: 0, lat: 0 },
+    );
+    expect(clusterFeatureStyle(feature, fakeStyles, undefined, "z")).toBe("cluster 2");
+  });
+
+  it("returns normal cluster with absent highlightedId (same as main)", () => {
+    const feature = clusterOf(
+      { id: "a", lon: 0, lat: 0 },
+      { id: "b", lon: 0, lat: 0 },
+    );
+    expect(clusterFeatureStyle(feature, fakeStyles)).toBe("cluster 2");
+    expect(clusterFeatureStyle(feature, fakeStyles, undefined, undefined)).toBe("cluster 2");
+  });
+
+  it("moving highlightedId from A to B flips both", () => {
+    const featureA = clusterOf({ id: "a", lon: 0, lat: 0 });
+    const featureB = clusterOf({ id: "b", lon: 0, lat: 0 });
+    // A highlighted
+    expect(clusterFeatureStyle(featureA, fakeStyles, undefined, "a")).toBe("selection");
+    expect(clusterFeatureStyle(featureB, fakeStyles, undefined, "a")).toBe("marker");
+    // B highlighted
+    expect(clusterFeatureStyle(featureA, fakeStyles, undefined, "b")).toBe("marker");
+    expect(clusterFeatureStyle(featureB, fakeStyles, undefined, "b")).toBe("selection");
+  });
+});
+
+// ─── highlightedId — real style factory ──────────────────────────────────────
+
+describe("highlightedId — real createMapStyles", () => {
+  let el: HTMLElement;
+  beforeEach(() => {
+    el = document.createElement("div");
+    document.body.appendChild(el);
+  });
+  afterEach(() => el.remove());
+
+  it("plain marker with matching highlightedId returns a DIFFERENT style from the base marker", async () => {
+    const styles: any = await createMapStyles(el);
+    const feature = clusterOf({ id: "x", lon: 0, lat: 0 });
+    const normal = clusterFeatureStyle(feature, styles, undefined, undefined);
+    const highlighted = clusterFeatureStyle(feature, styles, undefined, "x");
+    expect(highlighted).not.toBe(normal);
+    expect(highlighted).toBe(styles.selection);
+  });
+
+  it("plain marker with NO highlightedId returns the SAME cached marker style as main", async () => {
+    const styles: any = await createMapStyles(el);
+    const feature = clusterOf({ id: "x", lon: 0, lat: 0 });
+    const a = clusterFeatureStyle(feature, styles);
+    const b = clusterFeatureStyle(feature, styles, undefined, undefined);
+    expect(a).toBe(styles.marker);
+    expect(b).toBe(styles.marker);
+  });
+
+  it("cluster with highlighted member returns a different style from the same-size cluster without", async () => {
+    const styles: any = await createMapStyles(el);
+    const feature = clusterOf(
+      { id: "a", lon: 0, lat: 0 },
+      { id: "b", lon: 0, lat: 0 },
+    );
+    const normal = clusterFeatureStyle(feature, styles, undefined, undefined);
+    const highlighted = clusterFeatureStyle(feature, styles, undefined, "a");
+    expect(highlighted).not.toBe(normal);
+    // The highlighted cluster has a stroke (the selection stroke)
+    expect(highlighted.getImage().getStroke()).toBeTruthy();
+  });
+
+  it("same-size cluster without highlighted member returns the same cached style", async () => {
+    const styles: any = await createMapStyles(el);
+    const feature = clusterOf(
+      { id: "a", lon: 0, lat: 0 },
+      { id: "b", lon: 0, lat: 0 },
+    );
+    const a = styles.cluster(2);
+    const b = styles.cluster(2);
+    expect(a).toBe(b); // same cached object
+    const c = clusterFeatureStyle(feature, styles, undefined, "z");
+    expect(c).toBe(a); // non-matching also returns the cached object
   });
 });

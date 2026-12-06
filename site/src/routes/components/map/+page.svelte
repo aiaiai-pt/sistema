@@ -180,11 +180,11 @@
 	let syncHoveredFromMap = $state<string | null>(null);
 	let syncExtent = $state<string>('(pan or zoom the map)');
 	const syncMarkers = [
-		{ id: 's1', lon: -9.139, lat: 38.722, label: 'Escola Basica', pin: 'A' },
-		{ id: 's2', lon: -9.150, lat: 38.737, label: 'Centro de Saude', pin: 'B' },
-		{ id: 's3', lon: -9.133, lat: 38.713, label: 'Biblioteca', pin: 'C' },
-		{ id: 's4', lon: -9.145, lat: 38.748, label: 'Pavilhao', pin: 'D' },
-		{ id: 's5', lon: -9.160, lat: 38.728, label: 'Mercado', pin: 'E' },
+		{ id: 's1', lon: -9.145, lat: 38.730, label: 'Escola Basica' },
+		{ id: 's2', lon: -9.1455, lat: 38.7305, label: 'Centro de Saude' },
+		{ id: 's3', lon: -9.100, lat: 38.750, label: 'Biblioteca', color: 'var(--color-warning)' },
+		{ id: 's4', lon: -9.170, lat: 38.715, label: 'Pavilhao' },
+		{ id: 's5', lon: -9.120, lat: 38.715, label: 'Mercado' },
 	];
 </script>
 
@@ -422,7 +422,7 @@
 					data-id={m.id}
 					onpointerenter={() => { syncHighlight = m.id; }}
 					onpointerleave={() => { if (syncHighlight === m.id) syncHighlight = null; }}
-				>{m.pin}. {m.label}</button>
+				>{m.label}</button>
 			{/each}
 			<div class="sync-extent" data-testid="sync-extent">{syncExtent}</div>
 		</div>
@@ -430,8 +430,8 @@
 			markers={syncMarkers}
 			tileSource={{ type: 'osm', tone: 'muted' }}
 			center={[-9.145, 38.730]}
-			zoom={13}
-			distance={56}
+			zoom={12}
+			distance={30}
 			highlightedId={syncHighlight}
 			onhover={(m) => { syncHoveredFromMap = m?.id ?? null; }}
 			onviewchange={(v) => { syncExtent = `[${v.extent.map(n => n.toFixed(3)).join(', ')}] z${v.zoom.toFixed(1)}`; }}
