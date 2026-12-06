@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.70.2] — 2026-12-06
+
 ### Fixed
 
 - **`Combobox` with `onsearch` asks for its options when it opens**. `onsearch` fired only
