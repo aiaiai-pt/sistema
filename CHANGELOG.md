@@ -6,6 +6,12 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Added
+
+- **`MapCluster` `clusterLabel(count)`**. The hover tooltip of a cluster of several markers
+  read "N items" in English whatever the host's language. A host now names it, as it already
+  does for the pile chooser with `pileLabel`. Default unchanged.
+
 ## [0.70.2] — 2026-12-06
 
 ### Fixed
