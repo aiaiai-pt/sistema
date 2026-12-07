@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.72.0] — 2026-12-07
+
 ### Added
 
 - **`ActionFormRenderer`: `object_type_by_param`**. A row picker whose target type another
