@@ -69,12 +69,37 @@ export function isMultiRelationship(parameter: Entity): boolean {
   return relationshipMeta(parameter)?.cardinality === "many_to_many";
 }
 
-/** The entity type code the picker searches/hydrates against. */
-export function relationshipTypeCode(parameter: Entity): string {
-  return (
+/** A picker whose target type a SIBLING parameter chooses
+ *  (`object_type_by_param: { param, types }`), or null. */
+export function objectTypeByParam(
+  parameter: Entity,
+): { param: string; types: Record<string, string> } | null {
+  const raw = parameter.object_type_by_param;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const { param, types } = raw as { param?: unknown; types?: unknown };
+  if (typeof param !== "string" || !param) return null;
+  if (!types || typeof types !== "object" || Array.isArray(types)) return null;
+  return { param, types: types as Record<string, string> };
+}
+
+/** The entity type code the picker searches/hydrates against. A declared
+ *  target wins (relationship meta, then `object_type`); else the type the
+ *  sibling's CURRENT value names in `object_type_by_param`. `""`: no target
+ *  yet (no sibling value, or one in no entry), so there is nothing to search. */
+export function relationshipTypeCode(
+  parameter: Entity,
+  values?: Record<string, unknown>,
+): string {
+  const declared =
     relationshipMeta(parameter)?.targetTypeCode ??
-    String(parameter.object_type ?? "")
-  );
+    String(parameter.object_type ?? "");
+  if (declared) return declared;
+  const byParam = objectTypeByParam(parameter);
+  if (!byParam) return "";
+  const chosen = values?.[byParam.param];
+  if (chosen === undefined || chosen === null || chosen === "") return "";
+  const code = byParam.types[String(chosen)];
+  return typeof code === "string" ? code : "";
 }
 
 /** Human display name for the relationship target, for use in the picker

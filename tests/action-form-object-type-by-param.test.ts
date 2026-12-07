@@ -90,12 +90,22 @@ async function choose(t: HTMLElement, value: string) {
   await settle();
 }
 
+// A person leaves the picker to change the sibling, then comes back: the
+// list closes as they leave (Tab here) and asks again on its next opening.
 async function open(t: HTMLElement) {
   const input = combobox(t);
+  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+  input.blur();
+  await settle();
   input.focus();
   input.dispatchEvent(new Event("focus", { bubbles: true }));
-  input.click();
   await settle();
+}
+
+function options(t: HTMLElement): HTMLElement[] {
+  return Array.from(
+    t.querySelectorAll<HTMLElement>("[role='option']:not([aria-disabled])"),
+  );
 }
 
 function rawValues(seen: Record<string, unknown>[]): Record<string, unknown> {
@@ -161,20 +171,16 @@ describe("a picker whose target a sibling chooses", () => {
     });
     await choose(t, "person");
     await open(t);
-    const maria = Array.from(t.querySelectorAll("[role='option']")).find((el) =>
-      el.textContent?.includes("Maria"),
-    ) as HTMLElement;
+    const maria = options(t).find((el) => el.textContent?.includes("Maria"));
     expect(maria).toBeTruthy();
-    maria.click();
+    maria?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
     await settle();
     expect(rawValues(seen).agent_id).toBe("u-1");
 
     await choose(t, "organization");
     expect(rawValues(seen).agent_id ?? "").toBe("");
     await open(t);
-    const labels = Array.from(t.querySelectorAll("[role='option']")).map((el) =>
-      el.textContent?.trim(),
-    );
+    const labels = options(t).map((el) => el.textContent?.trim());
     expect(labels).toEqual(["Equipa Norte"]);
   });
 
