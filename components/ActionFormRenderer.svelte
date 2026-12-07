@@ -19,7 +19,7 @@
   import FileUploadItem from "./FileUploadItem.svelte";
   import Select from "./Select.svelte";
   import Tag from "./Tag.svelte";
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import type { Locale } from "date-fns";
   import {
     buildActionPayload,
@@ -46,6 +46,7 @@
     isRelationshipParam,
     normalizeRelIds,
     relationshipTypeCode,
+    objectTypeByParam,
     relationshipDisplayName,
   } from "./action-form-renderer-relationships";
   // #36/#37 — widget-first dispatch (field summaries carry render intent in
@@ -710,8 +711,10 @@
     try {
       // #34 — the type code comes from the relationship meta when present
       // (form-surface lane), else the param's own object_type (action lane).
+      const typeCode = relationshipTypeCode(parameter, values);
+      if (!typeCode) return;
       const items = await searchEntities(
-        relationshipTypeCode(parameter),
+        typeCode,
         query,
         objectFilter(parameter),
       );
@@ -751,7 +754,9 @@
       const missing = ids.filter((id) => !(id in known) && !requested.has(id));
       if (!missing.length) continue;
       for (const id of missing) requested.add(id);
-      hydrateEntities(relationshipTypeCode(parameter), missing)
+      const hydrateType = relationshipTypeCode(parameter, values);
+      if (!hydrateType) continue;
+      hydrateEntities(hydrateType, missing)
         .then((items) => {
           if (!Array.isArray(items) || !items.length) return;
           const next = { ...(relLabels[key] ?? {}) };
@@ -764,6 +769,33 @@
         .catch(() => {
           // Best-effort: the picker falls back to raw ids.
         });
+    }
+  });
+
+  // `object_type_by_param`: the type a sibling's value names, per picker key,
+  // as last seen. When the sibling changes, what was picked and what was
+  // found belong to the other type: the value, the results and the labels
+  // are dropped, and a search still in flight is orphaned. The first sight of
+  // a key only records (a form may open with a value already held).
+  const relTargetSeen: Record<string, string> = {};
+
+  $effect(() => {
+    for (const parameter of orderedParameters) {
+      if (!objectTypeByParam(parameter)) continue;
+      const key = parameterKey(parameter);
+      if (!key) continue;
+      const typeCode = relationshipTypeCode(parameter, values);
+      const seen = relTargetSeen[key];
+      relTargetSeen[key] = typeCode;
+      if (seen === undefined || seen === typeCode) continue;
+      referenceSearchGen[key] = (referenceSearchGen[key] ?? 0) + 1;
+      untrack(() => {
+        referenceItems = { ...referenceItems, [key]: [] };
+        referenceLoading = { ...referenceLoading, [key]: false };
+        relLabels = { ...relLabels, [key]: {} };
+        delete relHydrateRequested[key];
+        setValue(key, isMultiRelationship(parameter) ? [] : "");
+      });
     }
   });
 
@@ -1065,6 +1097,10 @@
          AND the derived-action `object_reference` (+ `multiple`) param.
          `object_filter` rides the injected searchEntities seam; no seam →
          disabled (the file-param convention for a missing transport). -->
+    <!-- A target a sibling chooses (`object_type_by_param`): the picker is
+         keyed by the type it searches, so a change of type mounts a fresh one
+         (no typed query, no "already asked" from the other type's list). -->
+    {#key relationshipTypeCode(parameter, values)}
     {#if isMultiRelationship(parameter)}
       <!-- many_to_many: the DS MultiSelectCombobox widget (chips +
            search-to-add). The renderer contributes only SEMANTICS: the value
@@ -1081,7 +1117,10 @@
           label: relLabel(key, id),
         }))}
         placeholder={searchPlaceholder(relationshipDisplayName(parameter))}
-        disabled={!searchEntities || !editable || fieldDisabled}
+        disabled={!searchEntities ||
+          !editable ||
+          fieldDisabled ||
+          !relationshipTypeCode(parameter, values)}
         loading={(referenceLoading[key] ?? false) || parameter.loading === true}
         error={fieldError}
         help={fieldHelp}
@@ -1098,7 +1137,10 @@
         items={relComboItems(parameter)}
         value={String(values[key] ?? "")}
         placeholder={searchPlaceholder(relationshipDisplayName(parameter))}
-        disabled={!searchEntities || !editable || fieldDisabled}
+        disabled={!searchEntities ||
+          !editable ||
+          fieldDisabled ||
+          !relationshipTypeCode(parameter, values)}
         loading={(referenceLoading[key] ?? false) || parameter.loading === true}
         error={fieldError}
         help={fieldHelp}
@@ -1108,6 +1150,7 @@
         onchange={(value: string) => pickSingleRel(key, value)}
       />
     {/if}
+    {/key}
   {:else if type === "file"}
     <!-- `file` parameter (#75 M5 slice 4b): upload-as-you-attach. The keys
          ride payload.attachment_keys; raw_values never sees this param. -->

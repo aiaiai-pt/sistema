@@ -6,6 +6,18 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.72.0] — 2026-12-07
+
+### Added
+
+- **`ActionFormRenderer`: `object_type_by_param`**. A row picker whose target type another
+  parameter chooses ("a person or a team?", then "who?"):
+  `{ type: "object_reference", object_type_by_param: { param: "agent_type", types: { person: "user", organization: "organization" } } }`.
+  The picker searches and hydrates the type the sibling's current value names, through the
+  existing `searchEntities` / `hydrateEntities` props (no new host prop). It is disabled until
+  the sibling names a type, and when the sibling changes the pick, the results and the labels
+  of the other type are dropped. A declared `object_type` or relationship target still wins.
+
 ## [0.71.0] — 2026-12-07
 
 ### Added
