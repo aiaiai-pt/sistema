@@ -492,3 +492,43 @@ describe("SearchInput label props", () => {
     expect(btn?.getAttribute("aria-label")).toBe("Limpar pesquisa");
   });
 });
+
+// ─── ActionFormRenderer date placeholders ───────────────────────────────────
+
+describe("ActionFormRenderer date placeholders", () => {
+  async function renderForm(props: Record<string, unknown> = {}) {
+    const ActionFormRenderer = (await import("../components/ActionFormRenderer.svelte")).default;
+    app = mount(ActionFormRenderer, {
+      target: el(),
+      props: {
+        action: { key: "plan", label: "Plan" },
+        mode: "admin-execute",
+        parameters: [
+          { key: "day", label: "Day", type: "date" },
+          { key: "moment", label: "Moment", type: "datetime" },
+        ],
+        ...props,
+      },
+    });
+    flushSync();
+    return Array.from(target!.querySelectorAll("button")).map((b) => b.textContent?.trim() ?? "");
+  }
+
+  it("default placeholders are the pickers' own", async () => {
+    const texts = (await renderForm()).join(" | ");
+    expect(texts).toContain("Select date");
+    expect(texts).toContain("Select date and time");
+  });
+
+  it("overridden datePlaceholder / dateTimePlaceholder render", async () => {
+    const texts = (
+      await renderForm({
+        datePlaceholder: "Escolher data",
+        dateTimePlaceholder: "Escolher data e hora",
+      })
+    ).join(" | ");
+    expect(texts).toContain("Escolher data");
+    expect(texts).toContain("Escolher data e hora");
+    expect(texts).not.toContain("Select date");
+  });
+});

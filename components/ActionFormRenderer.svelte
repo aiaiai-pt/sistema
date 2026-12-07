@@ -229,6 +229,10 @@
      *  field (`geometry` in point or shape mode, legacy `geo`): MapPicker's
      *  `searchPlaceholder`. */
     mapSearchPlaceholder?: string;
+    /** Shown in an empty date field. Default: the DatePicker's own ("Select date"). */
+    datePlaceholder?: string;
+    /** Shown in an empty date-and-time field. Default: the DateTimePicker's own. */
+    dateTimePlaceholder?: string;
     /** A11y hint shown when the submit button is disabled because required
      *  fields are empty. Rendered as a polite `role="status"` so screen
      *  readers announce why the form cannot be submitted. */
@@ -283,6 +287,8 @@
     dropLabel = "Drop files here or click to browse",
     defaultSectionLabel = "Details",
     mapSearchPlaceholder = "Search address or place...",
+    datePlaceholder,
+    dateTimePlaceholder,
     requiredFieldsMessage = "Fill in all required fields to submit.",
     unsupportedGeometryLabel = (geometryType: string) =>
       `Unsupported geometry type: ${geometryType}. This field cannot be edited here.`,
@@ -1017,6 +1023,7 @@
     <DatePicker
       label={String(parameter.label ?? key)}
       value={dateOnlyToDate(values[key])}
+      placeholder={datePlaceholder}
       locale={dateLocale}
       displayFormat={dateFormat}
       readonly={!editable}
@@ -1083,6 +1090,7 @@
     <DateTimePicker
       label={String(parameter.label ?? key)}
       value={datetimeValue(values[key])}
+      placeholder={dateTimePlaceholder}
       locale={dateLocale}
       {dateFormat}
       readonly={!editable}
