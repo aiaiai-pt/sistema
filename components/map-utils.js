@@ -875,9 +875,11 @@ export function clusterClickPlan(coords, currentZoom, maxZoom) {
  *
  * @param {{ get: (key: string) => any }} feature — an OL Feature (or any
  *   object exposing `.get(key)`).
+ * @param {(count: number) => string} [countLabel] — names a cluster of
+ *   several markers, in the host's language. Defaults to English.
  * @returns {string | null} the label to show, or null to hide the tooltip.
  */
-export function clusterTooltipLabel(feature) {
+export function clusterTooltipLabel(feature, countLabel = (count) => `${count} items`) {
   const clustered = feature.get("features");
   if (clustered === undefined) {
     const label =
@@ -891,7 +893,7 @@ export function clusterTooltipLabel(feature) {
     const data = clustered[0].get("markerData");
     return data?.label ?? null;
   }
-  return `${clustered.length} items`;
+  return countLabel(clustered.length);
 }
 
 // ─── Boundary (#187 D-e prep) ────────────────────────────────────

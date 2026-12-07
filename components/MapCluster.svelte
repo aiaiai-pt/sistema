@@ -78,6 +78,9 @@
     /** @type {(count: number) => string} — names the chooser a pile of
      *  markers at one place opens (lists every member to pick from). */
     pileLabel = (count) => `${count} items here`,
+    /** @type {(count: number) => string} — the hover tooltip of a cluster of
+     *  several markers, in the host's language. */
+    clusterLabel = (count) => `${count} items`,
     /** @type {string} — the pile chooser's close button, in the host's
      *  language (MapPopup `closeLabel`). A `popup` snippet composes its own
      *  MapPopup and names its close button there. */
@@ -465,7 +468,7 @@
         // The marker whose popup is open (or the pile it sits in) already
         // shows its card: a tooltip there would sit under the popup
         // (atelier#2905).
-        const label = showsOpenPopup(feature) ? null : clusterTooltipLabel(feature);
+        const label = showsOpenPopup(feature) ? null : clusterTooltipLabel(feature, clusterLabel);
         if (label == null) {
           tooltipEl.style.display = 'none';
           return;
