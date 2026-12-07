@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.71.0] — 2026-12-07
+
 ### Added
 
 - **`MapCluster` `clusterLabel(count)`**. The hover tooltip of a cluster of several markers
