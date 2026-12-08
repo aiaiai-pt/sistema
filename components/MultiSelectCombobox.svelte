@@ -89,7 +89,7 @@
   }
 </script>
 
-<div
+<div data-ds="multi-select-combobox"
   class="msc {className}"
   role="group"
   aria-labelledby={label ? `${mscId}-label` : undefined}

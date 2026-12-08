@@ -107,7 +107,7 @@
 {#if open}
   <div class="modal-backdrop" onclick={handleBackdropClick} aria-hidden="true"></div>
 
-  <div class="modal-container">
+  <div data-ds="modal" class="modal-container">
     <div
       bind:this={modalEl}
       class="modal modal-{width} {className}"

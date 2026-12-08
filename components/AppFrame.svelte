@@ -39,7 +39,7 @@
   } = $props();
 </script>
 
-<div class="app-frame {className}" {...rest}>
+<div data-ds="app-frame" class="app-frame {className}" {...rest}>
   {#if skipLink}{@render skipLink()}{:else}<SkipLink href={`#${mainId}`} />{/if}
 
   {#if header}{@render header()}{/if}

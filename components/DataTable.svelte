@@ -227,7 +227,7 @@
   }
 </script>
 
-<div class="table-wrap {className}" class:is-card={responsive && is_card} {...rest}>
+<div data-ds="data-table" class="table-wrap {className}" class:is-card={responsive && is_card} {...rest}>
   {#if children}
     <div class="table-toolbar">
       {@render children()}

@@ -65,7 +65,7 @@
 </script>
 
 {#if categories.length > 0}
-  <div class="mega-menu {className}" bind:this={root} {...rest}>
+  <div data-ds="mega-menu" class="mega-menu {className}" bind:this={root} {...rest}>
     <button
       type="button"
       class="mega-menu-trigger"

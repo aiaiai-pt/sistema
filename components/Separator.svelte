@@ -22,7 +22,7 @@
   } = $props();
 </script>
 
-<div
+<div data-ds="separator"
   role={decorative ? 'none' : 'separator'}
   aria-orientation={!decorative ? /** @type {'horizontal' | 'vertical'} */ (orientation) : undefined}
   class="separator separator-{orientation} {className}"

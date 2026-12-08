@@ -64,7 +64,7 @@
 </script>
 
 {#if items.length > 0}
-  <ol class="ranking-board {className}" aria-label={label} {...rest}>
+  <ol data-ds="ranking-board" class="ranking-board {className}" aria-label={label} {...rest}>
     {#each items as item, i (item.label + i)}
       <li class="ranking-row">
         <span class="ranking-rank" aria-hidden="true">{i + 1}</span>

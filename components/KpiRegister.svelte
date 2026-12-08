@@ -116,7 +116,7 @@
   $effect(() => assertRegisters(secondaryValue, secondarySeal, primarySeal));
 </script>
 
-<div class="kpi-register {className}" {...rest}>
+<div data-ds="kpi-register" class="kpi-register {className}" {...rest}>
   <!-- Overline label — micro-heading above the value (sistema#67 tokens). -->
   <span class="kpi-register-label">{label}</span>
 

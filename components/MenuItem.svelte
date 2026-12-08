@@ -73,7 +73,7 @@
   );
 </script>
 
-<button
+<button data-ds="menu-item"
   {role}
   aria-checked={ariaChecked}
   class="menu-item menu-item-{variant} {className}"

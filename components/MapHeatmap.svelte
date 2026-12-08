@@ -191,7 +191,7 @@
   });
 </script>
 
-<div
+<div data-ds="map-heatmap"
   bind:this={container}
   class="map-heatmap {className}"
   style:height

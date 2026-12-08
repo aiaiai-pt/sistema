@@ -63,7 +63,7 @@
 </script>
 
 {#if phases.length > 0}
-  <ol class="phase-timeline {className}" aria-label={label} {...rest}>
+  <ol data-ds="phase-timeline" class="phase-timeline {className}" aria-label={label} {...rest}>
     {#each phases as phase, i (i)}
       {@const status = statusOf(phase)}
       <li

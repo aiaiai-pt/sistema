@@ -225,7 +225,7 @@
   }
 </script>
 
-<div class="combobox {className}" bind:this={anchorEl} {...rest}>
+<div data-ds="combobox" class="combobox {className}" bind:this={anchorEl} {...rest}>
   {#if label}
     <label class="combobox-label" for={comboboxId}>{label}</label>
   {/if}

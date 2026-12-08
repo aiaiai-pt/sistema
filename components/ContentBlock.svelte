@@ -32,7 +32,7 @@
   } = $props();
 </script>
 
-<article class="content-block {className}" {...rest}>
+<article data-ds="content-block" class="content-block {className}" {...rest}>
   {#if title}
     <header class="content-block-head">
       <svelte:element this={`h${headingLevel}`} class="content-block-title">{title}</svelte:element>

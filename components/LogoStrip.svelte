@@ -33,7 +33,7 @@
   } = $props();
 </script>
 
-<section class="logo-strip {className}" aria-label={heading ? undefined : label} {...rest}>
+<section data-ds="logo-strip" class="logo-strip {className}" aria-label={heading ? undefined : label} {...rest}>
   {#if heading}
     <svelte:element this={`h${headingLevel}`} class="logo-strip-heading"
       >{heading}</svelte:element

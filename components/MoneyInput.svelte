@@ -108,7 +108,7 @@
   }
 </script>
 
-<div class="money-input input-group {className}">
+<div data-ds="money-input" class="money-input input-group {className}">
   {#if label}
     <label class="input-label" for={inputId}>{label}</label>
   {/if}

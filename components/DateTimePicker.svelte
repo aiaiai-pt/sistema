@@ -122,7 +122,7 @@
   });
 </script>
 
-<div class="datetimepicker {className}" {...rest}>
+<div data-ds="date-time-picker" class="datetimepicker {className}" {...rest}>
   {#if label}
     <label class="datetimepicker-label" for={pickerId}>{label}</label>
   {/if}

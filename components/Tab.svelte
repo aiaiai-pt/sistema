@@ -40,7 +40,7 @@
   }
 </script>
 
-<button
+<button data-ds="tab"
   type="button"
   role="tab"
   aria-selected={isActive}

@@ -51,7 +51,7 @@
   );
 </script>
 
-<section class="testimonial {className}" {...rest}>
+<section data-ds="testimonial" class="testimonial {className}" {...rest}>
   {#if heading}
     <svelte:element this={`h${headingLevel}`} class="testimonial-heading"
       >{heading}</svelte:element

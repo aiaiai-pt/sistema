@@ -28,7 +28,7 @@
   } = $props();
 </script>
 
-<a class="skip-link {className}" {href} {...rest}>
+<a data-ds="skip-link" class="skip-link {className}" {href} {...rest}>
   {#if children}{@render children()}{:else}Skip to main content{/if}
 </a>
 

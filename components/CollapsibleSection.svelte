@@ -48,7 +48,7 @@
   }
 </script>
 
-<details
+<details data-ds="collapsible-section"
   class="collapsible-section {className}"
   {open}
   ontoggle={handleToggle}

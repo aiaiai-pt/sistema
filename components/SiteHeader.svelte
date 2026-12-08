@@ -78,7 +78,7 @@
   });
 </script>
 
-<header
+<header data-ds="site-header"
   class="site-header {className}"
   class:has-mobile-menu={hasMenu}
   {...rest}
@@ -129,13 +129,13 @@
   <!-- Single unified mobile disclosure: one panel hosting both nav tiers as a
        hierarchy. Rendered outside the banner so it overlays the page (the
        header stays sticky underneath). -->
-  <div
+  <div data-ds="site-header"
     class="site-header-scrim"
     class:open
     onclick={() => (open = false)}
     aria-hidden="true"
   ></div>
-  <div
+  <div data-ds="site-header"
     id={menuId}
     class="site-header-panel"
     class:open

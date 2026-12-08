@@ -19,7 +19,7 @@
   } = $props();
 </script>
 
-<div
+<div data-ds="menu-separator"
   role="separator"
   class="menu-separator {className}"
   {...rest}

@@ -53,7 +53,7 @@
   );
 </script>
 
-<nav class="breadcrumb {className}" aria-label="Breadcrumb" {...rest}>
+<nav data-ds="breadcrumb" class="breadcrumb {className}" aria-label="Breadcrumb" {...rest}>
   <ol class="breadcrumb-list">
     {#each visible_items as item, idx}
       {#if item === null}

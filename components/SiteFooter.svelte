@@ -32,7 +32,7 @@
   } = $props();
 </script>
 
-<footer class="site-footer {className}" {...rest}>
+<footer data-ds="site-footer" class="site-footer {className}" {...rest}>
   <div class="site-footer-inner">
     {#if children}
       {@render children()}

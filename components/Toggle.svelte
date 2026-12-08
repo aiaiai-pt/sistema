@@ -40,7 +40,7 @@
   }
 </script>
 
-<div class="toggle-group {className}">
+<div data-ds="toggle" class="toggle-group {className}">
   <!--
     type="button" is critical: a default <button> inside a <form> is
     type="submit", so every Toggle click inside a form was silently

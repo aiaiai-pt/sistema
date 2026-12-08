@@ -42,7 +42,7 @@
   };
 </script>
 
-<div
+<div data-ds="alert"
   class="alert {className}"
   role={variant === 'error' ? 'alert' : 'status'}
   {...rest}

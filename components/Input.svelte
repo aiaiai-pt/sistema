@@ -64,7 +64,7 @@
   const hasHint = $derived(!!error || !!help);
 </script>
 
-<div class="input-group {className}">
+<div data-ds="input" class="input-group {className}">
   {#if label}
     <label class="input-label" for={inputId}>{label}</label>
   {/if}

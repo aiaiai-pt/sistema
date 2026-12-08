@@ -21,7 +21,7 @@
   } = $props();
 </script>
 
-<nav class="bottom-nav {className}" {...rest}>
+<nav data-ds="bottom-nav" class="bottom-nav {className}" {...rest}>
   {#if children}{@render children()}{/if}
 </nav>
 

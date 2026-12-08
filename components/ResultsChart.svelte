@@ -90,7 +90,7 @@
 </script>
 
 {#if hasData}
-  <figure class="results-chart {className}" aria-label={caption} {...rest}>
+  <figure data-ds="results-chart" class="results-chart {className}" aria-label={caption} {...rest}>
     <!-- Decorative visual (first series): the full data lives in the table below. -->
     <div class="results-chart-bars" aria-hidden="true">
       {#each chartData.category as cat, i (cat + i)}

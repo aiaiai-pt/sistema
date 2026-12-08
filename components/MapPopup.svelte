@@ -28,7 +28,7 @@
 </script>
 
 {#if visible}
-  <div class="map-popup {className}" class:map-popup-closable={!!onclose} {...rest}>
+  <div data-ds="map-popup" class="map-popup {className}" class:map-popup-closable={!!onclose} {...rest}>
     <div class="map-popup-content">
       {#if children}{@render children()}{/if}
     </div>

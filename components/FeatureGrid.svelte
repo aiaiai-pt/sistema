@@ -54,7 +54,7 @@
   } = $props();
 </script>
 
-<div class="feature-grid {className}" {...rest}>
+<div data-ds="feature-grid" class="feature-grid {className}" {...rest}>
   {#if heading}
     <div class="feature-grid-head">
       <svelte:element this={`h${headingLevel}`} class="feature-grid-heading"

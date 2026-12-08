@@ -54,7 +54,7 @@
   );
 </script>
 
-<section
+<section data-ds="hero"
   class="hero hero-align-{align} {className}"
   class:hero-has-image={!!image}
   style={bgStyle}

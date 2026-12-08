@@ -193,7 +193,7 @@
   });
 </script>
 
-<div class="daterange {className}" {...rest}>
+<div data-ds="date-range-picker" class="daterange {className}" {...rest}>
   {#if label}
     <span class="daterange-label">{label}</span>
   {/if}

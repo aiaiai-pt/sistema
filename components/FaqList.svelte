@@ -34,7 +34,7 @@
   } = $props();
 </script>
 
-<section class="faq {className}" {...rest}>
+<section data-ds="faq-list" class="faq {className}" {...rest}>
   {#if heading}
     <svelte:element this={`h${headingLevel}`} class="faq-heading"
       >{heading}</svelte:element

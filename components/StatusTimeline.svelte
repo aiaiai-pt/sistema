@@ -55,7 +55,7 @@
 </script>
 
 {#if steps.length > 0}
-  <ol class="status-timeline {className}" aria-label={label} {...rest}>
+  <ol data-ds="status-timeline" class="status-timeline {className}" aria-label={label} {...rest}>
     {#each steps as step, i (i)}
       {@const status = statusOf(step)}
       <li

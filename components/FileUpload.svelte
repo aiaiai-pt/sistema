@@ -164,7 +164,7 @@
      <input> nested inside a <button> is a nested-interactive a11y violation
      (axe, #244 S5). It is visually hidden + pointer-events:none and is opened
      via the `inputEl` ref from the button's onclick, so behaviour is unchanged. -->
-<input
+<input data-ds="file-upload"
   bind:this={inputEl}
   type="file"
   {accept}
@@ -174,7 +174,7 @@
   tabindex={-1}
   aria-hidden="true"
 />
-<button
+<button data-ds="file-upload"
   type="button"
   class="fileupload {className}"
   class:fileupload-dragging={dragging}

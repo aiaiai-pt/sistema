@@ -275,7 +275,7 @@
   }
 </script>
 
-<div class="calendar {className}" {...rest}>
+<div data-ds="calendar" class="calendar {className}" {...rest}>
   <!-- ═══ Toolbar ═══ -->
   <!-- Toolbar buttons blur() on click to prevent stale focus rings when user presses keys afterward -->
   <div class="calendar-toolbar">

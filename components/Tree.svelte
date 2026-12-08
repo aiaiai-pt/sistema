@@ -67,7 +67,7 @@
   }
 </script>
 
-<ul class="tree {className}" role="tree" {...rest}>
+<ul data-ds="tree" class="tree {className}" role="tree" {...rest}>
   {#each items as node (node.id)}
     <TreeNode
       {node}

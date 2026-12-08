@@ -38,7 +38,7 @@
   };
 </script>
 
-<span class="status {className}" {...rest}>
+<span data-ds="status" class="status {className}" {...rest}>
   <span
     class="status-dot status-dot-{variant}"
     class:status-dot-pulse={pulse}

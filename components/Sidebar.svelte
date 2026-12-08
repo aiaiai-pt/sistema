@@ -39,7 +39,7 @@
   });
 </script>
 
-<aside
+<aside data-ds="sidebar"
   class="sidebar {className}"
   class:sidebar-collapsed={collapsed}
   {...rest}

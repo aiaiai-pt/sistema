@@ -36,7 +36,7 @@
   const hasSnippet = $derived(typeof value === 'function');
 </script>
 
-<div
+<div data-ds="key-value"
   class="kv kv-{layout} {className}"
   {...rest}
 >

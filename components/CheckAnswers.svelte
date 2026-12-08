@@ -55,7 +55,7 @@
   const hasAnswers = $derived(groups.some((g) => g.items.length > 0));
 </script>
 
-<section class="check-answers {className}" aria-label={label} {...rest}>
+<section data-ds="check-answers" class="check-answers {className}" aria-label={label} {...rest}>
   {#if hasAnswers}
     {#each groups as group (group.label ?? group.items[0]?.key)}
       {#if group.items.length > 0}

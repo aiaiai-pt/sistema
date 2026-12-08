@@ -35,7 +35,7 @@
   } = $props();
 </script>
 
-<div class="list list-{variant} {className}" role="list" {...rest}>
+<div data-ds="list" class="list list-{variant} {className}" role="list" {...rest}>
   {#if children}{@render children()}{/if}
 </div>
 

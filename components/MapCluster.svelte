@@ -587,7 +587,7 @@
   });
 </script>
 
-<div
+<div data-ds="map-cluster"
   bind:this={container}
   class="map-cluster {className}"
   style:height
@@ -601,7 +601,7 @@
      chooser, or the `popup` snippet with the selected marker + a `close`
      callback (the original `let:popup` contract). -->
 {#if popup || onclick}
-  <div bind:this={popupEl} class="map-cluster-popup">
+  <div data-ds="map-cluster" bind:this={popupEl} class="map-cluster-popup">
     {#if pile}
       <MapPopup visible onclose={closePopup} {closeLabel} class="map-cluster-pile">
         <p id={pileHeadingId} class="map-cluster-pile-heading">{pileLabel(pile.length)}</p>

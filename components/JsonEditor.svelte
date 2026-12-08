@@ -76,7 +76,7 @@
   const shownError = $derived(error ?? parseError ?? undefined);
 </script>
 
-<div class="json-editor {className}" {...rest}>
+<div data-ds="json-editor" class="json-editor {className}" {...rest}>
   {#if label}
     <span class="json-editor-label" id={`${editorId}-label`}>{label}</span>
   {/if}

@@ -34,7 +34,7 @@
   });
 </script>
 
-<div class="tabs {className}" {...rest}>
+<div data-ds="tabs" class="tabs {className}" {...rest}>
   {#if children}{@render children()}{/if}
 </div>
 

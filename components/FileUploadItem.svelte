@@ -50,7 +50,7 @@
   }
 </script>
 
-<div class="fileupload-item fileupload-item-{status} {className}" {...rest}>
+<div data-ds="file-upload-item" class="fileupload-item fileupload-item-{status} {className}" {...rest}>
   <div class="fileupload-item-icon">
     {#if status === 'complete'}
       <!-- Checkmark -->

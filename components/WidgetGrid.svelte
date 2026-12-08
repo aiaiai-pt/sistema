@@ -37,7 +37,7 @@
   } = $props();
 </script>
 
-<div class="widget-grid widget-grid-{columns} {className}" {...rest}>
+<div data-ds="widget-grid" class="widget-grid widget-grid-{columns} {className}" {...rest}>
   {#if children}{@render children()}{/if}
 </div>
 

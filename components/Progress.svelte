@@ -26,7 +26,7 @@
   const percentage = $derived(Math.min(Math.max((value / max) * 100, 0), 100));
 </script>
 
-<div
+<div data-ds="progress"
   class="progress {className}"
   class:progress-indeterminate={indeterminate}
   role="progressbar"

@@ -54,7 +54,7 @@
   }
 </script>
 
-<div
+<div data-ds="text-size-adjuster"
   class="text-size-adjuster {className}"
   role="group"
   aria-label={label}

@@ -52,7 +52,7 @@
   } = $props();
 </script>
 
-<section class="confirmation {className}" aria-label={label} {...rest}>
+<section data-ds="confirmation" class="confirmation {className}" aria-label={label} {...rest}>
   <div class="confirmation-banner">
     <span class="confirmation-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none">

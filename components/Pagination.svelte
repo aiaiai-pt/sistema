@@ -149,7 +149,7 @@
   </svg>
 {/snippet}
 
-<div class="pagination {className}" {...rest}>
+<div data-ds="pagination" class="pagination {className}" {...rest}>
   {#if page_sizes && page_sizes.length > 0}
     <div class="pagination-size">
       <Select

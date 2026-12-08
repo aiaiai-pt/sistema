@@ -188,7 +188,7 @@
   The sr-text follows the value in DOM order, so a sweep or a copy captures
   «value seal» in that order.
 -->
-<span
+<span data-ds="seal-chip"
   class="seal-chip {stale ? 'seal-chip-stale' : ''} {className}"
   data-evidence={evidence.value}
   {...rest}

@@ -72,11 +72,24 @@
       "svelte": "./components/renderer/*",
       "default": "./components/renderer/*"
     },
-    "./tokens/*": "./tokens/*"
+    "./tokens/*": "./tokens/*",
+    "./eslint": {
+      "types": "./eslint/index.d.ts",
+      "default": "./eslint/index.js"
+    },
+    "./stylelint": {
+      "types": "./stylelint/index.d.ts",
+      "default": "./stylelint/index.js"
+    },
+    "./stylelint/token-roles": {
+      "default": "./stylelint/token-roles.js"
+    }
   },
   "files": [
     "components",
-    "tokens"
+    "tokens",
+    "eslint",
+    "stylelint"
   ],
   "dependencies": {
     "@aiaiai-pt/widget-system": ">=0.1.0 <1"
@@ -92,10 +105,30 @@
     "@lezer/highlight": "^1.0.0",
     "date-fns": "^4.1.0",
     "echarts": "^6.1.0",
+    "eslint": ">=9.0.0",
     "ol": "^10.0.0",
-    "svelte": "^5.0.0"
+    "postcss-html": ">=1.5.0",
+    "stylelint": ">=16.0.0",
+    "stylelint-declaration-strict-value": ">=1.10.0",
+    "svelte": "^5.0.0",
+    "svelte-eslint-parser": ">=1.0.0"
   },
   "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    },
+    "postcss-html": {
+      "optional": true
+    },
+    "stylelint": {
+      "optional": true
+    },
+    "stylelint-declaration-strict-value": {
+      "optional": true
+    },
+    "svelte-eslint-parser": {
+      "optional": true
+    },
     "@codemirror/commands": {
       "optional": true
     },
@@ -140,13 +173,16 @@
     "@codemirror/view": "^6.40.0",
     "@lezer/highlight": "^1.0.0",
     "@sveltejs/package": "^2.5.7",
+    "@typescript-eslint/parser": "^8.75.0",
     "axe-core": "^4.14.0",
     "date-fns": "^4.1.0",
     "echarts": "^6.1.0",
+    "eslint": "^9.39.5",
     "jsdom": "^29.1.1",
     "ol": "^10.8.0",
     "svelte": "^5.55.3",
     "svelte-check": "^4.4.6",
+    "svelte-eslint-parser": "^1.13.0",
     "typescript": "^5.9.3",
     "vitest": "^3.0.0"
   }

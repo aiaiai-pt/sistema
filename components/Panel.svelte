@@ -162,7 +162,7 @@
   <!-- Backdrop (dialog mode only — persistent is inline, modeless leaves the
        page behind visible and interactive) -->
   {#if isDialog}
-    <div
+    <div data-ds="panel"
       class="panel-backdrop"
       onclick={handleBackdropClick}
       aria-hidden="true"
@@ -170,7 +170,7 @@
   {/if}
 
   <!-- Panel -->
-  <aside
+  <aside data-ds="panel"
     bind:this={panelEl}
     class="panel panel-{width} panel-side-{side} {isPersistent ? 'panel-persistent' : ''} {className}"
     role={isPersistent ? 'complementary' : isModeless ? 'region' : 'dialog'}

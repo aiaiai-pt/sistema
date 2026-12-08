@@ -112,7 +112,7 @@
   }
 </script>
 
-<section class="consent-manager {className}" aria-label={label} {...rest}>
+<section data-ds="consent-manager" class="consent-manager {className}" aria-label={label} {...rest}>
   {#if items.length > 0}
     <List variant="bordered">
       {#each items as item (item.id)}
