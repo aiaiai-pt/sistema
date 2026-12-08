@@ -6,9 +6,17 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.74.0] — 2026-12-08
+
+### Added
+
+- **Deterministic UI conformance subpaths (`@aiaiai-pt/design-system/stylelint`, `@aiaiai-pt/design-system/eslint`) and `data-ds` root markers (#165).**
+  Promoted `aiaiai/token-roles` + strict-value Stylelint config to `./stylelint`, published the `svelte-eslint-parser` `no-raw-ds-primitives` AST plugin at `./eslint`, and emitted deterministic `data-ds="<kebab-name>"` root attributes across exported DS components.
+- **`FeedView` calendar support (#166).** Allowed `calendar` in the `FeedView` allowlist and forwarded `filterParams` on calendar `dataUrl`.
+
 ### Fixed
 
-- **A form's map search reads in the host's language.** The address search in
+- **A form's map search reads in the host's language (#164).** The address search in
   every `ActionFormRenderer` map field (`geometry` point or shape, legacy `geo`)
   said "No results found" and "Searching…" in English whatever the host passed:
   the renderer's `noResultsLabel` / `searchingLabel` reached its reference
