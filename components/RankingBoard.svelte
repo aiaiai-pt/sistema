@@ -106,7 +106,7 @@
     justify-content: center;
     border-radius: var(--radius-full, 999px);
     background: transparent;
-    border: 1px solid var(--color-border);
+    border: var(--border-width) solid var(--color-border);
     color: var(--color-text-secondary);
     font-size: var(--type-body-sm-size);
     font-weight: 600;
