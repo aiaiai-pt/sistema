@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.73.0] — 2026-12-08
+
 ### Added
 
 - **`ActionFormRenderer`: `datePlaceholder`, `dateTimePlaceholder`**. A host names what an
