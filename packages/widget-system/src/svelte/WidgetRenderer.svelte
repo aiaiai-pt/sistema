@@ -42,6 +42,10 @@
     type WidgetState,
     type WidgetStatus,
   } from "../core/index";
+  import {
+    setSurfaceContext,
+    type SurfaceContext,
+  } from "./surface-context";
 
   interface Props {
     /** The injected registry — created per host/request with `createRegistry`. */
@@ -60,6 +64,12 @@
      * status with no message still renders its role + data-widget-state token.
      */
     messages?: Partial<Record<WidgetStatus, string>>;
+    /**
+     * Optional surface/brand context (tone, intensity, chrome, density)
+     * propagated via Svelte context + data-* attributes so widgets adapt
+     * cleanly inside brand-solid, tinted, dark-anchor, or operational slots.
+     */
+    surfaceContext?: Partial<SurfaceContext>;
   }
 
   let {
@@ -68,7 +78,15 @@
     state,
     importance = "optional",
     messages = {},
+    surfaceContext,
   }: Props = $props();
+
+  setSurfaceContext(() => ({
+    surfaceTone: surfaceContext?.surfaceTone ?? "canvas",
+    brandIntensity: surfaceContext?.brandIntensity ?? "expressive",
+    chrome: surfaceContext?.chrome ?? "card",
+    density: surfaceContext?.density ?? "comfortable",
+  }));
 
   // Selection is resolved from the registry — the authority on whether a widget
   // exists for this context (a host claiming `ready` with no registration is
@@ -86,6 +104,8 @@
     class="ws-widget"
     data-widget-state={decision.stale ? "stale" : "ready"}
     data-widget-key={match.key}
+    data-surface-tone={surfaceContext?.surfaceTone}
+    data-brand-intensity={surfaceContext?.brandIntensity}
   >
     <svelte:boundary>
       <Widget data={request.data} props={request.props} locale={request.locale} />

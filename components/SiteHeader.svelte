@@ -178,8 +178,9 @@
     position: sticky;
     top: 0;
     z-index: 40;
-    background: var(--color-surface);
-    border-bottom: var(--border-width) solid var(--color-border);
+    background: var(--header-bg, var(--color-surface));
+    color: var(--header-fg, var(--color-text));
+    border-bottom: var(--border-width) solid var(--header-border, var(--color-border));
   }
 
   /* Fixed gridded height + stretch so the primary nav links fill the band and
@@ -321,6 +322,15 @@
      bar. Consumers WITHOUT a `menu` keep the inline nav + its own collapse.
      (SectionNavigation already self-hides below the breakpoint.) */
   @media (max-width: 47.99rem) {
+    .site-header-inner {
+      height: auto;
+      min-height: var(--nav-service-height);
+      padding-block: var(--space-sm);
+      flex-wrap: wrap;
+      align-items: center;
+      row-gap: var(--space-xs);
+      column-gap: var(--space-sm);
+    }
     .has-mobile-menu .site-header-nav {
       display: none;
     }
