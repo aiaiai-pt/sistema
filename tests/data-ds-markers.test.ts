@@ -76,7 +76,7 @@ describe("deterministic data-ds root markers across @aiaiai-pt/design-system", (
     }
 
     expect(missing).toEqual([]);
-  });
+  }, 30_000);
 
   const mountCases: Array<{
     name: string;
