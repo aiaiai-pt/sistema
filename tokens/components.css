@@ -425,7 +425,7 @@
      ═══════════════════════════════════════════════ */
 
   --separator-color: var(--color-border);
-  --separator-thickness: var(--border-width-default);
+  --separator-thickness: var(--border-width);
 
   /* ═══════════════════════════════════════════════
      PROGRESS
@@ -622,7 +622,7 @@
   --menu-item-bg-hover: var(--color-surface-secondary);
   --menu-item-color: var(--color-text);
   --menu-item-color-destructive: var(--color-destructive);
-  --menu-item-color-disabled: var(--color-text-tertiary);
+  --menu-item-color-disabled: var(--color-text-muted);
   --menu-separator-color: var(--color-border);
   --menu-separator-spacing: var(--space-xs);
 

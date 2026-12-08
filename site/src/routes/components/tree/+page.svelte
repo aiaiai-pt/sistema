@@ -51,7 +51,7 @@
 	description="Recursive hierarchy view with expand/collapse and selection. Suitable for org trees, category hierarchies, navigation. v1: no drag-and-drop, no cascading selection."
 />
 
-<Callout variant="info">
+<Callout title="ABOUT">
 	Built for the org-tree view in the occurrence-manager admin. Uses <code>--tree-*</code> tokens from
 	<code>components.css</code>; data model is <code>{'{ id, label, children? }'}</code>.
 </Callout>

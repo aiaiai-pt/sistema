@@ -357,7 +357,7 @@
 				layers={demoLayers}
 				boundary={demoBoundary}
 				bind:value={boundaryPoint}
-				onoutofbounds={(outside) => {
+				onoutofbounds={(outside: boolean) => {
 					boundaryError = outside ? 'The selected point is outside the municipality boundary.' : undefined;
 				}}
 				error={boundaryError}
@@ -378,7 +378,7 @@
 		{markers}
 		center={[-9.145, 38.730]}
 		zoom={13}
-		onclick={(m) => console.log('Clicked:', m.label)}
+		onclick={(m: { id: string; lon: number; lat: number; label?: string }) => console.log('Clicked:', m.label)}
 		height="360px"
 	/>
 

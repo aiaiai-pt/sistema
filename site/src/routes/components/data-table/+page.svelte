@@ -79,8 +79,8 @@
 			sort_key={sortKey}
 			sort_direction={sortDir}
 			bind:selected_rows={selectedRows}
-			on_sort={(key, dir) => { sortKey = key; sortDir = dir; }}
-			on_row_click={(row) => console.log('Row clicked:', row)}
+			on_sort={(key: string, dir: 'asc' | 'desc') => { sortKey = key; sortDir = dir; }}
+			on_row_click={(row: Record<string, unknown>) => console.log('Row clicked:', row)}
 		>
 			{#snippet children()}
 				<div style="display: flex; align-items: center; gap: var(--space-sm);">
@@ -160,8 +160,8 @@
 				total_items={287}
 				page_size={pageSize}
 				page_sizes={[10, 25, 50, 100]}
-				on_page_change={(p) => offsetPage = p}
-				on_page_size_change={(s) => pageSize = s}
+				on_page_change={(p: number) => offsetPage = p}
+				on_page_size_change={(s: number) => pageSize = s}
 			/>
 		</div>
 	</div>
