@@ -6,6 +6,15 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Added
+
+- **`MetaLine`: a quiet line of short facts under what it describes.** Where a number
+  comes from, when its data last changed, when it was read: `items` of
+  `{ key?, value, datetime?, code? }`, separated by a dot and wrapping whole, with an
+  optional trailing `link` drawn as a `Link`. A fact without a value says nothing, a
+  line with nothing to say draws nothing, a `datetime` fact is a `<time>`, and a `code`
+  fact is set apart as code. Tokens: `--meta-line-*`.
+
 ## [0.74.0] — 2026-12-08
 
 ### Added

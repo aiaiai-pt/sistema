@@ -14,6 +14,7 @@ export { default as Tag } from "./Tag.svelte";
 export { default as Status } from "./Status.svelte";
 export { default as Skeleton } from "./Skeleton.svelte";
 export { default as KeyValue } from "./KeyValue.svelte";
+export { default as MetaLine } from "./MetaLine.svelte";
 
 // Evidence seal (H1 Slice 2 — westeuropeco/atelier-urban-workspace#57)
 // These own the LAWS and a presentation tone scale. They own NO seal

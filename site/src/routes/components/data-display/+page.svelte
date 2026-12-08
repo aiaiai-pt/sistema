@@ -4,6 +4,7 @@
 	import Badge from '$ui/Badge.svelte';
 	import Tag from '$ui/Tag.svelte';
 	import KeyValue from '$ui/KeyValue.svelte';
+	import MetaLine from '$ui/MetaLine.svelte';
 	import Status from '$ui/Status.svelte';
 	import CodeBlock from '$ui/CodeBlock.svelte';
 
@@ -142,6 +143,33 @@
 				<KeyValue key="STORAGE" value="48.2 GB" layout="inline" class="kv-inline-item" />
 				<KeyValue key="REGION" value="eu-west-1" layout="inline" class="kv-inline-item" />
 			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Meta line -->
+<section style="margin-bottom: var(--space-2xl);">
+	<h2 class="type-heading" style="margin-bottom: var(--space-md);">Meta Line</h2>
+	<p class="type-body-sm" style="margin-bottom: var(--space-md);">A quiet line of short facts under what it describes: where a number comes from, when its data last changed, when it was read. Facts wrap whole; a fact without a value says nothing; an optional link ends the line.</p>
+	<div class="kv-demo-grid">
+		<div class="kv-card">
+			<span class="type-label" style="margin-bottom: var(--space-sm); display: block;">UNDER A NUMBER</span>
+			<MetaLine
+				label="About this number"
+				items={[
+					{ key: 'Only this record:', value: 'Rua do Carmo' },
+					{ value: 'All time' },
+					{ key: 'Data last changed', value: '6 Dec, 08:53', datetime: '2026-12-06T08:53:06Z' },
+					{ key: 'Read', value: '14:32', datetime: '2026-12-08T14:32:00Z' }
+				]}
+			/>
+		</div>
+		<div class="kv-card">
+			<span class="type-label" style="margin-bottom: var(--space-sm); display: block;">WITH A CODE AND A LINK</span>
+			<MetaLine
+				items={[{ value: 'a5_occurrences_total', code: true }, { value: 'Occurrences' }, { value: 'Certified' }]}
+				link={{ href: '#meta-line', label: 'Open the full analysis' }}
+			/>
 		</div>
 	</div>
 </section>
