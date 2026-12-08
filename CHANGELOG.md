@@ -6,6 +6,12 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Added
+
+- **`ActionFormRenderer`: `datePlaceholder`, `dateTimePlaceholder`**. A host names what an
+  empty date field and an empty date-and-time field read; until now they read "Select date"
+  and "Select date and time" in every language. Unset, the pickers keep their own defaults.
+
 ## [0.72.0] — 2026-12-07
 
 ### Added
