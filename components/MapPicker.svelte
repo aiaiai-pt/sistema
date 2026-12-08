@@ -92,6 +92,12 @@
     searchViewbox = undefined,
     /** @type {string} — the search box's placeholder, in the host's language */
     searchPlaceholder = 'Search address or place...',
+    /** @type {string | undefined} — the search box's line when no address
+     *  matches (localize it); unset = the box's own default */
+    searchNoResultsLabel = undefined,
+    /** @type {string | undefined} — the search box's line while it searches
+     *  (localize it); unset = the box's own default */
+    searchingLabel = undefined,
     /** @type {import('./map-utils.js').TileSourceConfig} */
     tileSource = { type: 'osm' },
     /** @type {import('./map-utils.js').OverlayLayerDef[]} — ordered GeoJSON
@@ -637,6 +643,8 @@
   {#if search && !disabled}
     <GeoSearch
       placeholder={searchPlaceholder}
+      noResultsLabel={searchNoResultsLabel}
+      {searchingLabel}
       providerUrl={searchProviderUrl}
       viewbox={searchViewbox}
       onlocation={handleGeoLocation}
