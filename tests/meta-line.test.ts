@@ -10,6 +10,7 @@ import { resolve } from "node:path";
 import { mount, unmount } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import MetaLine from "../components/MetaLine.svelte";
+import { injectComponentCss } from "./fixtures/component-css";
 
 let target: HTMLElement | undefined;
 let component: Record<string, unknown> | undefined;
@@ -126,6 +127,23 @@ describe("MetaLine", () => {
     expect(root.textContent ?? "").not.toMatch(/[·•|]/);
     expect(root.querySelectorAll(".meta-line-sep").length).toBe(0);
     expect(facts(root)).toEqual(["A", "Read at 14:32", "B"]);
+  });
+
+  it("should_flow_a_long_fact_as_text_so_its_key_never_splits_beside_its_value", () => {
+    // A record title longer than the line: as a flex row, the key was squeezed
+    // into a two-line column beside a two-line value. As text, the fact wraps
+    // under itself and the key stays whole.
+    const root = render({
+      items: [{ key: "Only this record:", value: "Rua Seixada, Moure de Madalena, 3515-332 Viseu, Portugal" }],
+    });
+    const li = root.querySelector("li")!;
+    const remove = injectComponentCss(resolve(__dirname, "../components/MetaLine.svelte"), li);
+    try {
+      expect(getComputedStyle(li).display).toBe("block");
+      expect(facts(root)).toEqual(["Only this record: Rua Seixada, Moure de Madalena, 3515-332 Viseu, Portugal"]);
+    } finally {
+      remove();
+    }
   });
 
   it("should_be_a_quieter_smaller_caption_that_stays_legible_with_codes_in_mono", () => {
