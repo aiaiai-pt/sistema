@@ -1179,4 +1179,64 @@ describe("DataProvider seam — createPublicDataProvider byte-identical to today
       "/bff/civic-participation/public/civic_proposal_editions?limit=200",
     );
   });
+
+  it("dataUrl calendar with calendarWindow + filterParams appends filters without clobbering start/end", () => {
+    const p = createPublicDataProvider("culture", noop);
+    expect(
+      p.dataUrl(
+        { kind: "calendar" },
+        {
+          calendarWindow: { start: "2026-12-01", end: "2027-02-01" },
+          filterParams: {
+            category: "music",
+            municipality: "valongo",
+            start: "1999-01-01",
+            end: "1999-02-01",
+          },
+        },
+      ),
+    ).toBe(
+      "/culture/public/calendar?start=2026-12-01&end=2027-02-01&category=music&municipality=valongo",
+    );
+  });
+});
+
+describe("3-way feed view (list | calendar | map) + filtered calendar", () => {
+  it("feedViews allows calendar alongside list and map while rejecting unknown values", () => {
+    expect(feedViews({ views: ["list", "calendar", "map", "bogus"] })).toEqual([
+      "list",
+      "calendar",
+      "map",
+    ]);
+  });
+
+  it("activeFeedView selects calendar when configured and requested", () => {
+    expect(activeFeedView(["list", "calendar", "map"], "calendar")).toBe(
+      "calendar",
+    );
+  });
+
+  it("resolveData on a feed block with view=calendar fetches /public/calendar with window + filterParams", async () => {
+    const { fetchImpl, calls } = fakeFetch({
+      ok: true,
+      status: 200,
+      body: [{ id: "ev-1", title: "Concerto" }],
+    });
+    const res = await resolveData(
+      {
+        ...block({ kind: "feed", entity: "onto_event" }),
+        props: { views: ["list", "calendar", "map"] },
+      },
+      {
+        provider: createPublicDataProvider("culture", fetchImpl),
+        view: "calendar",
+        now: new Date("2026-12-08T10:00:00Z"),
+        filterParams: { category: "music", municipality: "valongo" },
+      },
+    );
+    expect(res.ok).toBe(true);
+    expect(calls).toEqual([
+      "/bff/culture/public/calendar?start=2026-12-01&end=2027-02-01&category=music&municipality=valongo",
+    ]);
+  });
 });

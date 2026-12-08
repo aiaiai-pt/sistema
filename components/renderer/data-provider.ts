@@ -124,13 +124,25 @@ export function createPublicDataProvider(
         const { start, end } = opts.calendarWindow;
         url = `${path}?start=${start}&end=${end}`;
       }
-      // Forward URL facet/search params (#308) for list + map feeds so the
-      // SSR result is server-FILTERED. The BFF drops undeclared params.
+      // Forward URL facet/search params (#308) for list + map + calendar feeds so
+      // the SSR result is server-FILTERED. The BFF drops undeclared params. For
+      // calendar feeds, strip `start`/`end` so filterParams cannot clobber the
+      // resolved calendar window.
       if (
-        (binding.kind === "list" || binding.kind === "map") &&
+        (binding.kind === "list" ||
+          binding.kind === "map" ||
+          binding.kind === "calendar") &&
         opts?.filterParams
       ) {
-        url = appendQuery(url, opts.filterParams);
+        const params =
+          binding.kind === "calendar"
+            ? Object.fromEntries(
+                Object.entries(opts.filterParams).filter(
+                  ([k]) => k !== "start" && k !== "end",
+                ),
+              )
+            : opts.filterParams;
+        url = appendQuery(url, params);
       }
       return url;
     },

@@ -102,7 +102,7 @@ function enc(value: string): string {
 /** The feed sub-views a `feed` block may toggle between (#308). Bounds the
  *  operator-authored `props.views` to a known allowlist; an empty/invalid list
  *  falls back to `["list"]` (every browse surface has a list). */
-const FEED_VIEW_ALLOWLIST: readonly FeedView[] = ["list", "map"];
+const FEED_VIEW_ALLOWLIST: readonly FeedView[] = ["list", "map", "calendar"];
 
 export function feedViews(
   props: Record<string, unknown> | undefined,

@@ -104,7 +104,7 @@ export type WidgetKind =
   | "media-gallery";
 
 /** The feed sub-views a `feed`/`filters` binding may toggle/scope (#308). */
-export type FeedView = "list" | "map";
+export type FeedView = "list" | "map" | "calendar";
 
 /** Declarative pointer — "I render <kind> of <entity|action>, scoped by filter". */
 export interface Binding {
