@@ -1,0 +1,12 @@
+/*
+ * aiaiai Design System — Canonical CSS Cascade Layer Order (layers.css)
+ *
+ * Import this file FIRST when opting into deterministic cascade layering so
+ * theme and tenant-brand overrides never depend on bundler import order:
+ *
+ *   @import "@aiaiai-pt/design-system/tokens/layers.css";
+ *   @import "@aiaiai-pt/design-system/tokens/base.css" layer(ds-primitives);
+ *   @import "@aiaiai-pt/design-system/tokens/semantic.css" layer(ds-semantic);
+ *   @import "@aiaiai-pt/design-system/tokens/components.css" layer(ds-components);
+ */
+@layer ds-primitives, ds-semantic, ds-components, brand-archetype, tenant-tokens, host-product;

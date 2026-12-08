@@ -38,6 +38,23 @@
   --color-accent-hover: var(--raw-color-orange-600);
   --color-accent-subtle: var(--raw-color-orange-100);
 
+  /* Extended Brand Palette Roles (multi-tenant white-label theming) */
+  --color-brand-primary: var(--color-accent);
+  --color-brand-primary-text: var(--color-accent);
+  --color-on-brand-primary: var(--color-text-on-accent);
+  --color-brand-secondary: var(--color-text);
+  --color-on-brand-secondary: var(--color-surface);
+  --color-surface-tinted: var(--color-surface-secondary);
+  --color-on-surface-tinted: var(--color-text);
+  --color-surface-brand-solid: var(--color-accent);
+  --color-on-brand-solid: var(--color-text-on-accent);
+  --color-surface-dark-anchor: var(--raw-color-neutral-900);
+  --color-on-dark-anchor: var(--raw-color-neutral-50);
+  --color-on-dark-anchor-muted: var(--raw-color-neutral-300);
+  --color-chrome-mobile-bg: var(--color-surface);
+  --color-chrome-mobile-fg: var(--color-text);
+  --color-hairline: var(--color-border);
+
   /* Destructive (red — danger, errors, deletion) */
   --color-destructive: var(--raw-color-red-600);
   --color-destructive-hover: var(--raw-color-red-700);
@@ -76,7 +93,21 @@
 
   /* Font families */
   --font-sans: var(--raw-font-sans);
+  --font-display: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --font-serif: Georgia, Cambria, "Times New Roman", serif;
   --font-mono: var(--raw-font-mono);
+  --button-text-transform: none;
+
+  /* Expressive shape & editorial layout tokens (overridable per brand archetype) */
+  --radius-action: var(--radius-md);
+  --radius-card: var(--radius-lg);
+  --radius-media: var(--radius-lg);
+  --radius-pill: var(--radius-full);
+  --card-shadow: none;
+  --card-media-aspect: 4 / 3;
+  --hero-min-height: 22rem;
+  --brand-band-padding-y: var(--space-3xl);
 
   /* Type scale — categorical.
      display-2xl / display-xl are MARKETING roles: public pages where the
@@ -283,6 +314,12 @@
   --color-text: var(--raw-color-neutral-100);
   --color-text-secondary: var(--raw-color-neutral-400);
   --color-text-muted: var(--raw-color-neutral-500);
+
+  /* Brand surfaces on dark */
+  --color-surface-tinted: var(--raw-color-neutral-900);
+  --color-on-surface-tinted: var(--raw-color-neutral-100);
+  --color-chrome-mobile-bg: var(--raw-color-neutral-900);
+  --color-chrome-mobile-fg: var(--raw-color-neutral-100);
 
   /* Status colours lifted one ramp step (600 → 400) for dark surfaces. The
      light -600 values are too dark on the dark (or dark-tinted -subtle) surface

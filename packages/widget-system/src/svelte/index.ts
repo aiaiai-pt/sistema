@@ -14,6 +14,16 @@
  */
 
 export { default as WidgetRenderer } from "./WidgetRenderer.svelte";
+export {
+  DEFAULT_SURFACE_CONTEXT,
+  getSurfaceContext,
+  setSurfaceContext,
+  type BrandIntensity,
+  type SurfaceContext,
+  type SurfaceDensity,
+  type SurfaceTone,
+  type WidgetChrome,
+} from "./surface-context";
 
 // Re-export the state model so a Svelte consumer can build states without also
 // importing `/core` directly.
