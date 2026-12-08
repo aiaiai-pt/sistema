@@ -5,6 +5,8 @@
 // optional link at the end. A fact with no value says nothing rather than
 // leaving an empty slot, and a line with nothing to say draws nothing.
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { mount, unmount } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import MetaLine from "../components/MetaLine.svelte";
@@ -119,11 +121,23 @@ describe("MetaLine", () => {
     expect(facts(root)).toEqual(["Open"]);
   });
 
-  it("should_hide_the_separators_from_assistive_technology", () => {
-    const root = render({ items: [{ value: "A" }, { value: "B" }] });
-    for (const sep of root.querySelectorAll(".meta-line-sep")) {
-      expect(sep.getAttribute("aria-hidden")).toBe("true");
-    }
-    expect(root.querySelectorAll(".meta-line-sep").length).toBe(1);
+  it("should_set_facts_apart_by_space_never_a_glyph_that_dangles_on_a_wrap", () => {
+    const root = render({ items: [{ value: "A" }, { key: "Read at", value: "14:32" }, { value: "B" }] });
+    expect(root.textContent ?? "").not.toMatch(/[·•|]/);
+    expect(root.querySelectorAll(".meta-line-sep").length).toBe(0);
+    expect(facts(root)).toEqual(["A", "Read at 14:32", "B"]);
+  });
+
+  it("should_be_a_quieter_smaller_caption_that_stays_legible_with_codes_in_mono", () => {
+    const tokens = readFileSync(resolve(__dirname, "../tokens/components.css"), "utf8");
+    const token = (name: string) =>
+      tokens.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim();
+    // Smaller than the label of what it describes (cards label in --type-label-size).
+    expect(token("--meta-line-size")).toBe("var(--type-caption-size)");
+    // AA in every palette: muted text is for non-essential decoration only.
+    expect(token("--meta-line-color")).toBe("var(--color-text-secondary)");
+    expect(token("--meta-line-value-color")).toBe("var(--color-text)");
+    // An identifier reads as one in any host, whatever the host's data font is.
+    expect(token("--meta-line-code-font")).toBe("var(--font-mono)");
   });
 });

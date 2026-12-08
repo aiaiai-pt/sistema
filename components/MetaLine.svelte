@@ -2,8 +2,11 @@
   @component MetaLine
 
   A quiet line of short facts about the thing above it: where a number comes
-  from, when its data last changed, when it was read. Facts are separated by a
-  dot and wrap whole; an optional link at the end goes somewhere for more.
+  from, when its data last changed, when it was read. Facts are set apart by
+  space, not a glyph, so a wrapped line never ends on a separator; each wraps
+  whole, and an optional link at the end goes somewhere for more. Smaller and
+  quieter than the label of what it describes, yet AA-legible: keys in the
+  secondary text colour, values in the text colour.
 
   A fact without a value says nothing (no empty slot, no "—"), and a line with
   nothing to say draws nothing. A fact with `datetime` is a `<time>` a machine
@@ -71,7 +74,6 @@
         {:else}
           <span class="meta-line-value">{item.value}</span>
         {/if}
-        {#if i < count - 1}<span class="meta-line-sep" aria-hidden="true">·</span>{/if}
       </li>
     {/each}
     {#if link}
@@ -120,10 +122,4 @@
     font-size: inherit;
   }
 
-  /* The item's own gap already sits before the dot: with this, the space
-     either side of the dot is the same. */
-  .meta-line-sep {
-    margin-inline-start: var(--meta-line-key-gap);
-    color: var(--meta-line-color);
-  }
 </style>
