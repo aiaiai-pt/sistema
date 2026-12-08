@@ -100,15 +100,17 @@
     color: var(--meta-line-color);
   }
 
+  /* A fact flows as text: one longer than the line wraps under itself, its
+     key never squeezed into a column beside its value. The key and value are
+     apart by the space between them plus --meta-line-key-gap. */
   .meta-line-item {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--meta-line-key-gap);
+    display: block;
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
   .meta-line-key {
+    margin-inline-end: var(--meta-line-key-gap);
     color: var(--meta-line-color);
   }
 

@@ -8,6 +8,11 @@ feat → MINOR, breaking → MAJOR.
 
 ### Fixed
 
+- **`MetaLine`: a fact longer than the line wraps as text.** Each fact was an inline
+  flex row, so a long value (a record's full address) squeezed its key into a
+  two-line column beside a two-line value. A fact now flows as text and wraps under
+  itself; the key stays whole, apart from its value by a space plus
+  `--meta-line-key-gap`.
 - **`MetaLine` reads as a caption that stays legible.** Facts are set apart by space
   (`--meta-line-gap`, now `--space-md`) instead of a dot, so a wrapped line never ends
   on a separator. The line is a caption (`--meta-line-size: --type-caption-size`), a
