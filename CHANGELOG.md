@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.75.1] — 2026-12-08
+
 ### Fixed
 
 - **`MetaLine`: a fact longer than the line wraps as text.** Each fact was an inline
