@@ -6,6 +6,16 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`MetaLine` reads as a caption that stays legible.** Facts are set apart by space
+  (`--meta-line-gap`, now `--space-md`) instead of a dot, so a wrapped line never ends
+  on a separator. The line is a caption (`--meta-line-size: --type-caption-size`), a
+  step below the label of what it describes; keys are `--color-text-secondary` and
+  values `--color-text`, so it holds AA in every palette (muted text measured 2.5:1 on
+  the default palette). A `code` fact uses `--font-mono` directly, so it reads as an
+  identifier even in a host that re-points `--type-data-font` to its body face.
+
 ## [0.75.0] — 2026-12-08
 
 ### Added

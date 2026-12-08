@@ -301,12 +301,12 @@
 
   /* MetaLine: a quiet line of facts under what it describes */
   --meta-line-font: var(--type-label-font);
-  --meta-line-size: var(--type-label-size);
+  --meta-line-size: var(--type-caption-size);
   --meta-line-leading: var(--type-caption-leading);
-  --meta-line-color: var(--color-text-muted);
-  --meta-line-value-color: var(--color-text-secondary);
-  --meta-line-code-font: var(--type-data-font);
-  --meta-line-gap: var(--space-xs);
+  --meta-line-color: var(--color-text-secondary);
+  --meta-line-value-color: var(--color-text);
+  --meta-line-code-font: var(--font-mono);
+  --meta-line-gap: var(--space-md);
   --meta-line-row-gap: var(--space-2xs);
   --meta-line-key-gap: var(--space-2xs);
 
