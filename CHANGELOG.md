@@ -6,6 +6,15 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A form's map search reads in the host's language.** The address search in
+  every `ActionFormRenderer` map field (`geometry` point or shape, legacy `geo`)
+  said "No results found" and "Searching…" in English whatever the host passed:
+  the renderer's `noResultsLabel` / `searchingLabel` reached its reference
+  pickers only. It now forwards them to each `MapPicker`, which takes them as
+  `searchNoResultsLabel` / `searchingLabel` and hands them to its search box.
+
 ## [0.73.0] — 2026-12-08
 
 ### Added

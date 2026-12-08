@@ -217,9 +217,11 @@
     fileReplaceLabel?: string;
     /** Hint shown below a required field (submit modes). */
     requiredHintLabel?: string;
-    /** Combobox: shown when search returns nothing (passed through). */
+    /** Combobox: shown when search returns nothing (passed through), and the
+     *  same line in every map field's address search. */
     noResultsLabel?: string;
-    /** Combobox: shown while searching / debouncing (passed through). */
+    /** Combobox: shown while searching / debouncing (passed through), and the
+     *  same line in every map field's address search. */
     searchingLabel?: string;
     /** FileUpload: drop-zone instruction text (passed through). */
     dropLabel?: string;
@@ -1256,6 +1258,8 @@
         center={mapInitialCenter(parameter)}
         searchProviderUrl={geocoderFor(parameter)}
         searchPlaceholder={mapSearchPlaceholder}
+        searchNoResultsLabel={noResultsLabel}
+        {searchingLabel}
         value={plan.coords ?? undefined}
         onchange={(coords: [number, number]) => setValue(key, lonLatToGeoJsonPoint(coords))}
         onaddress={fillSiblingAddress(parameter)}
@@ -1272,6 +1276,8 @@
         center={mapInitialCenter(parameter)}
         searchProviderUrl={geocoderFor(parameter)}
         searchPlaceholder={mapSearchPlaceholder}
+        searchNoResultsLabel={noResultsLabel}
+        {searchingLabel}
         geometry={plan.geometry}
         ongeometry={(geometry: unknown) => setValue(key, geometry ?? null)}
         {...geometryLabels}
@@ -1303,6 +1309,8 @@
         : undefined}
       searchProviderUrl={geocoderFor(parameter)}
       searchPlaceholder={mapSearchPlaceholder}
+      searchNoResultsLabel={noResultsLabel}
+      {searchingLabel}
       onchange={(coords: [number, number]) => setValue(key, coords)}
       onaddress={fillSiblingAddress(parameter)}
     />
