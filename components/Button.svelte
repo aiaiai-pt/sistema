@@ -78,7 +78,7 @@
 {/snippet}
 
 {#if href && !disabled}
-  <a
+  <a data-ds="button"
     bind:this={ref}
     {href}
     class={classes}
@@ -88,7 +88,7 @@
     {@render content()}
   </a>
 {:else}
-  <button
+  <button data-ds="button"
     bind:this={ref}
     type={buttonType}
     class={classes}

@@ -20,7 +20,7 @@
   } = $props();
 </script>
 
-<div class="tab-list {className}" role="tablist" {...rest}>
+<div data-ds="tab-list" class="tab-list {className}" role="tablist" {...rest}>
   {#if children}{@render children()}{/if}
 </div>
 

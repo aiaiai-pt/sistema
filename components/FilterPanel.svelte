@@ -93,7 +93,7 @@
 </script>
 
 {#if filters.length > 0}
-<div
+<div data-ds="filter-panel"
   class="filter-panel {className}"
   role="group"
   aria-label="Filters"

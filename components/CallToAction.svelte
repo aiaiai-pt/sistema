@@ -40,7 +40,7 @@
   } = $props();
 </script>
 
-<section class="cta cta-{variant} {className}" {...rest}>
+<section data-ds="call-to-action" class="cta cta-{variant} {className}" {...rest}>
   <div class="cta-inner">
     {#if heading}
       <svelte:element this={`h${headingLevel}`} class="cta-heading"

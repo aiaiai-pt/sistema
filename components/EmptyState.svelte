@@ -49,7 +49,7 @@
   } = $props();
 </script>
 
-<div class="empty-state {className}" {...rest}>
+<div data-ds="empty-state" class="empty-state {className}" {...rest}>
   {#if icon}
     <div class="empty-icon">{@render icon()}</div>
   {/if}

@@ -26,7 +26,7 @@
   } = $props();
 </script>
 
-<span
+<span data-ds="tag"
   class="tag {className}"
   class:tag-removable={removable}
   {...rest}

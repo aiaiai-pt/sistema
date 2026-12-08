@@ -43,7 +43,7 @@
   } = $props();
 </script>
 
-<section
+<section data-ds="media-gallery"
   class="media-gallery {className}"
   aria-label={heading ? undefined : label}
   {...rest}

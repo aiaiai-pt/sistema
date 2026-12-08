@@ -52,7 +52,7 @@
   }
 </script>
 
-<li class="tree-node" role="none">
+<li data-ds="tree-node" class="tree-node" role="none">
   <div
     class="tree-node-row"
     class:tree-node-row--selected={isSelected}

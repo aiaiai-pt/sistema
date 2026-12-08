@@ -192,7 +192,7 @@
   });
 </script>
 
-<div
+<div data-ds="code-editor"
   class="code-editor {className}"
   class:code-editor--readonly={readonly}
   bind:this={container}

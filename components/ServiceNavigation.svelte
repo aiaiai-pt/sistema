@@ -47,7 +47,7 @@
 </script>
 
 {#if items.length > 0}
-  <nav class="service-nav {className}" aria-label={label} {...rest}>
+  <nav data-ds="service-navigation" class="service-nav {className}" aria-label={label} {...rest}>
     <button
       type="button"
       class="service-nav-toggle"

@@ -223,7 +223,7 @@
   });
 </script>
 
-<div
+<div data-ds="map-display"
   bind:this={container}
   class="map-display {className}"
   style:height

@@ -26,7 +26,7 @@
   } = $props();
 </script>
 
-<nav class="stepper {className}" aria-label="Progress" {...rest}>
+<nav data-ds="stepper" class="stepper {className}" aria-label="Progress" {...rest}>
   {#each steps as step, i}
     {#if i > 0}
       <div

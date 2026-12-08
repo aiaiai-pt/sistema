@@ -60,7 +60,7 @@
   }
 </script>
 
-<div class="input-group {className}">
+<div data-ds="select" class="input-group {className}">
   {#if label}
     <label class="input-label" for={selectId}>{label}</label>
   {/if}

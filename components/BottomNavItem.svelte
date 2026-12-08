@@ -35,7 +35,7 @@
 </script>
 
 {#if href && !disabled}
-  <a
+  <a data-ds="bottom-nav-item"
     {href}
     class="bottom-nav-item {className}"
     class:bottom-nav-active={active}
@@ -49,7 +49,7 @@
     <span class="bottom-nav-label">{label}</span>
   </a>
 {:else}
-  <button
+  <button data-ds="bottom-nav-item"
     class="bottom-nav-item {className}"
     class:bottom-nav-active={active}
     class:bottom-nav-disabled={disabled}

@@ -161,7 +161,7 @@
       {error}
     </Alert>
   {/if}
-  <div
+  <div data-ds="filter-bar"
     class="filter-bar filter-bar-facets {className}"
     role="group"
     aria-label="Filters"
@@ -187,7 +187,7 @@
     {/each}
   </div>
 {:else}
-  <div
+  <div data-ds="filter-bar"
     class="filter-bar {className}"
     role="group"
     aria-label="Filters"

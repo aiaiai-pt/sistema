@@ -24,7 +24,7 @@
   } = $props();
 </script>
 
-<label
+<label data-ds="label"
   for={htmlFor}
   class="label {className}"
   class:label-disabled={disabled}

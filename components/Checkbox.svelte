@@ -44,7 +44,7 @@
   });
 </script>
 
-<label
+<label data-ds="checkbox"
   class="checkbox-group {className}"
   class:checkbox-group-disabled={disabled}
   for={checkboxId}

@@ -85,7 +85,7 @@
   }
 </script>
 
-<div class="condition-table {className}" {...rest}>
+<div data-ds="condition-table" class="condition-table {className}" {...rest}>
   {#if conditions.length === 0}
     <p class="condition-table-empty">{emptyMessage}</p>
   {:else}

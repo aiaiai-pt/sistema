@@ -629,7 +629,7 @@
   });
 </script>
 
-<div class="map-picker {className}" {...rest}>
+<div data-ds="map-picker" class="map-picker {className}" {...rest}>
   {#if label}
     <label class="map-picker-label" for={pickerId}>{label}</label>
   {/if}

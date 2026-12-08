@@ -29,7 +29,7 @@
 </script>
 
 {#if isActive}
-  <div
+  <div data-ds="tab-panel"
     role="tabpanel"
     class="tab-panel {className}"
     {...rest}

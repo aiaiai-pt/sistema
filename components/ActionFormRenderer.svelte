@@ -1331,7 +1331,7 @@
   {/if}
 {/snippet}
 
-<div class="renderer" data-testid={`action-form-renderer-${mode}`} data-layout={resolvedLayout.key}>
+<div data-ds="action-form-renderer" class="renderer" data-testid={`action-form-renderer-${mode}`} data-layout={resolvedLayout.key}>
   <!-- Wizard pagination (#105 P6): the ServiceFlow shell owns the step
        heading, so the renderer's own action-title header is suppressed when a
        section is active to avoid a duplicate heading per step.

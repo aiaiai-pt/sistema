@@ -47,7 +47,7 @@
   const label = $derived(STATE_LABELS[state] ?? state);
 </script>
 
-<span class="caminho-chip caminho-chip-{state} {className}" {...rest}>
+<span data-ds="caminho-state-chip" class="caminho-chip caminho-chip-{state} {className}" {...rest}>
   {label}
 </span>
 

@@ -96,7 +96,7 @@
   }
 </script>
 
-<div class="notification-bell {className}" {...rest}>
+<div data-ds="notification-bell" class="notification-bell {className}" {...rest}>
   <div class="notification-bell-trigger">
     <Button
       variant="ghost"

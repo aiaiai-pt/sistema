@@ -55,7 +55,7 @@
   );
 </script>
 
-<div class="stat stat-{variant} {className}" {...rest}>
+<div data-ds="stat-card" class="stat stat-{variant} {className}" {...rest}>
   {#if loading}
     <div class="stat-loading">
       <Skeleton width="60%" height="36px" />

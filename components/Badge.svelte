@@ -30,7 +30,7 @@
   } = $props();
 </script>
 
-<span class="badge badge-{variant} {className}" {...rest}>
+<span class="badge badge-{variant} {className}" data-ds="badge" {...rest}>
   {#if dot}
     <span class="badge-dot" aria-hidden="true"></span>
   {/if}

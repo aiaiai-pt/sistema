@@ -50,7 +50,7 @@
 </script>
 
 {#if actions.length > 0}
-  <div class="action-panel {className}" {...rest}>
+  <div data-ds="action-panel" class="action-panel {className}" {...rest}>
     {#each actions as action, i (action.key ?? i)}
       {@const Icon = action.icon}
       {@const isClosed = action.disabled === true || !action.href}

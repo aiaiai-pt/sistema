@@ -93,7 +93,7 @@
   }
 </script>
 
-<section class="voting-widget {className}" {...rest}>
+<section data-ds="voting-widget" class="voting-widget {className}" {...rest}>
   <form class="voting-form" onsubmit={handleSubmit} novalidate>
     <fieldset class="voting-fieldset" disabled={!canVote}>
       <legend class="voting-legend">{question}</legend>

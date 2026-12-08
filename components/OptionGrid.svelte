@@ -78,7 +78,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- svelte-ignore a11y_interactive_supports_focus -->
-<div
+<div data-ds="option-grid"
   class="option-grid {className}"
   class:option-grid--compact={compact}
   style:--cols={columns}

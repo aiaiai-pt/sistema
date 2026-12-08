@@ -40,7 +40,7 @@
   } = $props();
 </script>
 
-<div
+<div data-ds="page-container"
   class="page-container page-container-{size} {className}"
   {...rest}
 >

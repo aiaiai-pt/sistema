@@ -155,7 +155,7 @@
 
 </script>
 
-<div
+<div data-ds="log-viewer"
   class="log-viewer {className}"
   class:log-viewer--loading={loading}
   {...rest}

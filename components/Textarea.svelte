@@ -46,7 +46,7 @@
   const hasHint = $derived(!!error || !!help);
 </script>
 
-<div class="textarea-group {className}">
+<div data-ds="textarea" class="textarea-group {className}">
   {#if label}
     <label class="textarea-label" for={textareaId}>{label}</label>
   {/if}

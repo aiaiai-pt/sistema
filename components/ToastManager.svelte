@@ -117,7 +117,7 @@
 </script>
 
 {#if items.length > 0}
-  <div
+  <div data-ds="toast-manager"
     class="toast-manager {positionClasses[position]} {className}"
     aria-live="polite"
     aria-relevant="additions removals"

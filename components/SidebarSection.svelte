@@ -24,7 +24,7 @@
 </script>
 
 {#if !isCollapsed}
-  <span class="nav-section {className}" {...rest}>{title}</span>
+  <span data-ds="sidebar-section" class="nav-section {className}" {...rest}>{title}</span>
 {/if}
 
 <style>

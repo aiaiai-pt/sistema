@@ -161,7 +161,7 @@
   });
 </script>
 
-<div class="datepicker {className}" {...rest}>
+<div data-ds="date-picker" class="datepicker {className}" {...rest}>
   {#if label}
     <label class="datepicker-label" for={inputId}>{label}</label>
   {/if}

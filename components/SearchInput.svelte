@@ -157,7 +157,7 @@
 </script>
 
 {#if collapsed}
-  <button
+  <button data-ds="search-input"
     class="search-collapsed search-collapsed-{size} {className}"
     onclick={handleExpandClick}
     aria-label={label}
@@ -170,7 +170,7 @@
     </svg>
   </button>
 {:else}
-  <div
+  <div data-ds="search-input"
     class="search-group {className}"
     class:search-group-focused={focused}
     role="search"

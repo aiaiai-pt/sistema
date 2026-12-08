@@ -49,7 +49,7 @@
   } = $props();
 </script>
 
-<section class="media-text {className}" class:media-text-reverse={reverse} {...rest}>
+<section data-ds="media-text" class="media-text {className}" class:media-text-reverse={reverse} {...rest}>
   <div class="media-text-media">
     {#if video}
       <!-- svelte-ignore a11y_media_has_caption -->

@@ -101,7 +101,7 @@
   }
 </script>
 
-<div
+<div data-ds="feed-view"
   class="feedview {className}"
   role="tablist"
   aria-label={label}

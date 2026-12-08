@@ -296,14 +296,14 @@
 
 {#if open}
   <!-- svelte-ignore a11y_click_events_have_key_events -->
-  <div
+  <div data-ds="command-palette"
     class="palette-backdrop"
     onclick={closePalette}
     aria-hidden="true"
     role="presentation"
   ></div>
 
-  <div class="palette-container">
+  <div data-ds="command-palette" class="palette-container">
     <div
       bind:this={paletteEl}
       class="palette {className}"

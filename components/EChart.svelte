@@ -304,7 +304,7 @@
 </script>
 
 {#if hasData}
-  <figure class="echart {className}" aria-label={caption} {...rest}>
+  <figure data-ds="echart" class="echart {className}" aria-label={caption} {...rest}>
     <!-- Decorative visual: the data lives in the table below. -->
     <div
       class="echart-canvas"

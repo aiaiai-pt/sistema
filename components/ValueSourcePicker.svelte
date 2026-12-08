@@ -380,7 +380,7 @@
   }
 </script>
 
-<div
+<div data-ds="value-source-picker"
   class="vsp {className}"
   class:vsp-disabled={disabled}
   role="group"

@@ -58,7 +58,7 @@
   const open = $derived(items.length > 0);
 </script>
 
-<div class="section-nav-band {className}" class:open aria-hidden={!open} {...rest}>
+<div data-ds="section-navigation" class="section-nav-band {className}" class:open aria-hidden={!open} {...rest}>
   <div class="section-nav-clip">
     <nav class="section-nav-inner" aria-label={label || "Section"}>
       <ul class="section-nav-list">

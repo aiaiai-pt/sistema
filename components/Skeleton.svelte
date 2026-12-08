@@ -33,7 +33,7 @@
     : radius ?? 'var(--skeleton-radius)');
 </script>
 
-<div
+<div data-ds="skeleton"
   class="skeleton {className}"
   style:width={width}
   style:height={height}

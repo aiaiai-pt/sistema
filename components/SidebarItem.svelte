@@ -67,7 +67,7 @@
 </script>
 
 {#if href && !disabled}
-  <a
+  <a data-ds="sidebar-item"
     {href}
     class="nav-item {className}"
     class:nav-item-active={active}
@@ -84,7 +84,7 @@
     {/if}
   </a>
 {:else}
-  <button
+  <button data-ds="sidebar-item"
     class="nav-item {className}"
     class:nav-item-active={active}
     class:nav-item-disabled={disabled}

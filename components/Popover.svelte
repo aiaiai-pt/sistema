@@ -154,7 +154,7 @@
 </script>
 
 {#if open}
-  <div
+  <div data-ds="popover"
     bind:this={popoverEl}
     id={popoverId}
     class="popover {className}"

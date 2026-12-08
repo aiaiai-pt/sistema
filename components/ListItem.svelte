@@ -64,7 +64,7 @@
 {/snippet}
 
 {#if href}
-  <a
+  <a data-ds="list-item"
     {href}
     class="list-item list-item-interactive list-item-link {className}"
     role="listitem"
@@ -73,7 +73,7 @@
     {@render body()}
   </a>
 {:else if interactive}
-  <button
+  <button data-ds="list-item"
     class="list-item list-item-interactive {className}"
     role="listitem"
     {...rest}
@@ -81,7 +81,7 @@
     {@render body()}
   </button>
 {:else}
-  <div
+  <div data-ds="list-item"
     class="list-item {className}"
     role="listitem"
     {...rest}

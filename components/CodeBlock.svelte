@@ -53,7 +53,7 @@
   }
 </script>
 
-<div
+<div data-ds="code-block"
   class="code-block {className}"
   data-language={language}
   {...rest}

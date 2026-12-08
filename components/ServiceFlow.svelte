@@ -128,7 +128,7 @@
   });
 </script>
 
-<section class="service-flow {className}" aria-label={label} {...rest}>
+<section data-ds="service-flow" class="service-flow {className}" aria-label={label} {...rest}>
   {#if steps.length > 1}
     <Stepper steps={indicatorSteps} class="service-flow-stepper" />
   {/if}

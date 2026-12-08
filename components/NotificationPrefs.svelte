@@ -77,7 +77,7 @@
   });
 </script>
 
-<section class="notification-prefs {className}" aria-label={label} {...rest}>
+<section data-ds="notification-prefs" class="notification-prefs {className}" aria-label={label} {...rest}>
   {#if items.length > 0}
     {#each groups as grp (grp.group)}
       {#if grp.group}

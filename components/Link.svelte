@@ -47,7 +47,7 @@
 </script>
 
 {#if isLink}
-  <a
+  <a data-ds="link"
     {href}
     class="link link-{variant} {className}"
     aria-current={current ? "page" : undefined}
@@ -58,7 +58,7 @@
   </a>
 {:else}
   <!-- No destination → not a link. Non-interactive, still announces "current". -->
-  <span class="link link-{variant} link-static {className}" aria-current={current ? "page" : undefined} {...rest}>
+  <span data-ds="link" class="link link-{variant} link-static {className}" aria-current={current ? "page" : undefined} {...rest}>
     {#if children}{@render children()}{/if}
   </span>
 {/if}

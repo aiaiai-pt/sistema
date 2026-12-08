@@ -43,7 +43,7 @@
 </script>
 
 {#if href}
-  <a
+  <a data-ds="card"
     {href}
     class="card card-{variant} card-interactive card-link {className}"
     class:card-selected={selected}
@@ -52,7 +52,7 @@
     {#if children}{@render children()}{/if}
   </a>
 {:else if interactive}
-  <button
+  <button data-ds="card"
     class="card card-{variant} card-interactive {className}"
     class:card-selected={selected}
     {...rest}
@@ -60,7 +60,7 @@
     {#if children}{@render children()}{/if}
   </button>
 {:else}
-  <div
+  <div data-ds="card"
     class="card card-{variant} {className}"
     class:card-selected={selected}
     {...rest}
