@@ -39,6 +39,12 @@ function toNumber(value: unknown): number {
   return 0;
 }
 
+/** A chart cell: a missing value stays missing, because 0 would be a reading. */
+function toValue(value: unknown): number | null {
+  const missing = value == null || (typeof value === "string" && value.trim() === "");
+  return missing ? null : toNumber(value);
+}
+
 /**
  * Map raw view rows → sorted `{ label, value }`. Stable sort by value desc
  * (ties keep input order); rows are never mutated.
@@ -144,7 +150,8 @@ export interface ChartSpec {
 export interface SeriesData {
   name: string;
   type: ChartSeriesType;
-  data: number[];
+  /** One value per category. `null` is a value that is missing: it is never drawn as 0. */
+  data: (number | null)[];
   stack?: string;
   axis?: "primary" | "secondary";
   /** `muted` draws the series in the secondary text colour, behind the accent
@@ -163,7 +170,8 @@ export interface ChartData {
  * Pure: rows are never mutated and never re-sorted (order is the binding's
  * job). Blank-category rows are dropped (they have no axis tick) — dropping a
  * row removes that index from EVERY series so the columns stay aligned. A
- * non-numeric cell coerces to 0 (fail-soft, same as `toRankedItems`).
+ * missing cell (absent, null or blank) stays missing, as `null`; text that is
+ * not a number coerces to 0 (fail-soft, same as `toRankedItems`).
  */
 export function toSeriesData(
   rows: ReadonlyArray<Record<string, unknown>>,
@@ -189,7 +197,7 @@ export function toSeriesData(
   const shaped: SeriesData[] = series.map((s) => ({
     name: s.name && s.name.trim() ? s.name : s.column,
     type: s.type,
-    data: capped.map((row) => toNumber(row[s.column])),
+    data: capped.map((row) => toValue(row[s.column])),
     ...(s.stack ? { stack: s.stack } : {}),
     ...(s.axis ? { axis: s.axis } : {}),
   }));
