@@ -80,7 +80,7 @@
 
 <script>
   import { watchTheme } from "./map-utils.js";
-  import { bandRows, buildChartOption } from "./renderer/chart-option";
+  import { bandRows, buildChartOption, makeFmt } from "./renderer/chart-option";
 
   let {
     /** @type {string[]} The category (x / pie-angle) ticks. */
@@ -120,10 +120,7 @@
     ...rest
   } = $props();
 
-  /** @param {number} value @returns {string} */
-  function fmt(value) {
-    return new Intl.NumberFormat(locale).format(value);
-  }
+  const fmt = $derived(makeFmt(locale));
 
   // Normalise to the declarative `{ category, series }` contract. When `series`
   // is given we render it directly; otherwise we synthesise a single series from
@@ -332,7 +329,7 @@
           <tr data-band={inBand ? "" : undefined}>
             <th scope="row">{cat}{#if inBand && band?.label}{" "}<span class="echart-band-label">{band.label}</span>{/if}</th>
             {#each chartData.series as s, si (si)}
-              <td>{fmt(s.data[r] ?? 0)}</td>
+              <td>{fmt(s.data[r])}</td>
             {/each}
           </tr>
         {/each}

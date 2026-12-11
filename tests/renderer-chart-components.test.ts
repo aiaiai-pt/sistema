@@ -118,3 +118,37 @@ describe("EChart — two same-name series (dup-name regression)", () => {
     ]);
   });
 });
+
+// A station that did not measure one night is not a silent night: 0 is a reading.
+describe.each([
+  ["EChart", EChart],
+  ["ResultsChart", ResultsChart],
+] as const)("%s — a value that is missing", (_name, Component) => {
+  it("is a dash in the table, and a real 0 stays 0", () => {
+    const root = render(Component, {
+      caption: "Night level",
+      labelHeader: "Night",
+      category: ["20 Nov", "21 Nov"],
+      series: [
+        { name: "RUI-01", type: "line", data: [56.6, null] },
+        { name: "RUI-02", type: "line", data: [0, 62.4] },
+      ] satisfies SeriesData[],
+    });
+    expect(bodyValueRows(root)).toEqual([
+      ["56.6", "0"],
+      ["—", "62.4"],
+    ]);
+  });
+});
+
+describe("ResultsChart — a missing value in the bars", () => {
+  it("is a dash beside an empty bar", () => {
+    const root = render(ResultsChart, {
+      category: ["A", "B"],
+      series: [{ name: "n", type: "bar", data: [4, null] }] satisfies SeriesData[],
+    });
+    expect(
+      Array.from(root.querySelectorAll(".results-bar-value")).map((el) => el.textContent),
+    ).toEqual(["4", "—"]);
+  });
+});

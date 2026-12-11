@@ -169,18 +169,20 @@ describe("toSeriesData", () => {
     expect(out.series[1].data).toEqual([3, 31]);
   });
 
-  it("coerces non-numeric / missing cells to 0 (never throws)", () => {
+  it("keeps a missing value missing, and reads text as 0 (never throws)", () => {
     const rows = [
       { status: "A", n: 4 },
       { status: "B", n: "7" },
       { status: "C", n: "n/a" },
       { status: "D" },
+      { status: "E", n: null },
+      { status: "F", n: " " },
     ];
     const out = toSeriesData(rows, {
       category: { column: "status" },
       series: [{ column: "n", type: "bar" }],
     });
-    expect(out.series[0].data).toEqual([4, 7, 0, 0]);
+    expect(out.series[0].data).toEqual([4, 7, 0, null, null, null]);
   });
 
   it("honours a defensive client-side limit cap", () => {

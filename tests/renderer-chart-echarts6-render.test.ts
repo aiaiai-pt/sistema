@@ -202,3 +202,29 @@ describe("echarts 6 renders every DS chart type from buildChartOption", () => {
     expect(Number(version.split(".")[0])).toBeGreaterThanOrEqual(6);
   });
 });
+
+describe("a line with a missing value", () => {
+  const night = (data: SeriesData["data"]) =>
+    buildChartOption(
+      { category: ["1", "2", "3", "4", "5"], series: [{ name: "RUI-01", type: "line", data }] },
+      opts(),
+    );
+
+  it("stops and starts again, and never falls to 0", () => {
+    const strokes = (svg: string) =>
+      Array.from(svg.matchAll(/<path d="([^"]*)" fill="none"[^>]*stroke-width="2"/g)).map(
+        ([, d]) => (d.match(/M/g) ?? []).length,
+      );
+    expect(strokes(renderToSVG(night([60, 61, 62, 61, 60])))).toEqual([1]);
+    expect(strokes(renderToSVG(night([60, 61, null, 61, 60])))).toEqual([2]);
+  });
+
+  it("says a dash on hover", () => {
+    const { formatter } = night([60, null, 62, 61, 60]).tooltip as {
+      formatter: (ps: unknown[]) => string;
+    };
+    expect(
+      formatter([{ axisValueLabel: "2", seriesName: "RUI-01", value: null }]),
+    ).toBe("2<br/>RUI-01: —");
+  });
+});
