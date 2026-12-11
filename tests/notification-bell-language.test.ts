@@ -51,9 +51,8 @@ describe("NotificationBell", () => {
     });
     expect([bell.name, bell.region]).toEqual(["Notificações", "Notificações"]);
     expect(bell.text).toContain("Notificações Marcar todas como lidas");
-    expect(bell.times[0]).toBe("agora");
-    for (const time of bell.times.slice(1)) expect(time).toMatch(/^há \d/);
-    expect(bell.text).not.toMatch(/ago|Notifications|Mark all/);
+    expect(bell.times).toEqual(["agora", "há 5 min", "há 3 h", "anteontem"]);
+    expect(bell.text).not.toMatch(/Notifications|Mark all/);
   });
 
   it("says there is nothing in that language too", () => {
