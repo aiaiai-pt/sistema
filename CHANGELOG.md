@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.75.2] — 2026-12-11
+
 ### Fixed
 
 - **A chart no longer draws a missing value as 0.** `SeriesData.data` takes `null`, and
