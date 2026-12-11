@@ -15,6 +15,9 @@
     onmarkread={(id) => markAsRead(id)}
     onmarkallread={() => markAllAsRead()}
   />
+
+  In another language: label, markAllReadLabel, emptyHeading, emptyBody, and
+  locale for the times ("há 5 min").
 -->
 <script>
   import Button from './Button.svelte';
@@ -37,6 +40,16 @@
     onmarkallread = undefined,
     /** @type {((notification: Notification) => void) | undefined} */
     onclick = undefined,
+    /** @type {string} — names the bell and titles its panel */
+    label = 'Notifications',
+    /** @type {string} */
+    markAllReadLabel = 'Mark all read',
+    /** @type {string} */
+    emptyHeading = 'No notifications',
+    /** @type {string} */
+    emptyBody = "You're all caught up",
+    /** @type {string} — the language the times are told in (BCP 47). None: English. */
+    locale = '',
     /** @type {string} */
     class: className = '',
     ...rest
@@ -64,6 +77,16 @@
     reservation_rejected: 'var(--color-destructive)',
   };
 
+  const relative = $derived.by(() => {
+    try {
+      return locale
+        ? new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' })
+        : undefined;
+    } catch {
+      return undefined; // not a language tag
+    }
+  });
+
   /**
    * @param {string | undefined} iso
    * @returns {string}
@@ -75,12 +98,12 @@
       const now = new Date();
       const diff = now.getTime() - d.getTime();
       const mins = Math.floor(diff / 60000);
-      if (mins < 1) return 'Just now';
-      if (mins < 60) return `${mins}m ago`;
+      if (mins < 1) return relative?.format(0, 'second') ?? 'Just now';
+      if (mins < 60) return relative?.format(-mins, 'minute') ?? `${mins}m ago`;
       const hrs = Math.floor(mins / 60);
-      if (hrs < 24) return `${hrs}h ago`;
+      if (hrs < 24) return relative?.format(-hrs, 'hour') ?? `${hrs}h ago`;
       const days = Math.floor(hrs / 24);
-      return `${days}d ago`;
+      return relative?.format(-days, 'day') ?? `${days}d ago`;
     } catch {
       return '';
     }
@@ -102,7 +125,7 @@
       variant="ghost"
       size="md"
       iconOnly
-      aria-label="Notifications"
+      aria-label={label}
       bind:ref={anchorRef}
       onclick={() => { open = !open; }}
     >
@@ -123,19 +146,19 @@
   </div>
 
   <Popover bind:open anchor={anchorRef} placement="bottom-end">
-    <div class="notification-panel" role="region" aria-label="Notifications">
+    <div class="notification-panel" role="region" aria-label={label}>
       <div class="notification-header">
-        <span class="notification-title">Notifications</span>
+        <span class="notification-title">{label}</span>
         {#if unreadCount > 0 && onmarkallread}
           <button class="notification-mark-all" onclick={onmarkallread}>
-            Mark all read
+            {markAllReadLabel}
           </button>
         {/if}
       </div>
 
       {#if notifications.length === 0}
         <div class="notification-empty">
-          <EmptyState heading="No notifications" body="You're all caught up" />
+          <EmptyState heading={emptyHeading} body={emptyBody} />
         </div>
       {:else}
         <div class="notification-list">
