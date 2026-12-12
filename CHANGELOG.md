@@ -6,6 +6,12 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Added
+
+- **`NotificationBell` speaks its reader's language.** `label`, `markAllReadLabel`,
+  `emptyHeading` and `emptyBody` replace its fixed English words, and `locale` tells the
+  times in that language ("há 5 min"). A host that passes none sees no change.
+
 ### Fixed
 
 - **A time between the minute steps shows.** `DateTimePicker` offered only stepped minutes
