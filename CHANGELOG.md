@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.76.0] — 2026-12-12
+
 ### Added
 
 - **`NotificationBell` speaks its reader's language.** `label`, `markAllReadLabel`,
