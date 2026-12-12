@@ -74,10 +74,14 @@ function tooltipChrome(tokens: ChartTokens): Record<string, unknown> {
   };
 }
 
-/** A localised number formatter (DS-supplied — never operator code). */
-function makeFmt(locale: string): (value: number) => string {
+/**
+ * A localised number formatter (DS-supplied — never operator code), for the
+ * tooltip and for the table beside a chart. A missing value is a dash: 0 would
+ * be a reading.
+ */
+export function makeFmt(locale: string): (value: number | null | undefined) => string {
   const nf = new Intl.NumberFormat(locale);
-  return (value: number) => nf.format(value);
+  return (value) => (value == null ? "—" : nf.format(value));
 }
 
 /**
@@ -375,7 +379,7 @@ function buildCartesianOption(
           axisValueLabel?: string;
           name?: string;
           seriesName?: string;
-          value: number;
+          value: number | null;
         }>,
       ) => {
         const head = ps[0]?.axisValueLabel ?? ps[0]?.name ?? "";

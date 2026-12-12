@@ -12,6 +12,23 @@ feat → MINOR, breaking → MAJOR.
   `emptyHeading` and `emptyBody` replace its fixed English words, and `locale` tells the
   times in that language ("há 5 min"). A host that passes none sees no change.
 
+### Fixed
+
+- **A time between the minute steps shows.** `DateTimePicker` offered only stepped minutes
+  (`minuteStep`, 5 by default), so a value at 13:29, written by an API or another client,
+  opened with an empty minute box. The value was kept; only the box was blank. The minute is
+  now offered as its own option, in its place among the steps (atelier#1274).
+
+## [0.75.2] — 2026-12-11
+
+### Fixed
+
+- **A chart no longer draws a missing value as 0.** `SeriesData.data` takes `null`, and
+  `toSeriesData` keeps an absent, null or blank cell as `null` instead of turning it into
+  0. `EChart` breaks the line there, and the tooltip and the tables of `EChart` and
+  `ResultsChart` say "—". A station that did not measure one night read as a night of
+  0 dB(A). Text that is not a number still reads as 0.
+
 ## [0.75.1] — 2026-12-08
 
 ### Fixed

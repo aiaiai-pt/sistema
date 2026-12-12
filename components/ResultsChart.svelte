@@ -36,6 +36,8 @@
 </script>
 
 <script>
+  import { makeFmt } from "./renderer/chart-option";
+
   let {
     /** @type {string[]} The category ticks. */
     category = [],
@@ -75,13 +77,10 @@
   // CSS bars visualise the FIRST series only.
   const barSeries = $derived(chartData.series[0]);
   const max = $derived(
-    (barSeries?.data ?? []).reduce((m, v) => (v > m ? v : m), 0),
+    (barSeries?.data ?? []).reduce((m, v) => Math.max(m, v ?? 0), 0),
   );
 
-  /** @param {number} value @returns {string} */
-  function fmt(value) {
-    return new Intl.NumberFormat(locale).format(value);
-  }
+  const fmt = $derived(makeFmt(locale));
 
   /** @param {number} value @returns {number} */
   function pct(value) {
@@ -102,7 +101,7 @@
               style="inline-size: {pct(barSeries?.data[i] ?? 0)}%"
             ></span>
           </span>
-          <span class="results-bar-value">{fmt(barSeries?.data[i] ?? 0)}</span>
+          <span class="results-bar-value">{fmt(barSeries?.data[i])}</span>
         </div>
       {/each}
     </div>
@@ -125,7 +124,7 @@
           <tr>
             <th scope="row">{cat}</th>
             {#each chartData.series as s, si (si)}
-              <td>{fmt(s.data[r] ?? 0)}</td>
+              <td>{fmt(s.data[r])}</td>
             {/each}
           </tr>
         {/each}
