@@ -79,10 +79,13 @@
   let hours = $state(value ? value.getHours() : 9);
   let minutes = $state(value ? value.getMinutes() : 0);
 
-  // Generate minute options based on step
-  const minuteOptions = $derived(
-    Array.from({ length: Math.ceil(60 / minuteStep) }, (_, i) => i * minuteStep)
-  );
+  // Generate minute options based on step. A minute between the steps (13:29,
+  // written by another client) is offered too, in its place, or the box would
+  // show empty for a value it holds.
+  const minuteOptions = $derived.by(() => {
+    const stepped = Array.from({ length: Math.ceil(60 / minuteStep) }, (_, i) => i * minuteStep);
+    return stepped.includes(minutes) ? stepped : [...stepped, minutes].sort((a, b) => a - b);
+  });
 
   /** @param {Date} date */
   function handleDateChange(date) {
