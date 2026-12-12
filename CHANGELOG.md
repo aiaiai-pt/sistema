@@ -6,6 +6,13 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A time between the minute steps shows.** `DateTimePicker` offered only stepped minutes
+  (`minuteStep`, 5 by default), so a value at 13:29, written by an API or another client,
+  opened with an empty minute box. The value was kept; only the box was blank. The minute is
+  now offered as its own option, in its place among the steps (atelier#1274).
+
 ## [0.75.2] — 2026-12-11
 
 ### Fixed
