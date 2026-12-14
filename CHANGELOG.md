@@ -6,6 +6,15 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`SiteHeader`'s closed mobile menu leaves the tab order.** Closed, the panel was only
+  slid off-screen, so its close button and every menu link took focus on every page at
+  every width. It is now `inert` and, once the slide-out has played, `visibility: hidden`.
+  Opening it moves focus to its close button, Tab stays inside while it is open, and every
+  way of closing it (close button, scrim, Escape) returns focus to the toggle. Escape does
+  nothing while it is closed (atelier#1878, WCAG 2.4.3).
+
 ## [0.78.2] — 2026-12-14
 
 ### Fixed
