@@ -347,6 +347,30 @@ for (const [scheme, t] of [["light", LIGHT], ["dark", DARK]] as const) {
   });
 }
 
+// The dark status washes are mixed into the resolved surface, never a literal: a profile
+// re-hues the neutrals to its own hue, and a wash mixed into a literal would sit on a
+// surface it was not mixed into. (The dark accent wash stays a literal on purpose: it is
+// the compiler's output for petrol, so compile(petrol) equals base.css exactly.)
+const oneLine = (v: string | undefined) => v?.replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
+describe("base theme dark — each status wash is mixed into the surface it sits on", () => {
+  const REHUED_SURFACE = "#141a14"; // a dark surface re-hued by a profile, not petrol
+  for (const s of STATUSES) {
+    it(`--color-${s}-subtle mixes 14% of its fill into var(--color-surface)`, () => {
+      expect(oneLine(baseDark.get(`--color-${s}-subtle`))).toBe(
+        `color-mix(in srgb, var(--color-${s}) 14%, var(--color-surface))`,
+      );
+    });
+    it(`--color-${s}-subtle follows a re-hued dark surface`, () => {
+      const t = merge(DARK, new Map([["--color-surface", REHUED_SURFACE]]));
+      const expected = color(
+        resolve(`color-mix(in srgb, var(--color-${s}) 14%, ${REHUED_SURFACE})`, t),
+        t,
+      );
+      expect(color(`--color-${s}-subtle`, t)).toEqual(expected);
+    });
+  }
+});
+
 // High contrast (semantic.css) strengthens borders by re-mapping --color-border(-strong) to
 // #000/#fff. It never touches the component tokens, so a literal control border in the base
 // theme would hold it back at 3:1; the controls must still reach at least the hairline.

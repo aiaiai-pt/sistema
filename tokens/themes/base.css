@@ -163,14 +163,28 @@
   --color-chrome-mobile-bg: #171e21;
   --color-chrome-mobile-fg: #f2f6f7;
 
+  /* Each status wash is mixed into the surface it sits on, so it follows a profile's
+     re-hued neutrals. */
   --color-destructive-subtle: color-mix(
     in srgb,
     var(--color-destructive) 14%,
-    #0e1518
+    var(--color-surface)
   );
-  --color-success-subtle: color-mix(in srgb, var(--color-success) 14%, #0e1518);
-  --color-warning-subtle: color-mix(in srgb, var(--color-warning) 14%, #0e1518);
-  --color-info-subtle: color-mix(in srgb, var(--color-info) 14%, #0e1518);
+  --color-success-subtle: color-mix(
+    in srgb,
+    var(--color-success) 14%,
+    var(--color-surface)
+  );
+  --color-warning-subtle: color-mix(
+    in srgb,
+    var(--color-warning) 14%,
+    var(--color-surface)
+  );
+  --color-info-subtle: color-mix(
+    in srgb,
+    var(--color-info) 14%,
+    var(--color-surface)
+  );
 }
 
 /*
