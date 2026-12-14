@@ -24,6 +24,9 @@ feat → MINOR, breaking → MAJOR.
   placeholder, gone as soon as a person types. It now has a visible `<label>`,
   `searchLabel` (default "Search address"); `ActionFormRenderer` passes `mapSearchLabel`
   to every map field (atelier#1878, WCAG 3.3.2).
+- **A form's maps name their zoom buttons in the host's language.** `ActionFormRenderer`
+  takes `mapZoomInLabel` / `mapZoomOutLabel` and passes them to every map field's
+  `MapPicker` (atelier#1878).
 
 ## [0.78.2] — 2026-12-14
 

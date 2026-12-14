@@ -116,3 +116,33 @@ describe.each(MAPS)("%s zoom control", (_name, Component, file, props) => {
     }
   });
 });
+
+it("should_name_every_form_map_zoom_button_with_the_renderer_host_labels", async () => {
+  const { default: ActionFormRenderer } = await import("../components/ActionFormRenderer.svelte");
+  target = document.createElement("div");
+  document.body.appendChild(target);
+  component = mount(ActionFormRenderer, {
+    target,
+    props: {
+      action: { key: "__create", label: "New" },
+      mode: "admin-execute",
+      parameters: [
+        { key: "location", label: "Location", type: "geometry", widget: "geometry" },
+        { key: "area", label: "Area", type: "geometry", widget: "geometry", ui_schema: { geometry_type: "Polygon" } },
+        { key: "pin", label: "Pin", type: "geo" },
+      ],
+      mapZoomInLabel: "Aproximar",
+      mapZoomOutLabel: "Afastar",
+    },
+  }) as Record<string, unknown>;
+  flushSync();
+  await vi.waitFor(
+    () => {
+      const ins = [...target!.querySelectorAll(".ol-zoom-in")];
+      expect(ins.length, "a zoom control per map field").toBe(3);
+      for (const b of ins) expect(b.getAttribute("aria-label")).toBe("Aproximar");
+    },
+    { timeout: 3000 },
+  );
+  for (const b of target!.querySelectorAll(".ol-zoom-out")) expect(b.getAttribute("aria-label")).toBe("Afastar");
+});

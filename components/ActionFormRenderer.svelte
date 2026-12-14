@@ -234,6 +234,10 @@
     /** atelier#1878 — the address search box's visible label on every map
      *  field: MapPicker's `searchLabel`. Default "Search address". */
     mapSearchLabel?: string;
+    /** atelier#1878 — the accessible names of every map field's zoom
+     *  buttons: MapPicker's `zoomInLabel` / `zoomOutLabel`. */
+    mapZoomInLabel?: string;
+    mapZoomOutLabel?: string;
     /** Shown in an empty date field. Default: the DatePicker's own ("Select date"). */
     datePlaceholder?: string;
     /** Shown in an empty date-and-time field. Default: the DateTimePicker's own. */
@@ -293,6 +297,8 @@
     defaultSectionLabel = "Details",
     mapSearchPlaceholder = "Search address or place...",
     mapSearchLabel = "Search address",
+    mapZoomInLabel = "Zoom in",
+    mapZoomOutLabel = "Zoom out",
     datePlaceholder,
     dateTimePlaceholder,
     requiredFieldsMessage = "Fill in all required fields to submit.",
@@ -1262,6 +1268,8 @@
         center={mapInitialCenter(parameter)}
         searchProviderUrl={geocoderFor(parameter)}
         searchLabel={mapSearchLabel}
+        zoomInLabel={mapZoomInLabel}
+        zoomOutLabel={mapZoomOutLabel}
         searchPlaceholder={mapSearchPlaceholder}
         searchNoResultsLabel={noResultsLabel}
         {searchingLabel}
@@ -1281,6 +1289,8 @@
         center={mapInitialCenter(parameter)}
         searchProviderUrl={geocoderFor(parameter)}
         searchLabel={mapSearchLabel}
+        zoomInLabel={mapZoomInLabel}
+        zoomOutLabel={mapZoomOutLabel}
         searchPlaceholder={mapSearchPlaceholder}
         searchNoResultsLabel={noResultsLabel}
         {searchingLabel}
@@ -1315,6 +1325,8 @@
         : undefined}
       searchProviderUrl={geocoderFor(parameter)}
       searchLabel={mapSearchLabel}
+      zoomInLabel={mapZoomInLabel}
+      zoomOutLabel={mapZoomOutLabel}
       searchPlaceholder={mapSearchPlaceholder}
       searchNoResultsLabel={noResultsLabel}
       {searchingLabel}
