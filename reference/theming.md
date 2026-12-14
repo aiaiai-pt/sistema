@@ -326,7 +326,10 @@ Tier 2 themes may override ALL of the following categories. Items marked "FIXED"
 
 `tokens/themes/base.css` is the white-label default Atelier hosts fall back to: what an
 unbranded or one-colour tenant wears ("Territory", petrol `#0f5466`). It is a Tier 2
-theme: it sets colour, radius and display type.
+theme: it sets colour, radius and display type. Its brand-derived roles and light
+neutrals are the Territory compiler's output for petrol, so compiling petrol gives exactly
+base.css; the dark neutrals are the dark set re-hued to petrol. Status, the data palette
+and the control borders are fixed roles, set here.
 
 **Selector.** `:root, [data-theme="base"]`. Claiming `:root` (0,1,0) makes the base
 apply under any tenant's own `data-theme` value, and a tenant's compiled delta
@@ -368,9 +371,9 @@ colour `i`, cycling after the eighth. A theme with no palette keeps the alpha ra
 
 **Controls.** An input, a checkbox and a secondary button are found by their border alone,
 so `base` gives `--input-border` a petrol-hued line, `#7a898f`: 3.62:1 on the surface,
-3.36:1 on the secondary surface and 3.13:1 on the sunken one. In dark it is `#65757a`.
+3.38:1 on the secondary surface and 3.12:1 on the sunken one. In dark it is `#65757a`.
 `--checkbox-border` and `--button-secondary-border` follow it, and the hairline
-`--color-border` stays quiet at 1.27:1. `--input-border-focus` sits a 2:1 step past the
+`--color-border` stays quiet at 1.28:1. `--input-border-focus` sits a 2:1 step past the
 resting line (`#4b595f`; dark `#9aabb0`). Under `data-contrast="high"` the controls go back
 to `--elevation-border`, so high contrast still draws them in black or white. A
 bulk-selected `DataTable` row is the sunken surface (`--table-row-selected-bg`), not the
@@ -386,6 +389,13 @@ tertiary and the anchor; each status fill and data colour on surface; the input,
 and secondary-button borders on surface, secondary and sunken). The contour line
 is held to a band, 1.6–2.2:1 on the anchor, so it reads as one quiet weight.
 `tests/status-text-contrast.test.ts` enrols `base` with every other theme.
+
+**Tenants.** `base.css` sets every brand-derived role as a literal, in light and in dark,
+so none follows `--color-accent` any more. A tenant delta that sets only `--color-accent`
+keeps petrol everywhere else. A tenant's compiled delta must set every role `base.css`
+sets as a literal, in both schemes. `tests/base-theme-contrast.test.ts` checks that the
+dark block sets every brand-derived role the light block sets, so dark never falls back
+on a light literal.
 
 **Dark.** The citizen portal offers dark; the staff backoffice does not. The dark block
 re-hues `@atelier/brand-theme`'s dark lightness steps to petrol, lifts the accent for

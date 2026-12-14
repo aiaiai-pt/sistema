@@ -18,10 +18,12 @@ feat → MINOR, breaking → MAJOR.
   block for hosts that offer dark. `--font-sans` leads with `"Instrument Sans Variable"`,
   which the host loads. Every pair it draws is measured from the file by
   `tests/base-theme-contrast.test.ts`, text at 4.5:1 and non-text at 3:1. That includes
-  the glass line around controls on the anchor (3.50:1, where the prototype's 20% white
+  the glass line around controls on the anchor (3.53:1, where the prototype's 20% white
   was 1.88:1), the focus ring on white, the sunken surface and the anchor (one colour,
-  3.48:1 or more), and the contour line, held to 1.6–2.2:1. A host that does not import
-  it sees no change.
+  3.22:1 or more), and the contour line, held to 1.6–2.2:1. The brand-derived roles and
+  the light neutrals are the Territory compiler's output for petrol, so compiling petrol
+  gives exactly these values; the dark neutrals are the dark set re-hued to petrol. A
+  host that does not import it sees no change.
 - **Roles on the dark anchor:** `--color-brand-line`, `--color-field-glass`,
   `--color-field-glass-line`, `--color-field-cta` and `--color-on-field-cta`. Each
   defaults to the existing anchor roles, so other themes look as they did.
@@ -41,8 +43,8 @@ feat → MINOR, breaking → MAJOR.
 - **Control boundaries at 3:1 in `base` (WCAG 1.4.11).** An input, a checkbox and a
   secondary button are found by their border alone. In `base`, `--input-border`,
   `--checkbox-border` and `--button-secondary-border` take a petrol-hued line, `#7a898f`:
-  3.62:1 on the surface, 3.36:1 on the secondary surface and 3.13:1 on the sunken one.
-  In dark it is `#65757a`: 3.84 / 3.52 / 3.13. Before, they sat at 1.27–1.59:1 on the
+  3.62:1 on the surface, 3.38:1 on the secondary surface and 3.12:1 on the sunken one.
+  In dark it is `#65757a`: 3.84 / 3.52 / 3.13. Before, they sat at 1.28–1.63:1 on the
   surface. The line keeps the width of `--elevation-border`. `--input-border-focus` sits a
   2:1 step past it (`#4b595f`, 7.26:1; dark `#9aabb0`), because an input shows focus only
   by swapping its border. `EmptyState`'s secondary action drew its own hairline. It now

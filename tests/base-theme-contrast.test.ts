@@ -227,6 +227,41 @@ describe("base theme — declares the roles it is audited on (no pair passes on 
   }
 });
 
+/** The brand-derived roles: the Territory compiler's output for one brand colour. base.css
+ *  sets each as a literal, so neither scheme may fall back on the other's value. A dark
+ *  block that left one out inherited the light literal: dark --color-brand-primary-text was
+ *  light petrol at 3.04 on the tinted surface. */
+const BRAND_DERIVED = [
+  "--color-text-muted",
+  "--color-text-on-accent",
+  "--color-accent",
+  "--color-accent-hover",
+  "--color-accent-subtle",
+  "--color-brand-primary",
+  "--color-brand-primary-text",
+  "--color-surface-tinted",
+  "--color-surface-dark-anchor",
+  "--color-on-dark-anchor",
+  "--color-on-dark-anchor-muted",
+  "--color-brand-line",
+  "--color-field-glass-line",
+  "--color-field-cta",
+  "--color-on-field-cta",
+  "--focus-ring-color",
+];
+describe("base theme — every brand-derived role is set in both schemes (none inherited across)", () => {
+  for (const name of BRAND_DERIVED) {
+    it(`light and dark both declare ${name}`, () => {
+      expect(baseLight.has(name), "light").toBe(true);
+      expect(baseDark.has(name), "dark").toBe(true);
+    });
+  }
+  it("the dark block sets every brand-derived role the light block sets", () => {
+    const missing = BRAND_DERIVED.filter((n) => baseLight.has(n) && !baseDark.has(n));
+    expect(missing).toEqual([]);
+  });
+});
+
 for (const [scheme, t] of [
   ["light", LIGHT],
   ["dark", DARK],
