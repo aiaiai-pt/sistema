@@ -91,6 +91,9 @@
     searchProviderUrl = undefined,
     /** @type {[number, number, number, number] | undefined} — viewbox bias for search */
     searchViewbox = undefined,
+    /** @type {string} — the search box's visible label, its accessible name
+     *  (localize it); the placeholder is only a hint and vanishes on typing */
+    searchLabel = 'Search address',
     /** @type {string} — the search box's placeholder, in the host's language */
     searchPlaceholder = 'Search address or place...',
     /** @type {string | undefined} — the search box's line when no address
@@ -655,6 +658,7 @@
 
   {#if search && !disabled}
     <GeoSearch
+      label={searchLabel}
       placeholder={searchPlaceholder}
       noResultsLabel={searchNoResultsLabel}
       {searchingLabel}

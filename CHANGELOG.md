@@ -20,6 +20,10 @@ feat → MINOR, breaking → MAJOR.
   `zoomOutLabel` (default "Zoom in" / "Zoom out"), set as each button's `aria-label` and
   tooltip, and size the buttons to the new `--map-control-size` token (`--icon-size-xl`,
   above WCAG 2.5.8's 24×24 minimum) (atelier#1878).
+- **A map's address search has a label.** `MapPicker`'s search box was named only by its
+  placeholder, gone as soon as a person types. It now has a visible `<label>`,
+  `searchLabel` (default "Search address"); `ActionFormRenderer` passes `mapSearchLabel`
+  to every map field (atelier#1878, WCAG 3.3.2).
 
 ## [0.78.2] — 2026-12-14
 
