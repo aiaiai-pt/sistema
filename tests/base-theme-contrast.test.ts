@@ -326,6 +326,12 @@ for (const [scheme, t] of [
       // secondary words inside a status banner or callout (a timestamp, a hint)
       pair(scheme, t, "--color-text-muted", `--color-${s}-subtle`, TEXT);
     }
+    // Evidence seals (SealChip) set a word on the status wash: a job's "Awaiting
+    // validation", a capture's "Sent". components.css points the seal text at the status
+    // fill, which is a non-text colour (warning is 3.12:1 here), so the base sets it.
+    for (const tone of ["positive", "info", "caution", "stale"] as const) {
+      pair(scheme, t, `--seal-${tone}-text`, `--seal-${tone}-bg`, TEXT);
+    }
   });
 
   describe(`base theme ${scheme} — non-text pairs ≥ ${NON_TEXT}`, () => {
