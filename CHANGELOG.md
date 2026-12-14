@@ -6,6 +6,35 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.78.0] — 2026-12-14
+
+### Added
+
+- **A base theme, `tokens/themes/base.css`.** The white-label default for Atelier hosts
+  ("Territory", petrol `#0f5466`). It applies at `:root` and under `[data-theme="base"]`,
+  so it sits under any tenant's own `data-theme`, and a tenant's compiled delta wins over
+  it. It sets surfaces, text, accent, status (each `-text` solved to 5:1 on its wash), the
+  dark anchor, radius (6 / 10 / 16 px) and display type (−0.032em, 82% width), with a dark
+  block for hosts that offer dark. `--font-sans` leads with `"Instrument Sans Variable"`,
+  which the host loads. Every pair it draws is measured from the file by
+  `tests/base-theme-contrast.test.ts`, text at 4.5:1 and non-text at 3:1. That includes
+  the glass line around controls on the anchor (3.50:1, where the prototype's 20% white
+  was 1.88:1), the focus ring on white, the sunken surface and the anchor (one colour,
+  3.48:1 or more), and the contour line, held to 1.6–2.2:1. A host that does not import
+  it sees no change.
+- **Roles on the dark anchor:** `--color-brand-line`, `--color-field-glass`,
+  `--color-field-glass-line`, `--color-field-cta` and `--color-on-field-cta`. Each
+  defaults to the existing anchor roles, so other themes look as they did.
+- **A categorical palette for charts.** `EChart` colours series (and pie slice) `i` from
+  `--color-data-1` … `--color-data-8` when the theme defines them, cycling after the
+  eighth; `ResultsChart` paints its bars in `--color-data-1`. Only `base` defines them,
+  so every other theme keeps the accent ramp. `ChartTokens` gains `palette`,
+  `seriesColor` takes it as an optional third argument, and `readPalette` reads it.
+- **Display width:** `--type-display-stretch`, `--type-display-xl-stretch` and
+  `--type-display-2xl-stretch` (default `normal`), read by the `.type-display*`
+  utilities, `Hero`'s title, and the value of `StatCard` and `KpiRegister` (through
+  `--stat-value-stretch`).
+
 ## [0.77.0] — 2026-12-14
 
 ### Added
