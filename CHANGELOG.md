@@ -53,6 +53,20 @@ feat → MINOR, breaking → MAJOR.
   `--table-row-selected-bg` to `--color-surface-tertiary`. Selection reads as the checked
   box plus the sunken fill, and the open row keeps its accent edge.
 
+### Fixed
+
+- **`SiteHeader`'s closed menu panel draws nothing.** The panel stays rendered while
+  closed, parked off-canvas, and it carried its overlay shadow there. The shadow's blur
+  bled back into the viewport as a haze along the right edge of every page with a
+  `menu`: about 10 px under the default theme and about 50 px under `base`. In Chrome at
+  1280 px, the edge pixel of a white page was 236 and 230 respectively; it is now 255.
+  The closed panel is now `visibility: hidden` and casts no shadow. Visibility and the
+  shadow ride the slide's transition, so closing still slides out. A visible closed panel
+  also kept its close button in the tab order; it no longer does. No other off-canvas
+  component had the pattern: `Panel`, `Modal`, `Popover`, `CommandPalette`, `MapPopup`
+  and `MegaMenu` render only while open, and `ServiceNavigation`'s list is
+  `display: none` while closed.
+
 ### Known issues
 
 - **Control boundaries in the other themes are below 3:1.** This release does not change
