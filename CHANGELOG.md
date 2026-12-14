@@ -36,6 +36,11 @@ feat → MINOR, breaking → MAJOR.
   hydration. Arrow keys no longer turn the active index into NaN on an empty list (which
   stuck until the next key typed), and grouped items are navigated in the order they are
   drawn (atelier#1878).
+- **`DataTable`'s `caption` is a real `<caption>`.** It was an `aria-label` on the
+  `<table>`. It is now the table's first child, visually hidden by default (the text, on
+  an inner span, so the caption box is never clipped) or shown with `captionVisible`
+  (default `false`). The `aria-label` is gone, so the table is named once
+  (atelier#1878, WCAG 1.3.1).
 
 ## [0.78.2] — 2026-12-14
 
