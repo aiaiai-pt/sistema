@@ -14,6 +14,12 @@ feat → MINOR, breaking → MAJOR.
   Opening it moves focus to its close button, Tab stays inside while it is open, and every
   way of closing it (close button, scrim, Escape) returns focus to the toggle. Escape does
   nothing while it is closed (atelier#1878, WCAG 2.4.3).
+- **Map zoom buttons say what they do, at a target size a finger can hit.** OpenLayers'
+  zoom buttons were named by their "+" / "–" glyph, with English tooltips, at about
+  20.6px. `MapPicker`, `MapDisplay`, `MapCluster` and `MapHeatmap` take `zoomInLabel` /
+  `zoomOutLabel` (default "Zoom in" / "Zoom out"), set as each button's `aria-label` and
+  tooltip, and size the buttons to the new `--map-control-size` token (`--icon-size-xl`,
+  above WCAG 2.5.8's 24×24 minimum) (atelier#1878).
 
 ## [0.78.2] — 2026-12-14
 

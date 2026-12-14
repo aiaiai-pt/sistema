@@ -86,6 +86,33 @@ export function tileMaxZoom(tileLayer) {
   return Number.isFinite(max) ? Math.min(max, OL_VIEW_MAX_ZOOM) : OL_VIEW_MAX_ZOOM;
 }
 
+// ─── Zoom Control Names ──────────────────────────────────────────
+
+/**
+ * Names the map's OpenLayers zoom buttons. OL's default Zoom control gives
+ * them only a `title` ("Zoom in" / "Zoom out", in English) over a "+" / "–"
+ * glyph, so a screen reader announced the glyph. Each button gets the label
+ * as its accessible name (`aria-label`) and its tooltip (`title`). Run it
+ * again when the labels change; a map without a zoom control is left alone.
+ *
+ * @param {{ getViewport?: () => HTMLElement } | undefined} map — an OL Map
+ * @param {string} zoomInLabel
+ * @param {string} zoomOutLabel
+ */
+export function labelZoomButtons(map, zoomInLabel, zoomOutLabel) {
+  const viewport = map?.getViewport?.();
+  if (!viewport) return;
+  for (const [selector, text] of [
+    [".ol-zoom-in", zoomInLabel],
+    [".ol-zoom-out", zoomOutLabel],
+  ]) {
+    const button = viewport.querySelector(selector);
+    if (!button) continue;
+    button.setAttribute("aria-label", text);
+    button.setAttribute("title", text);
+  }
+}
+
 // ─── Theme-Reactive Style Factory ────────────────────────────────
 
 /**
