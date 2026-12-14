@@ -27,6 +27,15 @@ feat → MINOR, breaking → MAJOR.
 - **A form's maps name their zoom buttons in the host's language.** `ActionFormRenderer`
   takes `mapZoomInLabel` / `mapZoomOutLabel` and passes them to every map field's
   `MapPicker` (atelier#1878).
+- **`Combobox` points only at what is on the page.** Its input named an active option that
+  was not drawn while the list said "Searching…" (an async search keeps its last results
+  as `items` while it fetches) or after a shorter list replaced it, and named its listbox
+  while closed, when the list is not rendered: axe `aria-valid-attr-value`, critical.
+  `aria-activedescendant` now names a drawn option only, `aria-controls` the listbox only
+  while open, and ids come from `$props.id()`, the same in the server render and on
+  hydration. Arrow keys no longer turn the active index into NaN on an empty list (which
+  stuck until the next key typed), and grouped items are navigated in the order they are
+  drawn (atelier#1878).
 
 ## [0.78.2] — 2026-12-14
 
