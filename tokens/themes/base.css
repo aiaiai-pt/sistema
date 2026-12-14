@@ -110,6 +110,12 @@
   --color-destructive-hover: #b31f19; /* white on it 6.72 */
   --color-destructive-subtle: #fdeae8;
   --color-destructive-text: #bf2d25; /* 5.01 on subtle, 5.81 on surface */
+  /* Evidence seals (SealChip) set a word on the wash, so they take the -text role, not
+     the fill components.css gives them. The var() resolves on the element, so dark
+     follows the dark -text roles. Stale keeps muted text on the secondary surface. */
+  --seal-positive-text: var(--color-success-text);
+  --seal-info-text: var(--color-info-text);
+  --seal-caution-text: var(--color-warning-text);
 
   /* ─── Categorical data palette: one colour per chart series, each ≥ 3:1 on white ─── */
   --color-data-1: #4c88d3; /* 3.64 */

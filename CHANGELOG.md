@@ -6,6 +6,17 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.78.2] — 2026-12-14
+
+### Fixed
+
+- **Evidence seal text is readable under the base theme.** `components.css` points
+  `--seal-*-text` at the status fill (`--color-warning`, `--color-success`, `--color-info`),
+  a non-text colour; under `base` that drew a seal's word at 2.81:1 (caution), 3.73:1
+  (positive) and 4.34:1 (info) on its wash. The base theme now sets the seal text to its
+  status `-text` roles (5.00–5.04:1 in light), and `base-theme-contrast.test.ts` checks
+  every seal tone on its wash in light and dark. Other themes are unchanged.
+
 ## [0.78.1] — 2026-12-14
 
 ### Fixed
