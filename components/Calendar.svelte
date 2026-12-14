@@ -72,6 +72,16 @@
     prevAriaLabel = 'Previous',
     /** @type {string} — aria-label on the "next" nav button */
     nextAriaLabel = 'Next',
+    /** @type {(count: number) => string} — a month square's "+N more" for the events it hides */
+    overflowLabel = (count) => `+${count} more`,
+    /** @type {string} — aria-label on the month/week/day toggle */
+    viewToggleAriaLabel = 'Calendar view',
+    /** @type {string} — aria-label on the month grid */
+    monthViewAriaLabel = 'Calendar month view',
+    /** @type {string} — aria-label on the week grid */
+    weekViewAriaLabel = 'Calendar week view',
+    /** @type {string} — aria-label on the day grid */
+    dayViewAriaLabel = 'Calendar day view',
     /** @type {string} */
     class: className = '',
     ...rest
@@ -302,7 +312,7 @@
       </h2>
     </div>
     <div class="calendar-toolbar-right">
-      <div class="calendar-view-toggle" role="group" aria-label="Calendar view">
+      <div class="calendar-view-toggle" role="group" aria-label={viewToggleAriaLabel}>
         <button
           type="button"
           class="calendar-toggle-btn"
@@ -327,7 +337,7 @@
 
   <!-- ═══ Month View ═══ -->
   {#if view === 'month'}
-    <div class="calendar-month" role="grid" aria-label="Calendar month view">
+    <div class="calendar-month" role="grid" aria-label={monthViewAriaLabel}>
       <div class="calendar-weekday-row" role="row">
         {#each weekdays as day}
           <span class="calendar-weekday" role="columnheader">{day}</span>
@@ -373,7 +383,7 @@
                 </button>
               {/each}
               {#if overflow > 0}
-                <span class="calendar-overflow">+{overflow} more</span>
+                <span class="calendar-overflow">{overflowLabel(overflow)}</span>
               {/if}
             </div>
           </div>
@@ -383,7 +393,7 @@
 
   <!-- ═══ Week View ═══ -->
   {:else if view === 'week'}
-    <div class="calendar-week" role="grid" aria-label="Calendar week view">
+    <div class="calendar-week" role="grid" aria-label={weekViewAriaLabel}>
       <!-- Weekday header row -->
       <div class="calendar-week-header">
         <div class="calendar-time-spacer"></div>
@@ -461,7 +471,7 @@
 
   <!-- ═══ Day View ═══ -->
   {:else}
-    <div class="calendar-day-view" role="grid" aria-label="Calendar day view">
+    <div class="calendar-day-view" role="grid" aria-label={dayViewAriaLabel}>
       <!-- Day header -->
       <div class="calendar-day-header">
         <div class="calendar-time-spacer"></div>

@@ -465,6 +465,84 @@ describe("Calendar nav aria-labels", () => {
   });
 });
 
+// ─── Calendar overflow and view labels (atelier #3459, 14 Dec) ───────────────
+
+describe("Calendar overflow and view labels", () => {
+  const day = new Date(2028, 8, 1);
+  const busy = Array.from({ length: 5 }, (_, i) => ({
+    id: `e${i}`,
+    title: `Event ${i}`,
+    start: new Date(2028, 8, 1, 9 + i),
+  }));
+
+  async function renderCalendar(props: Record<string, unknown> = {}) {
+    const Calendar = (await import("../components/Calendar.svelte")).default;
+    if (app) {
+      unmount(app);
+      app = undefined;
+    }
+    app = mount(Calendar, {
+      target: el(),
+      props: { date: day, events: busy, ...props },
+    });
+    flushSync();
+  }
+
+  it("default overflow reads '+2 more' for five events in a three-event square", async () => {
+    await renderCalendar();
+    expect(target!.querySelector(".calendar-overflow")?.textContent).toBe(
+      "+2 more",
+    );
+  });
+
+  it("overridden overflowLabel renders the count in the consumer's words", async () => {
+    await renderCalendar({ overflowLabel: (n: number) => `+${n} mais` });
+    expect(target!.querySelector(".calendar-overflow")?.textContent).toBe(
+      "+2 mais",
+    );
+  });
+
+  it("default view aria-labels are the English ones", async () => {
+    await renderCalendar();
+    expect(
+      target!
+        .querySelector(".calendar-view-toggle")
+        ?.getAttribute("aria-label"),
+    ).toBe("Calendar view");
+    expect(
+      target!.querySelector(".calendar-month")?.getAttribute("aria-label"),
+    ).toBe("Calendar month view");
+  });
+
+  it("overridden view aria-labels render", async () => {
+    await renderCalendar({
+      viewToggleAriaLabel: "Vista do calendário",
+      monthViewAriaLabel: "Calendário, mês",
+      weekViewAriaLabel: "Calendário, semana",
+      dayViewAriaLabel: "Calendário, dia",
+    });
+    expect(
+      target!
+        .querySelector(".calendar-view-toggle")
+        ?.getAttribute("aria-label"),
+    ).toBe("Vista do calendário");
+    expect(
+      target!.querySelector(".calendar-month")?.getAttribute("aria-label"),
+    ).toBe("Calendário, mês");
+    await renderCalendar({
+      view: "week",
+      weekViewAriaLabel: "Calendário, semana",
+    });
+    expect(
+      target!.querySelector(".calendar-week")?.getAttribute("aria-label"),
+    ).toBe("Calendário, semana");
+    await renderCalendar({ view: "day", dayViewAriaLabel: "Calendário, dia" });
+    expect(
+      target!.querySelector(".calendar-day-view")?.getAttribute("aria-label"),
+    ).toBe("Calendário, dia");
+  });
+});
+
 // ─── SearchInput ────────────────────────────────────────────────────────────
 
 describe("SearchInput label props", () => {
@@ -497,7 +575,9 @@ describe("SearchInput label props", () => {
 
 describe("ActionFormRenderer date placeholders", () => {
   async function renderForm(props: Record<string, unknown> = {}) {
-    const ActionFormRenderer = (await import("../components/ActionFormRenderer.svelte")).default;
+    const ActionFormRenderer = (
+      await import("../components/ActionFormRenderer.svelte")
+    ).default;
     app = mount(ActionFormRenderer, {
       target: el(),
       props: {
@@ -511,7 +591,9 @@ describe("ActionFormRenderer date placeholders", () => {
       },
     });
     flushSync();
-    return Array.from(target!.querySelectorAll("button")).map((b) => b.textContent?.trim() ?? "");
+    return Array.from(target!.querySelectorAll("button")).map(
+      (b) => b.textContent?.trim() ?? "",
+    );
   }
 
   it("default placeholders are the pickers' own", async () => {

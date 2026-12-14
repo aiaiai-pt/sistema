@@ -6,6 +6,16 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.77.0] — 2026-12-14
+
+### Added
+
+- **`Calendar` says "+N more" in its reader's language.** `overflowLabel` (a function of
+  the count) replaces the fixed "+N more" under a busy month square, and
+  `viewToggleAriaLabel`, `monthViewAriaLabel`, `weekViewAriaLabel` and `dayViewAriaLabel`
+  replace the four fixed English names a screen reader heard. A host that passes none sees
+  no change. Found by an Atelier walk in Portuguese (westeuropeco/atelier#3459).
+
 ## [0.76.0] — 2026-12-12
 
 ### Added
