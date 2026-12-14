@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.77.0] — 2026-12-14
+
 ### Added
 
 - **`Calendar` says "+N more" in its reader's language.** `overflowLabel` (a function of
