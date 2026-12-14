@@ -166,13 +166,28 @@ function pair(
 }
 
 describe("base theme — selectors", () => {
-  it("applies at :root and under [data-theme=base], so it sits under any tenant's own data-theme", () => {
-    expect(baseCss).toMatch(/(^|\n):root,\s*\[data-theme="base"\]\s*\{/);
+  // The base is a theme like any other: a host marks the page data-theme="base" for a
+  // tenant with no brand profile or the territory archetype. A tenant on its own theme
+  // must never see these values, so no rule in the file may reach a page that isn't
+  // marked base.
+  const selectors = baseCss
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .match(/[^{}]+(?=\{)/g)!
+    .flatMap((list) => list.split(","))
+    .map((sel) => sel.trim())
+    .filter(Boolean);
+  it("applies only under [data-theme=base]: every selector names it", () => {
+    expect(selectors.length).toBeGreaterThan(0);
+    expect(selectors.filter((sel) => !sel.includes('[data-theme="base"]'))).toEqual([]);
   });
-  it("its dark block claims :root[data-scheme=dark] too, so dark is corrected under any tenant", () => {
-    expect(baseCss).toMatch(
-      /(^|\n):root\[data-scheme="dark"\],\s*\[data-theme="base"\]\[data-scheme="dark"\]\s*\{/,
-    );
+  it("claims nothing at :root, so a tenant on its own data-theme is untouched", () => {
+    expect(selectors.filter((sel) => sel.startsWith(":root"))).toEqual([]);
+  });
+  it("its light block is [data-theme=base]", () => {
+    expect(baseCss).toMatch(/(^|\n)\[data-theme="base"\]\s*\{/);
+  });
+  it("its dark block is [data-theme=base][data-scheme=dark]", () => {
+    expect(baseCss).toMatch(/(^|\n)\[data-theme="base"\]\[data-scheme="dark"\]\s*\{/);
   });
   it("is the first data-theme the file names, so the all-themes status test enrols it as base", () => {
     expect(baseCss.match(/\[data-theme="([\w-]+)"\]/)?.[1]).toBe("base");
@@ -414,7 +429,7 @@ const hcDark = extractTokens(
   read("tokens/semantic.css"),
   `:root[data-contrast="high"][data-scheme="dark"]`,
 );
-const baseHc = extractTokens(baseCss, `:root[data-contrast="high"]`);
+const baseHc = extractTokens(baseCss, `[data-theme="base"][data-contrast="high"]`);
 const HC_LIGHT = merge(primitives, semantic, components, baseLight, hcLight, baseHc);
 const HC_DARK = merge(
   primitives,

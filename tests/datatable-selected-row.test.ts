@@ -44,7 +44,7 @@ describe("the selected-row token", () => {
   });
   it("is the sunken surface in the base theme", () => {
     const base = read("tokens/themes/base.css");
-    const light = base.match(/:root,\s*\[data-theme="base"\]\s*\{([^}]*)\}/)?.[1] ?? "";
+    const light = base.match(/(?:^|\n)\[data-theme="base"\]\s*\{([^}]*)\}/)?.[1] ?? "";
     expect(decl(light, "--table-row-selected-bg")).toBe("var(--color-surface-tertiary)");
   });
 });

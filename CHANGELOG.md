@@ -6,6 +6,17 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.78.1] — 2026-12-14
+
+### Fixed
+
+- **The base theme applies only under `[data-theme="base"]`.** 0.78.0 also claimed
+  `:root`, so a page that imported `base.css` wore the base under any tenant's own
+  `data-theme`, and its high-contrast block (`:root[data-contrast="high"]`) reached every
+  theme. Every selector in `base.css` now names `[data-theme="base"]`, like every other
+  theme; a host marks the page `base` for a tenant with no brand of its own. Values are
+  unchanged. A test fails if any selector in the file reaches a page not marked base.
+
 ## [0.78.0] — 2026-12-14
 
 ### Added

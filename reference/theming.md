@@ -11,7 +11,7 @@ Guide for creating themes at Tier 1 (Branded) and Tier 2 (Bespoke) levels. Inclu
 ### Theme, scheme, and accessibility preferences are separate axes
 
 - `data-theme` selects brand/personality tokens (`aiaiai`, `valongo`, future
-  `ubp`). `base` also applies at `:root`, under any `data-theme` (see
+  `ubp`, `base`). A host marks a page `base` for a tenant with no brand of its own (see
   [The base theme](#the-base-theme-basecss)).
 - `data-scheme="dark"` activates the generic dark semantic layer already
   shipped in `tokens/semantic.css`. Light is the base layer.
@@ -331,13 +331,13 @@ neutrals are the Territory compiler's output for petrol, so compiling petrol giv
 base.css; the dark neutrals are the dark set re-hued to petrol. Status, the data palette
 and the control borders are fixed roles, set here.
 
-**Selector.** `:root, [data-theme="base"]`. Claiming `:root` (0,1,0) makes the base
-apply under any tenant's own `data-theme` value, and a tenant's compiled delta
-(`:root` plus its own `data-theme` attribute, 0,2,0) wins over it. The dark block,
-`:root[data-scheme="dark"], [data-theme="base"][data-scheme="dark"]`, ties the generic
-dark layer and wins by source order, so import `base.css` after `semantic.css` and
-`components.css`. A tenant's own dark delta needs `:root` plus both attributes (0,3,0)
-to win over it.
+**Selector.** `[data-theme="base"]`, like every theme. A host sets `data-theme="base"`
+for a tenant with no brand profile, or one on the territory archetype; a tenant on its
+own theme never sees these values. A Territory tenant's compiled delta (`:root` plus an
+attribute, 0,2,0) wins over the light block (0,1,0). The dark block,
+`[data-theme="base"][data-scheme="dark"]`, ties the generic dark layer and wins by source
+order, so import `base.css` after `semantic.css` and `components.css`. A Territory
+tenant's dark delta needs `:root` plus both attributes (0,3,0) to win over it.
 
 ```css
 @import '@aiaiai-pt/design-system/tokens/base.css';
