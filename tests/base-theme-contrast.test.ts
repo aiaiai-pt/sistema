@@ -273,6 +273,8 @@ for (const [scheme, t] of [
     for (const s of STATUSES) {
       pair(scheme, t, `--color-${s}-text`, `--color-${s}-subtle`, TEXT);
       pair(scheme, t, `--color-${s}-text`, "--color-surface", TEXT);
+      // secondary words inside a status banner or callout (a timestamp, a hint)
+      pair(scheme, t, "--color-text-muted", `--color-${s}-subtle`, TEXT);
     }
   });
 
