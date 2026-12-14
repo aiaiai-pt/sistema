@@ -30,7 +30,7 @@ function rootDecl(css: string, name: string): string | undefined {
 /** Value of a custom property in the base theme's light block. */
 function baseDecl(name: string): string | undefined {
   const block =
-    baseCss.match(/:root,\s*\[data-theme="base"\]\s*\{([^}]*)\}/)?.[1] ?? "";
+    baseCss.match(/(?:^|\n)\[data-theme="base"\]\s*\{([^}]*)\}/)?.[1] ?? "";
   return oneLine(
     block.match(new RegExp(`^\\s*${name}\\s*:\\s*([^;]+);`, "m"))?.[1],
   );

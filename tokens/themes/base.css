@@ -5,11 +5,12 @@
  * wears, built on one petrol input (#0f5466). Tier 2 (Bespoke): it changes radius and
  * display type as well as colour.
  *
- * Selector: `:root, [data-theme="base"]`. Claiming `:root` makes the base apply under
- * any tenant's own data-theme value; a tenant's compiled delta is a `:root` rule with
- * an attribute (0,2,0), so it wins over these values (0,1,0). The dark block claims
- * `:root[data-scheme="dark"]` for the same reason, and ties the generic dark layer in
- * semantic.css (also 0,2,0), winning by source order.
+ * Selector: `[data-theme="base"]`, like every theme. A host marks the page
+ * data-theme="base" for a tenant with no brand profile or with the territory archetype;
+ * a tenant on its own theme never sees these values. A Territory tenant's compiled
+ * delta is a `:root` rule with an attribute (0,2,0), so it wins over the light values
+ * here (0,1,0). The dark block, `[data-theme="base"][data-scheme="dark"]`, ties the
+ * generic dark layer in semantic.css (0,2,0) and wins by source order.
  *
  * Import after semantic.css and components.css:
  *   @import '@aiaiai-pt/design-system/tokens/themes/base.css';
@@ -26,7 +27,6 @@
  * "Instrument Sans" only, `font-stretch: 82%` draws at normal width.
  */
 
-:root,
 [data-theme="base"] {
   /* ─── Type: one family, display at 82% width, semibold, tight ─── */
   --font-sans: "Instrument Sans Variable", "Instrument Sans", sans-serif;
@@ -137,7 +137,6 @@
  * pattern valongo.css and ubp.css use. Status hues come from the generic dark layer;
  * their washes are re-mixed into this surface. The anchor roles do not change.
  */
-:root[data-scheme="dark"],
 [data-theme="base"][data-scheme="dark"] {
   --color-surface: #0e1518;
   --color-surface-secondary: #171e21;
@@ -206,7 +205,7 @@
  * the input. Same specificity as the dark block and later in the file, so it holds in
  * both schemes.
  */
-:root[data-contrast="high"] {
+[data-theme="base"][data-contrast="high"] {
   --input-border: var(--elevation-border);
   --input-border-focus: var(--elevation-border-strong);
 }
