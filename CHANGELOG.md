@@ -6,6 +6,12 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Changed
+
+- **The `svelte` peer range is `^5.20.0`** (was `^5.0.0`). `Combobox` and `SealChip` use
+  `$props.id()`, which Svelte added in 5.20; a host on 5.0–5.19 met the old range and
+  failed to compile them (atelier#1878).
+
 ### Fixed
 
 - **`SiteHeader`'s closed mobile menu leaves the tab order.** Closed, the panel was only
