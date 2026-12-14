@@ -6,6 +6,83 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.78.0] — 2026-12-14
+
+### Added
+
+- **A base theme, `tokens/themes/base.css`.** The white-label default for Atelier hosts
+  ("Territory", petrol `#0f5466`). It applies at `:root` and under `[data-theme="base"]`,
+  so it sits under any tenant's own `data-theme`, and a tenant's compiled delta wins over
+  it. It sets surfaces, text, accent, status (each `-text` solved to 5:1 on its wash), the
+  dark anchor, radius (6 / 10 / 16 px) and display type (−0.032em, 82% width), with a dark
+  block for hosts that offer dark. `--font-sans` leads with `"Instrument Sans Variable"`,
+  which the host loads. Every pair it draws is measured from the file by
+  `tests/base-theme-contrast.test.ts`, text at 4.5:1 and non-text at 3:1. That includes
+  the glass line around controls on the anchor (3.53:1, where the prototype's 20% white
+  was 1.88:1), the focus ring on white, the sunken surface and the anchor (one colour,
+  3.22:1 or more), and the contour line, held to 1.6–2.2:1. The brand-derived roles and
+  the light neutrals are the Territory compiler's output for petrol, so compiling petrol
+  gives exactly these values; the dark neutrals are the dark set re-hued to petrol. A
+  host that does not import it sees no change.
+- **Roles on the dark anchor:** `--color-brand-line`, `--color-field-glass`,
+  `--color-field-glass-line`, `--color-field-cta` and `--color-on-field-cta`. Each
+  defaults to the existing anchor roles, so other themes look as they did.
+- **A categorical palette for charts.** `EChart` colours series (and pie slice) `i` from
+  `--color-data-1` … `--color-data-8` when the theme defines them, cycling after the
+  eighth; `ResultsChart` paints its bars in `--color-data-1`. Only `base` defines them,
+  so every other theme keeps the accent ramp. `ChartTokens` gains `palette`,
+  `seriesColor` takes it as an optional third argument, and `readPalette` reads it.
+- **Display width:** `--type-display-stretch`, `--type-display-xl-stretch` and
+  `--type-display-2xl-stretch` (default `normal`), read by the `.type-display*`
+  utilities, `Hero`'s title, and the value of `StatCard` and `KpiRegister` (through
+  `--stat-value-stretch`).
+- **`--table-row-selected-bg`.** `DataTable` paints a bulk-selected row from this
+  component token instead of a fixed `--color-accent-subtle`. It defaults to
+  `--color-accent-subtle`, so other themes look as they did. A theme whose accent is red,
+  orange or amber can set a neutral, so selection does not read as a status.
+- **Control boundaries at 3:1 in `base` (WCAG 1.4.11).** An input, a checkbox and a
+  secondary button are found by their border alone. In `base`, `--input-border`,
+  `--checkbox-border` and `--button-secondary-border` take a petrol-hued line, `#7a898f`:
+  3.62:1 on the surface, 3.38:1 on the secondary surface and 3.12:1 on the sunken one.
+  In dark it is `#65757a`: 3.84 / 3.52 / 3.13. Before, they sat at 1.28–1.63:1 on the
+  surface. The line keeps the width of `--elevation-border`. `--input-border-focus` sits a
+  2:1 step past it (`#4b595f`, 7.26:1; dark `#9aabb0`), because an input shows focus only
+  by swapping its border. `EmptyState`'s secondary action drew its own hairline. It now
+  reads `--button-secondary-border` (the same value by default) and follows. The hairline
+  `--color-border` is unchanged. Under `data-contrast="high"`, `base` hands these borders
+  back to `--elevation-border`, so high contrast still draws them in black or white.
+- **The selected row in `base` is the sunken surface.** `base` sets
+  `--table-row-selected-bg` to `--color-surface-tertiary`. Selection reads as the checked
+  box plus the sunken fill, and the open row keeps its accent edge.
+
+### Fixed
+
+- **`SiteHeader`'s closed menu panel draws nothing.** The panel stays rendered while
+  closed, parked off-canvas, and it carried its overlay shadow there. The shadow's blur
+  bled back into the viewport as a haze along the right edge of every page with a
+  `menu`: about 10 px under the default theme and about 50 px under `base`. In Chrome at
+  1280 px, the edge pixel of a white page was 236 and 230 respectively; it is now 255.
+  The closed panel is now `visibility: hidden` and casts no shadow. Visibility and the
+  shadow ride the slide's transition, so closing still slides out. A visible closed panel
+  also kept its close button in the tab order; it no longer does. No other off-canvas
+  component had the pattern: `Panel`, `Modal`, `Popover`, `CommandPalette`, `MapPopup`
+  and `MegaMenu` render only while open, and `ServiceNavigation`'s list is
+  `display: none` while closed.
+
+### Known issues
+
+- **Control boundaries in the other themes are below 3:1.** This release does not change
+  them. `--input-border` and `--button-secondary-border` go through
+  `--elevation-border` (the hairline) and `--checkbox-border` goes through
+  `--elevation-border-strong`. On the surface, input and secondary button / checkbox are:
+  - Sistema's default and `aiaiai`: 1.29:1 / 1.74:1;
+  - `branded-example`: 1.32 / 1.97;
+  - `valongo`: 1.37 / 2.07;
+  - `ubp`: 1.42 / 2.45.
+
+  `bespoke-example` draws no border at all. WCAG 1.4.11 asks for 3:1 on a control's only
+  boundary. A theme fixes this by setting those three tokens, as `base` does.
+
 ## [0.77.0] — 2026-12-14
 
 ### Added

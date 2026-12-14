@@ -115,6 +115,7 @@
     margin: 0;
     font-family: var(--type-display-font);
     font-size: var(--type-display-size);
+    font-stretch: var(--type-display-stretch);
     color: var(--color-text);
   }
 

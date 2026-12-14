@@ -172,7 +172,8 @@
   .results-bar-fill {
     display: block;
     block-size: 100%;
-    background: var(--color-accent);
+    /* The first series, as EChart draws it: the theme's first data colour, else the accent. */
+    background: var(--color-data-1, var(--color-accent));
     border-radius: inherit;
   }
 

@@ -133,7 +133,7 @@
   .empty-action-secondary {
     background: transparent;
     color: var(--color-text);
-    border: var(--elevation-border);
+    border: var(--button-secondary-border);
   }
 
   .empty-action-secondary:hover {

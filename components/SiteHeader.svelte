@@ -275,11 +275,21 @@
     overflow-y: auto;
     background: var(--color-surface-raised);
     border-inline-start: var(--border-width) solid var(--color-border);
-    box-shadow: var(--elevation-overlay);
+    /* Closed, the panel stays rendered, parked off-canvas. It must draw nothing there:
+       a shadow on this rule bled its blur back into the viewport as a haze along the
+       right edge of every page, and a visible panel kept its close button in the tab
+       order. So it is hidden and casts no shadow until it opens; visibility and the
+       shadow ride the slide's transition, so closing still slides out. */
+    visibility: hidden;
     transform: translateX(100%);
-    transition: transform var(--duration-normal) var(--easing-enter);
+    transition:
+      transform var(--duration-normal) var(--easing-enter),
+      visibility var(--duration-normal) var(--easing-enter),
+      box-shadow var(--duration-normal) var(--easing-enter);
   }
   .site-header-panel.open {
+    visibility: visible;
+    box-shadow: var(--elevation-overlay);
     transform: none;
   }
   .site-header-panel-head {

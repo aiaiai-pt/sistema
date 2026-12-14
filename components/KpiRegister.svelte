@@ -188,6 +188,7 @@
     font-size: var(--stat-value-size);
     font-weight: var(--stat-value-weight);
     letter-spacing: var(--stat-value-tracking);
+    font-stretch: var(--stat-value-stretch);
     color: var(--color-text);
     line-height: 1;
   }

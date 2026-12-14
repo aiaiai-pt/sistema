@@ -1,0 +1,212 @@
+/*
+ * aiaiai Design System — Base Theme (base.css), "Territory"
+ *
+ * The white-label default for Atelier hosts: what an unbranded or one-colour tenant
+ * wears, built on one petrol input (#0f5466). Tier 2 (Bespoke): it changes radius and
+ * display type as well as colour.
+ *
+ * Selector: `:root, [data-theme="base"]`. Claiming `:root` makes the base apply under
+ * any tenant's own data-theme value; a tenant's compiled delta is a `:root` rule with
+ * an attribute (0,2,0), so it wins over these values (0,1,0). The dark block claims
+ * `:root[data-scheme="dark"]` for the same reason, and ties the generic dark layer in
+ * semantic.css (also 0,2,0), winning by source order.
+ *
+ * Import after semantic.css and components.css:
+ *   @import '@aiaiai-pt/design-system/tokens/themes/base.css';
+ *
+ * Values are not hand-picked. The brand-derived roles and the light neutrals are the
+ * Territory compiler's output for petrol (base.js's derivation); the dark neutrals are
+ * the dark set re-hued to petrol. Status, the data palette and the control borders are
+ * fixed roles, solved here for their contrast targets. Ratios in comments are WCAG 2.x;
+ * every one of them is checked again from this file by tests/base-theme-contrast.test.ts,
+ * and the status text pairs by tests/status-text-contrast.test.ts, in light and dark.
+ *
+ * The display face: --font-sans leads with "Instrument Sans Variable", the Fontsource
+ * variable face that carries a `wdth` axis (75–100). The host loads it. With the static
+ * "Instrument Sans" only, `font-stretch: 82%` draws at normal width.
+ */
+
+:root,
+[data-theme="base"] {
+  /* ─── Type: one family, display at 82% width, semibold, tight ─── */
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", sans-serif;
+  --type-display-tracking: -0.032em;
+  --type-display-leading: 1.08;
+  --type-display-stretch: 82%;
+  --type-display-xl-tracking: -0.032em;
+  --type-display-xl-leading: 1.08;
+  --type-display-xl-stretch: 82%;
+  --type-display-2xl-tracking: -0.032em;
+  --type-display-2xl-leading: 0.96;
+  --type-display-2xl-stretch: 82%;
+
+  /* ─── Radius: actions 10, cards 16, small controls 6 ─── */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* ─── Surfaces and borders: neutrals tinted with the petrol hue (chroma ≤ 0.016) ─── */
+  --color-surface: #ffffff;
+  --color-surface-secondary: #f3f8f9;
+  --color-surface-tertiary: #e9eff1; /* the sunken surface */
+  --color-surface-raised: #ffffff;
+  --color-overlay: rgba(14, 30, 36, 0.5);
+  --color-border: #dee4e6;
+  --color-border-strong: #c4cccf;
+
+  /* ─── Text ─── */
+  --color-text: #121c20; /* 17.32 on surface, 16.17 on secondary */
+  --color-text-secondary: #3f4a4e; /* 9.13 on surface, 8.52 on secondary */
+  --color-text-muted: #616b6f; /* 5.47 surface, 5.10 secondary, 4.71 tertiary */
+  --color-text-on-accent: #ffffff; /* 8.47 on accent, 10.89 on accent-hover */
+
+  /* ─── Accent: the petrol input, which already clears 4.5 on white, used as is ─── */
+  --color-accent: #0f5466; /* 8.47 on surface, 7.29 on tertiary */
+  --color-accent-hover: #004353;
+  --color-accent-subtle: #e0f7ff; /* accent on it: 7.63 */
+  --color-brand-primary: #0f5466;
+  --color-brand-primary-text: #327083; /* 5.00 on surface-tinted, 5.55 on surface */
+  --color-surface-tinted: #e0f7ff;
+
+  /* ─── The dark anchor (portal hero, sign-in panel, email header, PDF cover) ─── */
+  --color-surface-dark-anchor: #002c37;
+  --color-on-dark-anchor: #ffffff; /* 14.84 */
+  --color-on-dark-anchor-muted: #b9d7e1; /* 9.80 */
+  --color-brand-line: #215564; /* contour line, drawn at full opacity: 1.80, band 1.6–2.2 */
+  --color-field-glass: rgba(255, 255, 255, 0.09);
+  --color-field-glass-line: #648089; /* control boundary: 3.53 on the anchor */
+  --color-field-cta: #ffffff;
+  --color-on-field-cta: #002c37; /* 14.84 */
+
+  /* ─── Focus: one colour that clears 3:1 on white, the sunken surface and the anchor ─── */
+  --focus-ring-color: #0490b0; /* 3.74 surface, 3.49 secondary, 3.22 tertiary, 3.97 anchor */
+
+  /* ─── Controls: a boundary that clears 3:1 where the hairline stays quiet (WCAG 1.4.11) ───
+     An input, a checkbox and a secondary button are found by their border alone, so they
+     take a petrol-hued line solved to 3.1 on the sunken surface (a hovered or selected row)
+     rather than the 1.28 hairline. Inputs draw focus by swapping to the focus border, so it
+     sits a 2:1 step past the resting line. Same width as the hairline. */
+  --input-border: var(--border-width) solid #7a898f; /* 3.62 surface, 3.38 secondary, 3.12 tertiary */
+  --input-border-focus: var(--border-width) solid #4b595f; /* 7.26 surface, 6.25 tertiary */
+  --checkbox-border: var(--input-border);
+  --button-secondary-border: var(--input-border);
+
+  /* ─── A bulk-selected row is the sunken surface, never the brand wash ─── */
+  --table-row-selected-bg: var(--color-surface-tertiary);
+
+  /* ─── Status: fixed across tenants, never derived from the brand ───
+     The fill draws dots, bars and large figures (≥ 3:1 on surface); the -text role is
+     the same hue solved to 5:1 on its own wash, for small words. */
+  --color-info: #4a6fb5; /* 4.96 */
+  --color-info-subtle: #eaf0fc;
+  --color-info-text: #4165aa; /* 5.01 on subtle, 5.73 on surface */
+  --color-warning: #c48525; /* 3.12 */
+  --color-warning-subtle: #fcf2e1;
+  --color-warning-text: #905d04; /* 5.04 on subtle, 5.59 on surface */
+  --color-success: #2f8a64; /* 4.25 */
+  --color-success-subtle: #e4f4ec;
+  --color-success-text: #117551; /* 5.00 on subtle, 5.70 on surface */
+  --color-destructive: #c8372d; /* 5.20; white on it 5.20 */
+  --color-destructive-hover: #b31f19; /* white on it 6.72 */
+  --color-destructive-subtle: #fdeae8;
+  --color-destructive-text: #bf2d25; /* 5.01 on subtle, 5.81 on surface */
+
+  /* ─── Categorical data palette: one colour per chart series, each ≥ 3:1 on white ─── */
+  --color-data-1: #4c88d3; /* 3.64 */
+  --color-data-2: #069c82; /* 3.45 */
+  --color-data-3: #bb731b; /* 3.76 */
+  --color-data-4: #b167ab; /* 3.89 */
+  --color-data-5: #58994a; /* 3.46 */
+  --color-data-6: #c86459; /* 3.87 */
+  --color-data-7: #8677ce; /* 3.79 */
+  --color-data-8: #998704; /* 3.61 */
+
+  /* ─── Elevation: cool shadows off the petrol ink ─── */
+  --elevation-raised:
+    0 1px 2px rgba(14, 30, 36, 0.07), 0 2px 10px rgba(14, 30, 36, 0.05);
+  --elevation-overlay:
+    0 20px 50px rgba(14, 30, 36, 0.16), 0 2px 8px rgba(14, 30, 36, 0.06);
+}
+
+/*
+ * Dark scheme. The staff backoffice has no dark mode; the citizen portal offers one.
+ * Neutrals keep the lightness steps of @atelier/brand-theme's dark family, re-hued to
+ * petrol at Territory's neutral chroma, so the dark page carries no warm neutral from
+ * the generic layer. The accent is lifted for link contrast on the darkest-to-lightest
+ * dark surfaces (4.96 on the tertiary) and its text flips to dark ink, the
+ * pattern valongo.css and ubp.css use. Status hues come from the generic dark layer;
+ * their washes are re-mixed into this surface. The anchor roles do not change.
+ */
+:root[data-scheme="dark"],
+[data-theme="base"][data-scheme="dark"] {
+  --color-surface: #0e1518;
+  --color-surface-secondary: #171e21;
+  --color-surface-tertiary: #20282b;
+  --color-surface-raised: #171e21;
+  --color-border: #2e373a;
+  --color-border-strong: #444f53;
+  --input-border: var(--border-width) solid #65757a; /* 3.84 surface, 3.52 secondary, 3.13 tertiary */
+  --input-border-focus: var(--border-width) solid #9aabb0; /* 7.75 surface, 6.31 tertiary */
+
+  --color-text: #f2f6f7; /* 16.94 on surface */
+  --color-text-secondary: #b6c4c9; /* 10.30 on surface, 9.43 on secondary */
+  --color-text-muted: #8d979a; /* 6.17 surface, 5.65 secondary, 5.02 tertiary */
+
+  --color-accent: #5f9db0; /* 6.09 surface, 5.58 secondary, 4.96 tertiary */
+  --color-accent-hover: #71b0c3;
+  --color-text-on-accent: #0e1518; /* 6.09 on accent, 7.64 on accent-hover */
+  --color-accent-subtle: #19282d; /* accent on it: 5.02 */
+  --focus-ring-color: #5f9db0; /* 4.96 tertiary, 4.90 on the anchor */
+  --color-brand-primary: #5f9db0;
+  --color-brand-primary-text: #5f9db0; /* 5.02 on surface-tinted */
+
+  /* The dark anchor keeps its light values. They are set here too, so the dark block
+     inherits no brand-derived role from the light one. */
+  --color-surface-dark-anchor: #002c37;
+  --color-on-dark-anchor: #ffffff; /* 14.84 */
+  --color-on-dark-anchor-muted: #b9d7e1; /* 9.80 */
+  --color-brand-line: #215564; /* contour line, full opacity: 1.80 */
+  --color-field-glass-line: #648089; /* control boundary: 3.53 on the anchor */
+  --color-field-cta: #ffffff;
+  --color-on-field-cta: #002c37; /* 14.84 */
+
+  --color-surface-tinted: #19282d; /* on-surface-tinted on it: 13.96 */
+  --color-on-surface-tinted: #f2f6f7;
+  --color-chrome-mobile-bg: #171e21;
+  --color-chrome-mobile-fg: #f2f6f7;
+
+  /* Each status wash is mixed into the surface it sits on, so it follows a profile's
+     re-hued neutrals. */
+  --color-destructive-subtle: color-mix(
+    in srgb,
+    var(--color-destructive) 14%,
+    var(--color-surface)
+  );
+  --color-success-subtle: color-mix(
+    in srgb,
+    var(--color-success) 14%,
+    var(--color-surface)
+  );
+  --color-warning-subtle: color-mix(
+    in srgb,
+    var(--color-warning) 14%,
+    var(--color-surface)
+  );
+  --color-info-subtle: color-mix(
+    in srgb,
+    var(--color-info) 14%,
+    var(--color-surface)
+  );
+}
+
+/*
+ * High contrast (semantic.css) strengthens borders through --color-border and
+ * --color-border-strong. The control borders above are literals it cannot reach, so hand
+ * them back to the elevation borders here; the checkbox and the secondary button follow
+ * the input. Same specificity as the dark block and later in the file, so it holds in
+ * both schemes.
+ */
+:root[data-contrast="high"] {
+  --input-border: var(--elevation-border);
+  --input-border-focus: var(--elevation-border-strong);
+}

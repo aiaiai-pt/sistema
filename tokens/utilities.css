@@ -994,6 +994,7 @@
   font-weight: var(--type-display-2xl-weight);
   line-height: var(--type-display-2xl-leading);
   letter-spacing: var(--type-display-2xl-tracking);
+  font-stretch: var(--type-display-2xl-stretch);
 }
 
 .type-display-xl {
@@ -1002,6 +1003,7 @@
   font-weight: var(--type-display-xl-weight);
   line-height: var(--type-display-xl-leading);
   letter-spacing: var(--type-display-xl-tracking);
+  font-stretch: var(--type-display-xl-stretch);
 }
 
 @media (max-width: 900px) {
@@ -1020,6 +1022,7 @@
   font-weight: var(--type-display-weight);
   line-height: var(--type-display-leading);
   letter-spacing: var(--type-display-tracking);
+  font-stretch: var(--type-display-stretch);
 }
 
 .type-heading-lg {
