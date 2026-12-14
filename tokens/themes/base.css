@@ -1,0 +1,159 @@
+/*
+ * aiaiai Design System — Base Theme (base.css), "Territory"
+ *
+ * The white-label default for Atelier hosts: what an unbranded or one-colour tenant
+ * wears, built on one petrol input (#0f5466). Tier 2 (Bespoke): it changes radius and
+ * display type as well as colour.
+ *
+ * Selector: `:root, [data-theme="base"]`. Claiming `:root` makes the base apply under
+ * any tenant's own data-theme value; a tenant's compiled delta is a `:root` rule with
+ * an attribute (0,2,0), so it wins over these values (0,1,0). The dark block claims
+ * `:root[data-scheme="dark"]` for the same reason, and ties the generic dark layer in
+ * semantic.css (also 0,2,0), winning by source order.
+ *
+ * Import after semantic.css and components.css:
+ *   @import '@aiaiai-pt/design-system/tokens/themes/base.css';
+ *
+ * Values come from the Territory derivation (OKLCH, each step solved for a contrast
+ * target), not hand-picked. Ratios in comments are WCAG 2.x; every one of them is
+ * checked again from this file by tests/base-theme-contrast.test.ts, and the status text
+ * pairs by tests/status-text-contrast.test.ts, in light and dark.
+ *
+ * The display face: --font-sans leads with "Instrument Sans Variable", the Fontsource
+ * variable face that carries a `wdth` axis (75–100). The host loads it. With the static
+ * "Instrument Sans" only, `font-stretch: 82%` draws at normal width.
+ */
+
+:root,
+[data-theme="base"] {
+  /* ─── Type: one family, display at 82% width, semibold, tight ─── */
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", sans-serif;
+  --type-display-tracking: -0.032em;
+  --type-display-leading: 1.08;
+  --type-display-stretch: 82%;
+  --type-display-xl-tracking: -0.032em;
+  --type-display-xl-leading: 1.08;
+  --type-display-xl-stretch: 82%;
+  --type-display-2xl-tracking: -0.032em;
+  --type-display-2xl-leading: 0.96;
+  --type-display-2xl-stretch: 82%;
+
+  /* ─── Radius: actions 10, cards 16, small controls 6 ─── */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* ─── Surfaces and borders: neutrals tinted with the petrol hue (chroma ≤ 0.016) ─── */
+  --color-surface: #ffffff;
+  --color-surface-secondary: #f4f7f8;
+  --color-surface-tertiary: #ebeff0; /* the sunken surface */
+  --color-surface-raised: #ffffff;
+  --color-overlay: rgba(14, 30, 36, 0.5);
+  --color-border: #dfe5e7;
+  --color-border-strong: #c5cfd2;
+
+  /* ─── Text ─── */
+  --color-text: #132126; /* 16.49 on surface, 15.32 on secondary */
+  --color-text-secondary: #3a4a50; /* 9.23 on surface, 8.57 on secondary */
+  --color-text-muted: #56666c; /* 5.98 surface, 5.55 secondary, 5.16 tertiary */
+  --color-text-on-accent: #ffffff; /* 8.47 on accent, 11.01 on accent-hover */
+
+  /* ─── Accent: the petrol input, which already clears 4.5 on white, used as is ─── */
+  --color-accent: #0f5466; /* 8.47 on surface, 7.31 on tertiary */
+  --color-accent-hover: #0a4250;
+  --color-accent-subtle: #e4f0f3; /* accent on it: 7.28 */
+  --color-brand-primary: var(--color-accent);
+  --color-brand-primary-text: var(--color-accent);
+  --color-surface-tinted: var(--color-accent-subtle);
+
+  /* ─── The dark anchor (portal hero, sign-in panel, email header, PDF cover) ─── */
+  --color-surface-dark-anchor: #0b2f38;
+  --color-on-dark-anchor: #ffffff; /* 14.21 */
+  --color-on-dark-anchor-muted: #bcd3d9; /* 9.11 */
+  --color-brand-line: #245867; /* contour line, drawn at full opacity: 1.80, band 1.6–2.2 */
+  --color-field-glass: rgba(255, 255, 255, 0.09);
+  --color-field-glass-line: #6a828a; /* control boundary: 3.50 on the anchor */
+  --color-field-cta: #ffffff;
+  --color-on-field-cta: #0b2f38; /* 14.21 */
+
+  /* ─── Focus: one colour that clears 3:1 on white, the sunken surface and the anchor ─── */
+  --focus-ring-color: #1d8aa3; /* 4.03 surface, 3.74 secondary, 3.48 tertiary, 3.53 anchor */
+
+  /* ─── Status: fixed across tenants, never derived from the brand ───
+     The fill draws dots, bars and large figures (≥ 3:1 on surface); the -text role is
+     the same hue solved to 5:1 on its own wash, for small words. */
+  --color-info: #4a6fb5; /* 4.96 */
+  --color-info-subtle: #eaf0fc;
+  --color-info-text: #4165aa; /* 5.01 on subtle, 5.73 on surface */
+  --color-warning: #c48525; /* 3.12 */
+  --color-warning-subtle: #fcf2e1;
+  --color-warning-text: #905d04; /* 5.04 on subtle, 5.59 on surface */
+  --color-success: #2f8a64; /* 4.25 */
+  --color-success-subtle: #e4f4ec;
+  --color-success-text: #117551; /* 5.00 on subtle, 5.70 on surface */
+  --color-destructive: #c8372d; /* 5.20; white on it 5.20 */
+  --color-destructive-hover: #b31f19; /* white on it 6.72 */
+  --color-destructive-subtle: #fdeae8;
+  --color-destructive-text: #bf2d25; /* 5.01 on subtle, 5.81 on surface */
+
+  /* ─── Categorical data palette: one colour per chart series, each ≥ 3:1 on white ─── */
+  --color-data-1: #4c88d3; /* 3.64 */
+  --color-data-2: #069c82; /* 3.45 */
+  --color-data-3: #bb731b; /* 3.76 */
+  --color-data-4: #b167ab; /* 3.89 */
+  --color-data-5: #58994a; /* 3.46 */
+  --color-data-6: #c86459; /* 3.87 */
+  --color-data-7: #8677ce; /* 3.79 */
+  --color-data-8: #998704; /* 3.61 */
+
+  /* ─── Elevation: cool shadows off the petrol ink ─── */
+  --elevation-raised:
+    0 1px 2px rgba(14, 30, 36, 0.07), 0 2px 10px rgba(14, 30, 36, 0.05);
+  --elevation-overlay:
+    0 20px 50px rgba(14, 30, 36, 0.16), 0 2px 8px rgba(14, 30, 36, 0.06);
+}
+
+/*
+ * Dark scheme. The staff backoffice has no dark mode; the citizen portal offers one.
+ * Neutrals keep the lightness steps of @atelier/brand-theme's dark family, re-hued to
+ * petrol at Territory's neutral chroma, so the dark page carries no warm neutral from
+ * the generic layer. The accent is lifted for link contrast on the darkest-to-lightest
+ * dark surfaces (solved to 4.8 on the tertiary) and its text flips to dark ink, the
+ * pattern valongo.css and ubp.css use. Status hues come from the generic dark layer;
+ * their washes are re-mixed into this surface. The anchor roles do not change.
+ */
+:root[data-scheme="dark"],
+[data-theme="base"][data-scheme="dark"] {
+  --color-surface: #0e1518;
+  --color-surface-secondary: #171e21;
+  --color-surface-tertiary: #20282b;
+  --color-surface-raised: #171e21;
+  --color-border: #2e373a;
+  --color-border-strong: #444f53;
+
+  --color-text: #f2f6f7; /* 16.94 on surface */
+  --color-text-secondary: #b6c4c8; /* 10.29 on surface, 9.42 on secondary */
+  --color-text-muted: #849195; /* 5.68 surface, 5.20 secondary, 4.62 tertiary */
+
+  --color-accent: #5d9bae; /* 5.94 surface, 5.44 secondary, 4.83 tertiary */
+  --color-accent-hover: #70aec2;
+  --color-text-on-accent: #0e1518; /* 5.94 on accent, 7.48 on accent-hover */
+  --color-accent-subtle: color-mix(in srgb, var(--color-accent) 16%, #0e1518);
+  --focus-ring-color: var(
+    --color-accent
+  ); /* 4.83 tertiary, 4.58 on the anchor */
+
+  --color-surface-tinted: #171e21;
+  --color-on-surface-tinted: #f2f6f7;
+  --color-chrome-mobile-bg: #171e21;
+  --color-chrome-mobile-fg: #f2f6f7;
+
+  --color-destructive-subtle: color-mix(
+    in srgb,
+    var(--color-destructive) 14%,
+    #0e1518
+  );
+  --color-success-subtle: color-mix(in srgb, var(--color-success) 14%, #0e1518);
+  --color-warning-subtle: color-mix(in srgb, var(--color-warning) 14%, #0e1518);
+  --color-info-subtle: color-mix(in srgb, var(--color-info) 14%, #0e1518);
+}

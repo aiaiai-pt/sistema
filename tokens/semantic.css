@@ -55,6 +55,25 @@
   --color-chrome-mobile-fg: var(--color-text);
   --color-hairline: var(--color-border);
 
+  /* On the dark anchor: the contour line, glass controls, and the one primary action.
+     The contour line is drawn at full opacity, so its own contrast with the anchor is its
+     visual weight; the default is the anchor's muted ink mixed quietly into the anchor.
+     The glass line is a control's boundary (WCAG 1.4.11), so it defaults to the muted
+     ink at full strength. Gate for the base theme: tests/base-theme-contrast.test.ts. */
+  --color-brand-line: color-mix(
+    in srgb,
+    var(--color-on-dark-anchor-muted) 24%,
+    var(--color-surface-dark-anchor)
+  );
+  --color-field-glass: transparent;
+  --color-field-glass-line: var(--color-on-dark-anchor-muted);
+  --color-field-cta: var(--color-on-dark-anchor);
+  --color-on-field-cta: var(--color-surface-dark-anchor);
+
+  /* The categorical data palette, --color-data-1 … --color-data-8, has NO default here.
+     A theme that defines it gets one colour per chart series; a theme that does not keeps
+     the alpha ramp off --color-accent (components/renderer/chart-option.ts). */
+
   /* Destructive (red — danger, errors, deletion) */
   --color-destructive: var(--raw-color-red-600);
   --color-destructive-hover: var(--raw-color-red-700);
@@ -117,18 +136,23 @@
   --type-display-2xl-leading: var(--raw-line-height-tight);
   --type-display-2xl-tracking: var(--raw-tracking-tight);
   --type-display-2xl-font: var(--font-sans);
+  --type-display-2xl-stretch: normal;
 
   --type-display-xl-size: var(--raw-font-size-48);
   --type-display-xl-weight: var(--raw-font-weight-semibold);
   --type-display-xl-leading: var(--raw-line-height-tight);
   --type-display-xl-tracking: var(--raw-tracking-tight);
   --type-display-xl-font: var(--font-sans);
+  --type-display-xl-stretch: normal;
 
+  /* Display width (font-stretch). `normal` everywhere by default; a theme narrows it
+     only with a face that carries a `wdth` axis, or the browser draws it at normal width. */
   --type-display-size: var(--raw-font-size-36);
   --type-display-weight: var(--raw-font-weight-semibold);
   --type-display-leading: var(--raw-line-height-tight);
   --type-display-tracking: var(--raw-tracking-tight);
   --type-display-font: var(--font-sans);
+  --type-display-stretch: normal;
 
   --type-heading-lg-size: var(--raw-font-size-24);
   --type-heading-lg-weight: var(--raw-font-weight-medium);

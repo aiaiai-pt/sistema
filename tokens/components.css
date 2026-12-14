@@ -853,6 +853,7 @@
   --stat-value-size: var(--type-display-size);
   --stat-value-weight: var(--type-display-weight);
   --stat-value-tracking: var(--type-display-tracking);
+  --stat-value-stretch: var(--type-display-stretch);
 
   /* Label */
   --stat-label-font: var(--type-label-font);

@@ -22,8 +22,9 @@
   Effects are client-only in Svelte 5, so the canvas is never touched during SSR.
 
   Themed from the live `--color-*` semantic tokens read off the container, and
-  re-themed on `data-theme` / `prefers-color-scheme` change (#244). The per-series
-  palette is an alpha ramp off `--color-accent` — no hardcoded colour list.
+  re-themed on `data-theme` / `prefers-color-scheme` change (#244). Each series
+  takes the theme's categorical palette (`--color-data-1` … `-8`) when the theme
+  defines one, else an alpha ramp off `--color-accent` — no hardcoded colour list.
   Soft-empty: no series/category → renders nothing.
 
   `band` shades a run of categories, inclusive (a stay inside a run of days).
@@ -31,7 +32,7 @@
   `data-band` and the band's label, so it is never encoded only in pixels.
 
   A series with `tone: "muted"` draws in the secondary text colour, behind the
-  accent series, and leaves the accent ramp to the others. `yCeiling` and
+  accent series, and leaves the palette (or accent ramp) to the others. `yCeiling` and
   `ySecondaryCeiling` make an axis reach at least that value (larger data still
   extends it), so small values look small: 3 mm of rain on a 20 mm scale.
 
@@ -80,7 +81,7 @@
 
 <script>
   import { watchTheme } from "./map-utils.js";
-  import { bandRows, buildChartOption, makeFmt } from "./renderer/chart-option";
+  import { bandRows, buildChartOption, makeFmt, readPalette } from "./renderer/chart-option";
 
   let {
     /** @type {string[]} The category (x / pie-angle) ticks. */
@@ -207,6 +208,7 @@
         border: token("--color-border", "#e5e7eb"),
         surface: token("--color-surface", "#ffffff"),
         band: token("--chart-band-bg", ""),
+        palette: readPalette((name) => token(name, "")),
       },
       locale,
       legend,

@@ -1,6 +1,6 @@
 # aiaiai Design System — Theming Reference
 
-Last updated: 2026-07-23
+Last updated: 2026-12-14
 
 Guide for creating themes at Tier 1 (Branded) and Tier 2 (Bespoke) levels. Includes token override maps, examples, application method, and verification checklists.
 
@@ -11,7 +11,8 @@ Guide for creating themes at Tier 1 (Branded) and Tier 2 (Bespoke) levels. Inclu
 ### Theme, scheme, and accessibility preferences are separate axes
 
 - `data-theme` selects brand/personality tokens (`aiaiai`, `valongo`, future
-  `ubp`).
+  `ubp`). `base` also applies at `:root`, under any `data-theme` (see
+  [The base theme](#the-base-theme-basecss)).
 - `data-scheme="dark"` activates the generic dark semantic layer already
   shipped in `tokens/semantic.css`. Light is the base layer.
 - `data-contrast`, `data-text-size`, and `data-link-highlight` layer
@@ -160,6 +161,12 @@ Tier 2 themes may override ALL of the following categories. Items marked "FIXED"
 | `--color-warning-subtle` | Yes | |
 | `--color-info` | Yes | |
 | `--color-info-subtle` | Yes | |
+| `--color-{destructive,success,warning,info}-text` | Yes | Small status words: >= 4.5:1 on its `-subtle` wash and on surface |
+| `--color-brand-line` | Yes | Contour line on the dark anchor, drawn at full opacity. Default: the anchor's muted ink mixed 24% into the anchor |
+| `--color-field-glass` | Yes | Fill of a control on the dark anchor. Default: `transparent` |
+| `--color-field-glass-line` | Yes | Boundary of a control on the dark anchor: >= 3:1 on the anchor. Default: `--color-on-dark-anchor-muted` |
+| `--color-field-cta` / `--color-on-field-cta` | Yes | The one primary action on the dark anchor: >= 4.5:1 as a pair. Defaults: `--color-on-dark-anchor` / `--color-surface-dark-anchor` |
+| `--color-data-1` … `--color-data-8` | Yes | Categorical chart palette, each >= 3:1 on surface. **No default**: without it, charts keep the accent ramp |
 
 #### Typography (10+ tokens)
 
@@ -168,6 +175,7 @@ Tier 2 themes may override ALL of the following categories. Items marked "FIXED"
 | `--font-sans` | Yes | Must be legible at 13px+ |
 | `--font-mono` | Yes | Must be fixed-width |
 | `--type-display-size` | Yes | |
+| `--type-display{,-xl,-2xl}-stretch` | Yes | Display width (`font-stretch`). Default `normal`; a narrower value needs a face with a `wdth` axis |
 | `--type-heading-lg-size` | Yes | |
 | `--type-heading-size` | Yes | |
 | `--type-heading-sm-size` | Yes | |
@@ -311,6 +319,65 @@ Tier 2 themes may override ALL of the following categories. Items marked "FIXED"
   /* Total: ~54 tokens. Spacing, grid, accessibility unchanged. */
 }
 ```
+
+---
+
+## The base theme (`base.css`)
+
+`tokens/themes/base.css` is the white-label default Atelier hosts fall back to: what an
+unbranded or one-colour tenant wears ("Territory", petrol `#0f5466`). It is a Tier 2
+theme: it sets colour, radius and display type.
+
+**Selector.** `:root, [data-theme="base"]`. Claiming `:root` (0,1,0) makes the base
+apply under any tenant's own `data-theme` value, and a tenant's compiled delta
+(`:root` plus its own `data-theme` attribute, 0,2,0) wins over it. The dark block,
+`:root[data-scheme="dark"], [data-theme="base"][data-scheme="dark"]`, ties the generic
+dark layer and wins by source order, so import `base.css` after `semantic.css` and
+`components.css`. A tenant's own dark delta needs `:root` plus both attributes (0,3,0)
+to win over it.
+
+```css
+@import '@aiaiai-pt/design-system/tokens/base.css';
+@import '@aiaiai-pt/design-system/tokens/semantic.css';
+@import '@aiaiai-pt/design-system/tokens/components.css';
+@import '@aiaiai-pt/design-system/tokens/themes/base.css';
+```
+
+**Font.** `--font-sans` is `"Instrument Sans Variable", "Instrument Sans", sans-serif`.
+The host loads the variable face (`@fontsource-variable/instrument-sans`), which has a
+`wdth` axis; with the static face only, `--type-display*-stretch: 82%` draws at normal
+width.
+
+**Roles.** The base gives values to roles Sistema already has, and adds names only where
+none existed:
+
+| Territory role | Sistema role |
+|---|---|
+| brand field, on-field, field-muted | `--color-surface-dark-anchor`, `--color-on-dark-anchor`, `--color-on-dark-anchor-muted` |
+| brand, brand-text, brand-subtle | `--color-brand-primary`, `--color-brand-primary-text`, `--color-surface-tinted` (all follow the accent) |
+| on-accent, surface-sunken, focus | `--color-text-on-accent`, `--color-surface-tertiary`, `--focus-ring-color` |
+| status new / in progress / done / at risk | `--color-info`, `--color-warning`, `--color-success`, `--color-destructive`, each with `-subtle` and `-text` |
+| contour line, glass, glass line, field CTA | `--color-brand-line`, `--color-field-glass`, `--color-field-glass-line`, `--color-field-cta`, `--color-on-field-cta` (new) |
+| data palette | `--color-data-1` … `--color-data-8` (new, no default) |
+| display width | `--type-display-stretch`, `--type-display-xl-stretch`, `--type-display-2xl-stretch` (new, default `normal`) |
+
+**Charts.** `EChart` reads `--color-data-1` … `-8` off its container: series `i` takes
+colour `i`, cycling after the eighth. A theme with no palette keeps the alpha ramp off
+`--color-accent`, unchanged. `ResultsChart` paints its bars in
+`var(--color-data-1, var(--color-accent))`.
+
+**Contrast, measured.** `tests/base-theme-contrast.test.ts` re-reads `base.css` and
+measures every pair it draws, light and dark: text at 4.5:1 (text, secondary and muted
+text on each surface, accent as link text, text on accent, on-anchor and muted on the
+anchor, the field CTA pair, each status `-text` on its wash and on surface), and
+non-text at 3:1 (the glass line on the anchor; the focus ring on surface, secondary,
+tertiary and the anchor; each status fill and data colour on surface). The contour line
+is held to a band, 1.6–2.2:1 on the anchor, so it reads as one quiet weight.
+`tests/status-text-contrast.test.ts` enrols `base` with every other theme.
+
+**Dark.** The citizen portal offers dark; the staff backoffice does not. The dark block
+re-hues `@atelier/brand-theme`'s dark lightness steps to petrol, lifts the accent for
+link contrast and flips its text to dark ink. The anchor roles do not change.
 
 ---
 

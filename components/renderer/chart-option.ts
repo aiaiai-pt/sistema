@@ -8,9 +8,10 @@
  * produced option's structure.
  *
  * Theming is token-driven (the caller reads the live `--color-*` tokens off the
- * chart container and passes them in) — there is NO hardcoded colour list; the
- * per-series / per-slice palette is an ALPHA RAMP off the single `--color-accent`
- * so any number of series stays on-theme through dark / high-contrast schemes.
+ * chart container and passes them in) — there is NO hardcoded colour list. When
+ * the theme defines the categorical data palette (`--color-data-1` … `-8`), each
+ * series / slice takes the next palette colour; when it defines none, the
+ * palette is an ALPHA RAMP off the single `--color-accent`, exactly as before.
  *
  * The option CONTAINS DS-supplied formatter functions (locale number formatting,
  * tooltip composition). That is deliberate and does NOT violate the JSON-only
@@ -33,6 +34,33 @@ export interface ChartTokens {
   surface: string;
   /** Wash behind a `band` (`--chart-band-bg`); falls back to an accent wash. */
   band?: string;
+  /** The theme's categorical data palette (`--color-data-1` … `-8`, see
+      `readPalette`). Absent or empty: series take the accent ramp. */
+  palette?: readonly string[];
+}
+
+/** The categorical palette tokens, in series order. */
+export const DATA_PALETTE_TOKENS: readonly string[] = Array.from(
+  { length: 8 },
+  (_, i) => `--color-data-${i + 1}`,
+);
+
+/**
+ * Read the theme's categorical palette through `read(tokenName)`, which returns
+ * the token's value or `""` when the theme does not define it. The palette is the
+ * run of defined colours from `--color-data-1`, stopping at the first undefined
+ * one; `undefined` when the theme defines none, so the chart keeps the accent ramp.
+ */
+export function readPalette(
+  read: (name: string) => string,
+): string[] | undefined {
+  const palette: string[] = [];
+  for (const name of DATA_PALETTE_TOKENS) {
+    const value = read(name).trim();
+    if (!value) break;
+    palette.push(value);
+  }
+  return palette.length > 0 ? palette : undefined;
 }
 
 /** A run of categories to shade, inclusive at both ends (a stay inside a run
@@ -149,11 +177,21 @@ export function withAlpha(color: string, alpha: number): string {
 }
 
 /**
- * Per-series / per-slice colour: an alpha ramp off the accent so N series stay
- * distinguishable AND on-theme without a hardcoded palette. Emits ZRender-safe
- * `rgb()`/`rgba()` so ECharts emphasis (`color.lift`) works on hover.
+ * Per-series / per-slice colour. With a theme palette, series `i` takes palette
+ * colour `i`, cycling after the last. Without one, an alpha ramp off the accent
+ * keeps series on-theme without a hardcoded list (from the 6th series on the ramp
+ * bottoms out at 0.35, which is why themes with many series define a palette).
+ * Emits ZRender-safe `rgb()`/`rgba()` so ECharts emphasis (`color.lift`) works on
+ * hover.
  */
-export function seriesColor(accent: string, i: number): string {
+export function seriesColor(
+  accent: string,
+  i: number,
+  palette?: readonly string[],
+): string {
+  if (palette && palette.length > 0) {
+    return withAlpha(palette[i % palette.length], 1);
+  }
   const alpha = Math.max(0.35, 1 - i * 0.15);
   return withAlpha(accent, alpha);
 }
@@ -171,7 +209,9 @@ function buildPieOption(
   const fmt = makeFmt(opts.locale || "en");
   const first = data.series[0];
   const inner = `${Math.round(Math.min(Math.max(innerRadius, 0), 0.9) * 100)}%`;
-  const palette = data.category.map((_, i) => seriesColor(tokens.accent, i));
+  const palette = data.category.map((_, i) =>
+    seriesColor(tokens.accent, i, tokens.palette),
+  );
 
   return {
     animation: false,
@@ -222,7 +262,7 @@ function toEchartsSeries(
   const color =
     s.tone === "muted"
       ? mutedColor(tokens.textSecondary)
-      : seriesColor(tokens.accent, i);
+      : seriesColor(tokens.accent, i, tokens.palette);
   // The value dimension is y for vertical charts, x for horizontal.
   const axisKey = horizontal ? "xAxisIndex" : "yAxisIndex";
   const axisIndex = s.axis === "secondary" && ySecondary ? 1 : 0;
