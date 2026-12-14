@@ -13,7 +13,11 @@ feat → MINOR, breaking → MAJOR.
   every width. It is now `inert` and, once the slide-out has played, `visibility: hidden`.
   Opening it moves focus to its close button, Tab stays inside while it is open, and every
   way of closing it (close button, scrim, Escape) returns focus to the toggle. Escape does
-  nothing while it is closed (atelier#1878, WCAG 2.4.3).
+  nothing while it is closed (atelier#1878, WCAG 2.4.3). The Tab trap wraps on the last
+  element that can really take focus (not a disabled button, a `tabindex="-1"` element
+  or one not drawn; a `<summary>` counts), and a menu closed after the window widened
+  past the breakpoint, where the toggle is hidden, hands focus to the banner instead of
+  dropping it to `<body>`.
 - **Map zoom buttons say what they do, at a target size a finger can hit.** OpenLayers'
   zoom buttons were named by their "+" / "–" glyph, with English tooltips, at about
   20.6px. `MapPicker`, `MapDisplay`, `MapCluster` and `MapHeatmap` take `zoomInLabel` /

@@ -143,3 +143,64 @@ describe("SiteHeader mobile menu focus", () => {
     expect(document.activeElement).toBe(last);
   });
 });
+
+describe("SiteHeader mobile menu focus, review follow-ups", () => {
+  function renderWith(markup: string) {
+    target = document.createElement("div");
+    document.body.appendChild(target);
+    const custom = createRawSnippet(() => ({ render: () => markup }));
+    component = mount(SiteHeader, { target, props: { menu: custom } });
+    flushSync();
+    return {
+      panel: document.querySelector(".site-header-panel") as HTMLElement,
+      toggle: document.querySelector(".site-header-toggle") as HTMLButtonElement,
+      close: document.querySelector(".site-header-close") as HTMLButtonElement,
+      header: document.querySelector("header.site-header") as HTMLElement,
+    };
+  }
+
+  it("should_wrap_tab_from_the_last_reachable_element_past_unreachable_matches", () => {
+    const { toggle, close, panel } = renderWith(
+      `<div><a href="/a">A</a><a href="/b" id="last-real">B</a>` +
+        `<button disabled>Off</button><span tabindex="-1">x</span>` +
+        `<a href="/hidden" id="hidden-link">Hidden</a></div>`,
+    );
+    // jsdom has no layout: this link reports itself undrawn, as
+    // checkVisibility() does for display:none in a browser.
+    (panel.querySelector("#hidden-link") as HTMLElement & { checkVisibility: () => boolean })
+      .checkVisibility = () => false;
+    open(toggle);
+    (panel.querySelector("#last-real") as HTMLElement).focus();
+    expect(key("Tab").defaultPrevented, "Tab from the last reachable link wraps").toBe(true);
+    expect(document.activeElement).toBe(close);
+    expect(key("Tab", { shiftKey: true }).defaultPrevented).toBe(true);
+    expect(document.activeElement!.id).toBe("last-real");
+  });
+
+  it("should_count_a_summary_as_reachable", () => {
+    const { toggle, close, panel } = renderWith(
+      `<div><a href="/a">A</a><details><summary id="more">More</summary><a href="/c">C</a></details></div>`,
+    );
+    // Closed <details>: its link is not drawn.
+    (panel.querySelector("details a") as HTMLElement & { checkVisibility: () => boolean })
+      .checkVisibility = () => false;
+    open(toggle);
+    (panel.querySelector("#more") as HTMLElement).focus();
+    expect(key("Tab").defaultPrevented, "the summary is the last stop").toBe(true);
+    expect(document.activeElement).toBe(close);
+  });
+
+  it("should_focus_the_banner_when_the_menu_closes_with_its_toggle_hidden", () => {
+    // Opened on a phone, closed after the window widened past the
+    // breakpoint: the toggle is display:none and refuses focus.
+    const { toggle, header } = renderWith(`<a href="/a">A</a>`);
+    open(toggle);
+    toggle.focus = () => {};
+    key("Escape");
+    expect(document.activeElement).toBe(header);
+    expect(header.getAttribute("tabindex")).toBe("-1");
+    // Focusable only for the hand-off.
+    header.blur();
+    expect(header.hasAttribute("tabindex")).toBe(false);
+  });
+});
