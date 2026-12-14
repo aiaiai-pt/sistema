@@ -473,7 +473,7 @@
   }
 
   .table-row-selected {
-    background: var(--color-accent-subtle) !important;
+    background: var(--table-row-selected-bg) !important;
   }
 
   .table-row-active {
@@ -483,7 +483,7 @@
 
   /* Active + selected: active indicator bar over the selected background. */
   .table-row-active.table-row-selected {
-    background: var(--color-accent-subtle) !important;
+    background: var(--table-row-selected-bg) !important;
     box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent);
   }
 

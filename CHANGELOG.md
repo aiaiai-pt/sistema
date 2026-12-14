@@ -34,6 +34,38 @@ feat → MINOR, breaking → MAJOR.
   `--type-display-2xl-stretch` (default `normal`), read by the `.type-display*`
   utilities, `Hero`'s title, and the value of `StatCard` and `KpiRegister` (through
   `--stat-value-stretch`).
+- **`--table-row-selected-bg`.** `DataTable` paints a bulk-selected row from this
+  component token instead of a fixed `--color-accent-subtle`. It defaults to
+  `--color-accent-subtle`, so other themes look as they did. A theme whose accent is red,
+  orange or amber can set a neutral, so selection does not read as a status.
+- **Control boundaries at 3:1 in `base` (WCAG 1.4.11).** An input, a checkbox and a
+  secondary button are found by their border alone. In `base`, `--input-border`,
+  `--checkbox-border` and `--button-secondary-border` take a petrol-hued line, `#7a898f`:
+  3.62:1 on the surface, 3.36:1 on the secondary surface and 3.13:1 on the sunken one.
+  In dark it is `#65757a`: 3.84 / 3.52 / 3.13. Before, they sat at 1.27–1.59:1 on the
+  surface. The line keeps the width of `--elevation-border`. `--input-border-focus` sits a
+  2:1 step past it (`#4b595f`, 7.26:1; dark `#9aabb0`), because an input shows focus only
+  by swapping its border. `EmptyState`'s secondary action drew its own hairline. It now
+  reads `--button-secondary-border` (the same value by default) and follows. The hairline
+  `--color-border` is unchanged. Under `data-contrast="high"`, `base` hands these borders
+  back to `--elevation-border`, so high contrast still draws them in black or white.
+- **The selected row in `base` is the sunken surface.** `base` sets
+  `--table-row-selected-bg` to `--color-surface-tertiary`. Selection reads as the checked
+  box plus the sunken fill, and the open row keeps its accent edge.
+
+### Known issues
+
+- **Control boundaries in the other themes are below 3:1.** This release does not change
+  them. `--input-border` and `--button-secondary-border` go through
+  `--elevation-border` (the hairline) and `--checkbox-border` goes through
+  `--elevation-border-strong`. On the surface, input and secondary button / checkbox are:
+  - Sistema's default and `aiaiai`: 1.29:1 / 1.74:1;
+  - `branded-example`: 1.32 / 1.97;
+  - `valongo`: 1.37 / 2.07;
+  - `ubp`: 1.42 / 2.45.
+
+  `bespoke-example` draws no border at all. WCAG 1.4.11 asks for 3:1 on a control's only
+  boundary. A theme fixes this by setting those three tokens, as `base` does.
 
 ## [0.77.0] — 2026-12-14
 

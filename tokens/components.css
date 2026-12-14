@@ -663,6 +663,9 @@
      ═══════════════════════════════════════════════ */
 
   --table-row-active-bg: var(--color-surface-tertiary);
+  /* The bulk-selected row (the checkbox column). A theme whose accent is red, orange or
+     amber can set it to a neutral so selection does not read as a status. */
+  --table-row-selected-bg: var(--color-accent-subtle);
 
   /* ═══════════════════════════════════════════════
      CONDITION TABLE

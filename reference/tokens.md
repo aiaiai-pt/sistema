@@ -406,7 +406,7 @@ This is the canonical token table for the aiaiai design system. All tokens from 
 | `--button-secondary-bg` | `transparent` | Secondary background | No | Yes | |
 | `--button-secondary-bg-hover` | `#f0ece8` | Secondary hover bg | Follows `--color-surface-secondary` | Yes | |
 | `--button-secondary-text` | `#2c2825` | Secondary text | Follows `--color-text` | Yes | |
-| `--button-secondary-border` | `1px solid #e0d9d1` | Secondary border | No | Yes | |
+| `--button-secondary-border` | `1px solid #e0d9d1` | Secondary border | No | Yes | The background is transparent, so this is the button's only boundary: 3:1 asked (WCAG 1.4.11); the default is 1.29:1, `base` 3.62:1. |
 | `--button-ghost-bg` | `transparent` | Ghost background | No | Yes | |
 | `--button-ghost-bg-hover` | `#f0ece8` | Ghost hover bg | Follows `--color-surface-secondary` | Yes | |
 | `--button-ghost-text` | `#78716c` | Ghost text | Follows `--color-text-secondary` | Yes | |
@@ -423,8 +423,8 @@ This is the canonical token table for the aiaiai design system. All tokens from 
 | `--input-font` | `var(--type-data-font)` = Berkeley Mono | Input text font | No | Yes | Mono for data entry. |
 | `--input-font-size` | `14px` (0.875rem) | Input text size | No | Yes | |
 | `--input-radius` | `var(--radius-sm)` = 2px | Corner radius | No | Yes | |
-| `--input-border` | `1px solid #e0d9d1` | Default border | No | Yes | |
-| `--input-border-focus` | `1px solid #c4bbb0` | Focus border | No | Yes | |
+| `--input-border` | `1px solid #e0d9d1` | Default border | No | Yes | The control's only boundary: WCAG 1.4.11 asks 3:1 on every surface it sits on. The default (1.29:1) falls short; `base` sets 3.62:1. |
+| `--input-border-focus` | `1px solid #c4bbb0` | Focus border | No | Yes | Inputs set `outline: none` and show focus by this swap alone, so it must stand out more than `--input-border`. |
 | `--input-bg` | `#f7f5f3` | Background | Follows `--color-surface` | Yes | |
 | `--input-text` | `#2c2825` | Input text color | Follows `--color-text` | Yes | |
 | `--input-placeholder` | `#a8a29e` | Placeholder color | Follows `--color-text-muted` | Yes | |
@@ -465,7 +465,7 @@ This is the canonical token table for the aiaiai design system. All tokens from 
 |-------|---------------------|------|--------------------|--------------------|-------------|
 | `--checkbox-size` | `16px` | Box size | No | Yes | |
 | `--checkbox-radius` | `2px` | Corner radius | No | Yes | |
-| `--checkbox-border` | `1px solid #c4bbb0` | Border | No | Yes | |
+| `--checkbox-border` | `1px solid #c4bbb0` | Border | No | Yes | The unchecked box's only boundary: 3:1 asked (WCAG 1.4.11); the default is 1.74:1, `base` 3.62:1. |
 | `--checkbox-bg-checked` | `#ff6b35` | Checked background | Follows `--color-accent` | Follows `--color-accent` | |
 | `--checkbox-check-color` | `#faf9f7` | Checkmark color | No | Yes | Must contrast on checked bg. |
 
@@ -582,6 +582,13 @@ This is the canonical token table for the aiaiai design system. All tokens from 
 | `--status-font` | Berkeley Mono | Status font | No | Yes | |
 | `--status-size` | `12px` | Font size | No | Yes | |
 | `--status-gap` | `4px` | Gap between dot and text | No | No | |
+
+### Data Display: Data Table
+
+| Token | Value (resolves to) | Role | Tier 1 Overridable | Tier 2 Overridable | Constraints |
+|-------|---------------------|------|--------------------|--------------------|-------------|
+| `--table-row-active-bg` | `var(--color-surface-tertiary)` | The open row (`active_row_key`), with an accent edge | No | Yes | |
+| `--table-row-selected-bg` | `var(--color-accent-subtle)` | A bulk-selected row (the checkbox column) | Follows `--color-accent-subtle` | Yes | A red, orange or amber accent reads as a status here; `base` sets `var(--color-surface-tertiary)`. |
 
 ### Feedback: Toast
 

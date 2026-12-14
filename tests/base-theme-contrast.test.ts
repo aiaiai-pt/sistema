@@ -114,6 +114,14 @@ function ratio(fg: string, bg: string, t: TokenMap): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** A `border` shorthand token (`<width> solid <colour>`), split into width and colour. */
+function border(token: string, t: TokenMap): { width: string; color: string } {
+  const value = resolve(`var(${token})`, t).trim();
+  const m = value.match(/^(\S+)\s+solid\s+(#[0-9a-f]{3,8}|rgba?\([^)]*\))$/i);
+  if (!m) throw new Error(`not a solid border: ${token} = ${value}`);
+  return { width: m[1], color: m[2] };
+}
+
 // ─── the base theme, light and dark ───────────────────────────────────────────
 const primitives = extractTokens(read("tokens/base.css"), ":root");
 const semantic = extractTokens(read("tokens/semantic.css"), ":root");
@@ -300,6 +308,73 @@ for (const [scheme, t] of [
       expect(r).toBeGreaterThanOrEqual(BRAND_LINE_BAND[0]);
       expect(r).toBeLessThanOrEqual(BRAND_LINE_BAND[1]);
     });
+  });
+}
+
+/** Controls whose border is their only boundary against the surface (WCAG 1.4.11). The
+ *  sunken surface is included: a hovered or bulk-selected table row is sunken, and an
+ *  unchecked box sits on it. */
+const CONTROL_BORDERS = ["--input-border", "--checkbox-border", "--button-secondary-border"];
+const CONTROL_SURFACES = ["--color-surface", "--color-surface-secondary", "--color-surface-tertiary"];
+
+for (const [scheme, t] of [["light", LIGHT], ["dark", DARK]] as const) {
+  describe(`base theme ${scheme} — control boundaries ≥ ${NON_TEXT}`, () => {
+    for (const token of CONTROL_BORDERS) {
+      for (const s of CONTROL_SURFACES) {
+        it(`${scheme}: ${token} on ${s} ≥ ${NON_TEXT}`, () => {
+          expect(baseExists, `${BASE_FILE} must exist`).toBe(true);
+          expect(ratio(border(token, t).color, s, t)).toBeGreaterThanOrEqual(NON_TEXT);
+        });
+      }
+      it(`${scheme}: ${token} keeps the width of --elevation-border`, () => {
+        expect(border(token, t).width).toBe(border("--elevation-border", t).width);
+      });
+    }
+    it(`${scheme}: the hairline --color-border stays quiet (below ${NON_TEXT} on surface)`, () => {
+      expect(ratio("--color-border", "--color-surface", t)).toBeLessThan(NON_TEXT);
+    });
+    // Input focus is drawn only by swapping to --input-border-focus (outline: none), so the
+    // focused boundary must stand out more than the resting one, never less.
+    for (const s of CONTROL_SURFACES) {
+      it(`${scheme}: --input-border-focus on ${s} ≥ ${NON_TEXT} and stronger than the resting border`, () => {
+        const focus = ratio(border("--input-border-focus", t).color, s, t);
+        expect(focus).toBeGreaterThanOrEqual(NON_TEXT);
+        expect(focus).toBeGreaterThan(ratio(border("--input-border", t).color, s, t));
+      });
+    }
+  });
+}
+
+// High contrast (semantic.css) strengthens borders by re-mapping --color-border(-strong) to
+// #000/#fff. It never touches the component tokens, so a literal control border in the base
+// theme would hold it back at 3:1; the controls must still reach at least the hairline.
+const hcLight = extractTokens(read("tokens/semantic.css"), `:root[data-contrast="high"]`);
+const hcDark = extractTokens(
+  read("tokens/semantic.css"),
+  `:root[data-contrast="high"][data-scheme="dark"]`,
+);
+const baseHc = extractTokens(baseCss, `:root[data-contrast="high"]`);
+const HC_LIGHT = merge(primitives, semantic, components, baseLight, hcLight, baseHc);
+const HC_DARK = merge(
+  primitives,
+  semantic,
+  components,
+  baseLight,
+  genericDark,
+  baseDark,
+  hcLight,
+  baseHc,
+  hcDark,
+);
+for (const [scheme, t] of [["high-contrast light", HC_LIGHT], ["high-contrast dark", HC_DARK]] as const) {
+  describe(`base theme ${scheme} — control boundaries keep high contrast's strength`, () => {
+    for (const token of [...CONTROL_BORDERS, "--input-border-focus"]) {
+      it(`${scheme}: ${token} on --color-surface ≥ --color-border on --color-surface`, () => {
+        expect(ratio(border(token, t).color, "--color-surface", t)).toBeGreaterThanOrEqual(
+          ratio("--color-border", "--color-surface", t),
+        );
+      });
+    }
   });
 }
 

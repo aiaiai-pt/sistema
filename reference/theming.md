@@ -366,12 +366,24 @@ colour `i`, cycling after the eighth. A theme with no palette keeps the alpha ra
 `--color-accent`, unchanged. `ResultsChart` paints its bars in
 `var(--color-data-1, var(--color-accent))`.
 
+**Controls.** An input, a checkbox and a secondary button are found by their border alone,
+so `base` gives `--input-border` a petrol-hued line, `#7a898f`: 3.62:1 on the surface,
+3.36:1 on the secondary surface and 3.13:1 on the sunken one. In dark it is `#65757a`.
+`--checkbox-border` and `--button-secondary-border` follow it, and the hairline
+`--color-border` stays quiet at 1.27:1. `--input-border-focus` sits a 2:1 step past the
+resting line (`#4b595f`; dark `#9aabb0`). Under `data-contrast="high"` the controls go back
+to `--elevation-border`, so high contrast still draws them in black or white. A
+bulk-selected `DataTable` row is the sunken surface (`--table-row-selected-bg`), not the
+accent wash. Selection then reads as the checked box plus the fill, and the open row
+keeps its accent edge.
+
 **Contrast, measured.** `tests/base-theme-contrast.test.ts` re-reads `base.css` and
 measures every pair it draws, light and dark: text at 4.5:1 (text, secondary and muted
 text on each surface, accent as link text, text on accent, on-anchor and muted on the
 anchor, the field CTA pair, each status `-text` on its wash and on surface), and
 non-text at 3:1 (the glass line on the anchor; the focus ring on surface, secondary,
-tertiary and the anchor; each status fill and data colour on surface). The contour line
+tertiary and the anchor; each status fill and data colour on surface; the input, checkbox
+and secondary-button borders on surface, secondary and sunken). The contour line
 is held to a band, 1.6–2.2:1 on the anchor, so it reads as one quiet weight.
 `tests/status-text-contrast.test.ts` enrols `base` with every other theme.
 
