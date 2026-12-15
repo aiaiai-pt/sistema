@@ -68,6 +68,84 @@
   let open = $state(false);
   const hasMenu = $derived(!!menu);
 
+  /** @type {HTMLElement | undefined} */
+  let headerEl = $state();
+  /** @type {HTMLButtonElement | undefined} */
+  let toggleEl = $state();
+  /** @type {HTMLElement | undefined} */
+  let panelEl = $state();
+  /** @type {HTMLButtonElement | undefined} */
+  let closeEl = $state();
+
+  const FOCUSABLE =
+    'button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+
+  /**
+   * What Tab can actually reach inside `root`: the selector's matches less
+   * disabled, tabindex=-1 and undrawn ones. A trap that wraps on the last
+   * MATCH lets Tab escape once when that match cannot take focus.
+   * (`checkVisibility` is absent in older engines and jsdom: kept then.)
+   * @param {HTMLElement} root
+   */
+  function focusableIn(root) {
+    return /** @type {HTMLElement[]} */ ([...root.querySelectorAll(FOCUSABLE)]).filter(
+      (el) => !el.matches(':disabled, [tabindex="-1"]') && el.checkVisibility?.() !== false,
+    );
+  }
+
+  // Every way of closing (close button, scrim, Escape) hands focus back to the
+  // toggle that opened the panel, so a keyboard user is never left on an
+  // element that just became inert. The toggle exists only below the
+  // breakpoint: a menu opened on a phone and closed after the window widened
+  // has no toggle to return to, and focus would fall to <body>. Then the
+  // banner itself takes focus (tabindex=-1 for the hand-off), so the next
+  // Tab continues from the top of the page.
+  function closeMenu() {
+    if (!open) return;
+    open = false;
+    toggleEl?.focus();
+    if (document.activeElement === toggleEl || !headerEl) return;
+    // Focusable only for this hand-off, so a click on the banner's empty
+    // space never focuses it.
+    const banner = headerEl;
+    banner.tabIndex = -1;
+    banner.addEventListener("blur", () => banner.removeAttribute("tabindex"), { once: true });
+    banner.focus();
+  }
+
+  // Opening moves focus into the dialog (its close button): the panel is
+  // inert until `open` flips, so this runs after the DOM update.
+  $effect(() => {
+    if (open) closeEl?.focus();
+  });
+
+  /** @param {KeyboardEvent} e */
+  function handleKeydown(e) {
+    if (!open) return;
+    if (e.key === "Escape") {
+      closeMenu();
+      return;
+    }
+    if (e.key !== "Tab" || !panelEl) return;
+    // aria-modal promises containment: Tab wraps inside the open panel
+    // instead of escaping to the page behind the scrim.
+    const focusable = focusableIn(panelEl);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (!panelEl.contains(active)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    } else if (e.shiftKey && active === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
   // Lock body scroll while the mobile panel is open (no-op during SSR).
   $effect(() => {
     if (typeof document === "undefined") return;
@@ -79,6 +157,7 @@
 </script>
 
 <header data-ds="site-header"
+  bind:this={headerEl}
   class="site-header {className}"
   class:has-mobile-menu={hasMenu}
   {...rest}
@@ -95,6 +174,7 @@
     {/if}
     {#if hasMenu}
       <button
+        bind:this={toggleEl}
         type="button"
         class="site-header-toggle"
         aria-expanded={open}
@@ -132,13 +212,17 @@
   <div data-ds="site-header"
     class="site-header-scrim"
     class:open
-    onclick={() => (open = false)}
+    onclick={closeMenu}
     aria-hidden="true"
   ></div>
+  <!-- Closed, the panel is inert (nothing inside is focusable or exposed)
+       and, once slid out, visibility: hidden. -->
   <div data-ds="site-header"
+    bind:this={panelEl}
     id={menuId}
     class="site-header-panel"
     class:open
+    inert={!open}
     role="dialog"
     aria-modal="true"
     aria-label={menuPanelLabel}
@@ -146,10 +230,11 @@
     <div class="site-header-panel-head">
       <span class="site-header-panel-title">{menuPanelLabel}</span>
       <button
+        bind:this={closeEl}
         type="button"
         class="site-header-close"
         aria-label={closeLabel}
-        onclick={() => (open = false)}
+        onclick={closeMenu}
       >
         {#if closeIcon}{@render closeIcon()}{:else}
           <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -167,13 +252,16 @@
   </div>
 {/if}
 
-<svelte:window
-  onkeydown={(e) => {
-    if (e.key === "Escape") open = false;
-  }}
-/>
+<svelte:window onkeydown={handleKeydown} />
 
 <style>
+  /* Focused only as the fallback when the menu closes with its toggle
+     hidden (see closeMenu): a landmark target, not a control, so no ring
+     around the whole banner. */
+  .site-header:focus {
+    outline: none;
+  }
+
   .site-header {
     position: sticky;
     top: 0;

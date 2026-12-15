@@ -21,7 +21,7 @@
 -->
 <script>
   import { fromLonLat } from 'ol/proj.js';
-  import { createTileLayer, createMapStyles, createOverlayLayers, getHeatmapGradient, tileMaxZoom, watchTheme, renderMapError } from './map-utils.js';
+  import { createTileLayer, createMapStyles, createOverlayLayers, getHeatmapGradient, tileMaxZoom, watchTheme, renderMapError, labelZoomButtons } from './map-utils.js';
 
   let {
     /** @type {{ lon: number, lat: number, weight?: number }[]} */
@@ -46,12 +46,24 @@
     layers = [],
     /** @type {number} — max zoom when auto-fitting to points extent */
     maxZoom = 17,
+    /** @type {string} — accessible name and tooltip of the map's zoom-in
+     *  button (localize it) */
+    zoomInLabel = 'Zoom in',
+    /** @type {string} — accessible name and tooltip of the map's zoom-out
+     *  button (localize it) */
+    zoomOutLabel = 'Zoom out',
     /** @type {string} */
     height = '100%',
     /** @type {string} */
     class: className = '',
     ...rest
   } = $props();
+
+  // OpenLayers names its zoom buttons only by their "+" / "–" glyph: give
+  // them the host's words, and follow the labels when they change.
+  $effect(() => {
+    labelZoomButtons(_map, zoomInLabel, zoomOutLabel);
+  });
 
   /** @type {HTMLElement | undefined} */
   let container = $state();
@@ -201,6 +213,16 @@
 ></div>
 
 <style>
+  /* OpenLayers' zoom buttons: at least a 24×24 target (WCAG 2.5.8), the
+     glyph centred. */
+  .map-heatmap :global(.ol-zoom button) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--map-control-size);
+    height: var(--map-control-size);
+  }
+
   .map-heatmap {
     width: 100%;
     border: var(--map-border);

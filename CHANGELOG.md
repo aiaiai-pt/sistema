@@ -6,6 +6,52 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+### Changed
+
+- **The `svelte` peer range is `^5.20.0`** (was `^5.0.0`). `Combobox` and `SealChip` use
+  `$props.id()`, which Svelte added in 5.20; a host on 5.0–5.19 met the old range and
+  failed to compile them (atelier#1878).
+
+### Fixed
+
+- **`SiteHeader`'s closed mobile menu leaves the tab order.** Closed, the panel was only
+  slid off-screen, so its close button and every menu link took focus on every page at
+  every width. It is now `inert` and, once the slide-out has played, `visibility: hidden`.
+  Opening it moves focus to its close button, Tab stays inside while it is open, and every
+  way of closing it (close button, scrim, Escape) returns focus to the toggle. Escape does
+  nothing while it is closed (atelier#1878, WCAG 2.4.3). The Tab trap wraps on the last
+  element that can really take focus (not a disabled button, a `tabindex="-1"` element
+  or one not drawn; a `<summary>` counts), and a menu closed after the window widened
+  past the breakpoint, where the toggle is hidden, hands focus to the banner instead of
+  dropping it to `<body>`.
+- **Map zoom buttons say what they do, at a target size a finger can hit.** OpenLayers'
+  zoom buttons were named by their "+" / "–" glyph, with English tooltips, at about
+  20.6px. `MapPicker`, `MapDisplay`, `MapCluster` and `MapHeatmap` take `zoomInLabel` /
+  `zoomOutLabel` (default "Zoom in" / "Zoom out"), set as each button's `aria-label` and
+  tooltip, and size the buttons to the new `--map-control-size` token (`--icon-size-xl`,
+  above WCAG 2.5.8's 24×24 minimum) (atelier#1878).
+- **A map's address search has a label.** `MapPicker`'s search box was named only by its
+  placeholder, gone as soon as a person types. It now has a visible `<label>`,
+  `searchLabel` (default "Search address"); `ActionFormRenderer` passes `mapSearchLabel`
+  to every map field (atelier#1878, WCAG 3.3.2).
+- **A form's maps name their zoom buttons in the host's language.** `ActionFormRenderer`
+  takes `mapZoomInLabel` / `mapZoomOutLabel` and passes them to every map field's
+  `MapPicker` (atelier#1878).
+- **`Combobox` points only at what is on the page.** Its input named an active option that
+  was not drawn while the list said "Searching…" (an async search keeps its last results
+  as `items` while it fetches) or after a shorter list replaced it, and named its listbox
+  while closed, when the list is not rendered: axe `aria-valid-attr-value`, critical.
+  `aria-activedescendant` now names a drawn option only, `aria-controls` the listbox only
+  while open, and ids come from `$props.id()`, the same in the server render and on
+  hydration. Arrow keys no longer turn the active index into NaN on an empty list (which
+  stuck until the next key typed), and grouped items are navigated in the order they are
+  drawn (atelier#1878).
+- **`DataTable`'s `caption` is a real `<caption>`.** It was an `aria-label` on the
+  `<table>`. It is now the table's first child, visually hidden by default (the text, on
+  an inner span, so the caption box is never clipped) or shown with `captionVisible`
+  (default `false`). The `aria-label` is gone, so the table is named once
+  (atelier#1878, WCAG 1.3.1).
+
 ## [0.78.2] — 2026-12-14
 
 ### Fixed

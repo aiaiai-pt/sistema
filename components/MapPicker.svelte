@@ -48,6 +48,7 @@
     tileMaxZoom,
     watchTheme,
     renderMapError,
+    labelZoomButtons,
     cssPx,
   } from './map-utils.js';
   import {
@@ -90,6 +91,9 @@
     searchProviderUrl = undefined,
     /** @type {[number, number, number, number] | undefined} — viewbox bias for search */
     searchViewbox = undefined,
+    /** @type {string} — the search box's visible label, its accessible name
+     *  (localize it); the placeholder is only a hint and vanishes on typing */
+    searchLabel = 'Search address',
     /** @type {string} — the search box's placeholder, in the host's language */
     searchPlaceholder = 'Search address or place...',
     /** @type {string | undefined} — the search box's line when no address
@@ -141,6 +145,12 @@
      *  search box: it never fires here, so opening an edit form cannot
      *  overwrite the address stored with the pin. */
     onaddress = undefined,
+    /** @type {string} — accessible name and tooltip of the map's zoom-in
+     *  button (localize it) */
+    zoomInLabel = 'Zoom in',
+    /** @type {string} — accessible name and tooltip of the map's zoom-out
+     *  button (localize it) */
+    zoomOutLabel = 'Zoom out',
     /** @type {string} */
     height = '100%',
     /** @type {string | undefined} */
@@ -149,6 +159,12 @@
     class: className = '',
     ...rest
   } = $props();
+
+  // OpenLayers names its zoom buttons only by their "+" / "–" glyph: give
+  // them the host's words, and follow the labels when they change.
+  $effect(() => {
+    labelZoomButtons(_map, zoomInLabel, zoomOutLabel);
+  });
 
   /** @param {number} count @param {'Point' | 'LineString' | 'Polygon'} drawType */
   function defaultCountLabel(count, drawType) {
@@ -642,6 +658,7 @@
 
   {#if search && !disabled}
     <GeoSearch
+      label={searchLabel}
       placeholder={searchPlaceholder}
       noResultsLabel={searchNoResultsLabel}
       {searchingLabel}
@@ -692,6 +709,16 @@
 </div>
 
 <style>
+  /* OpenLayers' zoom buttons: at least a 24×24 target (WCAG 2.5.8), the
+     glyph centred. */
+  .map-picker-canvas :global(.ol-zoom button) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--map-control-size);
+    height: var(--map-control-size);
+  }
+
   .map-picker {
     display: flex;
     flex-direction: column;

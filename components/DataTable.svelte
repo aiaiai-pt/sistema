@@ -129,8 +129,10 @@
     cell = undefined,
     /** @type {import('svelte').Snippet | undefined} */
     children = undefined,
-    /** @type {string | undefined} Accessible name for the <table> itself; spread attributes land on the wrapper. */
+    /** @type {string | undefined} The table's <caption>: its accessible name (spread attributes land on the wrapper). Visually hidden unless `captionVisible`. */
     caption = undefined,
+    /** @type {boolean} Show the caption above the table; by default it is read by assistive technology only. */
+    captionVisible = false,
     /** @type {string} */
     class: className = '',
     ...rest
@@ -235,7 +237,15 @@
   {/if}
 
   <div class="table-scroll">
-    <table class="table" aria-label={caption}>
+    <table class="table">
+      {#if caption}
+        <!-- The table's native name. Hidden on the inner span, not the
+             caption box: clipping a display:table-caption box leaks
+             visibly in some engines (see EChart). -->
+        <caption class="table-caption" class:table-caption-visible={captionVisible}>
+          {#if captionVisible}{caption}{:else}<span class="table-caption-sr">{caption}</span>{/if}
+        </caption>
+      {/if}
       <thead class="table-head">
         <tr>
           {#if selectable}
@@ -393,6 +403,31 @@
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
+  }
+
+  .table-caption {
+    caption-side: top;
+    text-align: start;
+  }
+
+  .table-caption-visible {
+    padding: var(--space-sm) var(--space-md);
+    font-family: var(--type-heading-sm-font);
+    font-size: var(--type-heading-sm-size);
+    font-weight: var(--type-heading-sm-weight);
+    color: var(--color-text);
+  }
+
+  /* Read by assistive technology, not drawn. */
+  .table-caption-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* ─── Head ───

@@ -23,10 +23,6 @@
     bind:value={selected}
   />
 -->
-<script module>
-  let _comboboxUid = 0;
-</script>
-
 <script>
   /**
    * @typedef {{ value: string, label: string, group?: string, description?: string }} ComboboxItem
@@ -66,8 +62,14 @@
     ...rest
   } = $props();
 
-  const comboboxId = `combobox-${_comboboxUid++}`;
+  // $props.id(): the same id in the server render and on hydration (a module
+  // counter differs between the two, leaving references to ids not on the
+  // page).
+  const uid = $props.id();
+  const comboboxId = `combobox-${uid}`;
   const listboxId = `${comboboxId}-listbox`;
+  /** @param {number} index */
+  const optionId = (index) => `${comboboxId}-option-${index}`;
 
   /** @type {HTMLInputElement | undefined} */
   let inputEl;
@@ -122,7 +124,10 @@
     );
   });
 
-  // Group filtered items
+  // Group filtered items, in the order they are drawn: groups in first-seen
+  // order, each item with its position in that order. Arrow keys, Enter and
+  // the option ids all count in this order, so the highlighted row moves
+  // down the list as drawn and every id is the row's own.
   const grouped = $derived.by(() => {
     /** @type {Map<string, ComboboxItem[]>} */
     const groups = new Map();
@@ -131,11 +136,27 @@
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key)?.push(item);
     }
-    return groups;
+    let index = 0;
+    return [...groups.entries()].map(([group, groupItems]) => ({
+      group,
+      items: groupItems.map((item) => ({ item, index: index++ })),
+    }));
   });
 
-  // Precompute index map for O(1) lookup in grouped render loop
-  const filteredIndexMap = $derived(new Map(filtered.map((item, i) => [item, i])));
+  /** The options as drawn, flat. */
+  const ordered = $derived(grouped.flatMap((g) => g.items.map((row) => row.item)));
+
+  // Options are drawn only when not loading and there is something to show
+  // ("Searching…" / "No results" take their place).
+  const showOptions = $derived(!loading && ordered.length > 0);
+
+  // The active option exists only while it is drawn: never an index into
+  // items still held during a search, nor past the end of a shorter list.
+  const activeOptionId = $derived(
+    open && showOptions && activeIndex >= 0 && activeIndex < ordered.length
+      ? optionId(activeIndex)
+      : undefined,
+  );
 
   /**
    * @param {ComboboxItem} item
@@ -162,18 +183,22 @@
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault();
-        activeIndex = (activeIndex + 1) % filtered.length;
+        // Nothing drawn to move to (loading, no results): leave the index
+        // alone rather than `% 0` it into NaN.
+        if (!showOptions) break;
+        activeIndex = activeIndex < 0 || activeIndex >= ordered.length - 1 ? 0 : activeIndex + 1;
         scrollActiveIntoView();
         break;
       case 'ArrowUp':
         e.preventDefault();
-        activeIndex = activeIndex <= 0 ? filtered.length - 1 : activeIndex - 1;
+        if (!showOptions) break;
+        activeIndex = activeIndex <= 0 || activeIndex >= ordered.length ? ordered.length - 1 : activeIndex - 1;
         scrollActiveIntoView();
         break;
       case 'Enter':
         e.preventDefault();
-        if (activeIndex >= 0 && activeIndex < filtered.length) {
-          selectItem(filtered[activeIndex]);
+        if (showOptions && activeIndex >= 0 && activeIndex < ordered.length) {
+          selectItem(ordered[activeIndex]);
         }
         break;
       case 'Escape':
@@ -187,7 +212,7 @@
 
   function scrollActiveIntoView() {
     requestAnimationFrame(() => {
-      const el = document.getElementById(`${comboboxId}-option-${activeIndex}`);
+      const el = activeOptionId ? document.getElementById(activeOptionId) : null;
       el?.scrollIntoView({ block: 'nearest' });
     });
   }
@@ -238,8 +263,8 @@
     class:combobox-input-error={!!error}
     role="combobox"
     aria-expanded={open}
-    aria-controls={listboxId}
-    aria-activedescendant={activeIndex >= 0 ? `${comboboxId}-option-${activeIndex}` : undefined}
+    aria-controls={open ? listboxId : undefined}
+    aria-activedescendant={activeOptionId}
     aria-invalid={error ? true : undefined}
     aria-describedby={hasHint ? hintId : undefined}
     {placeholder}
@@ -268,22 +293,21 @@
         <li class="combobox-empty" role="option" aria-selected="false" aria-disabled="true">
           {searchingLabel}
         </li>
-      {:else if filtered.length === 0}
+      {:else if ordered.length === 0}
         <li class="combobox-empty" role="option" aria-selected="false" aria-disabled="true">
           {noResultsLabel}
         </li>
       {:else}
-        {#each [...grouped.entries()] as [group, groupItems]}
+        {#each grouped as { group, items: groupItems }}
           {#if group}
             <li class="combobox-group" role="presentation">{group}</li>
           {/if}
-          {#each groupItems as item}
-            {@const idx = filteredIndexMap.get(item) ?? -1}
+          {#each groupItems as { item, index: idx }}
             {@const isActive = idx === activeIndex}
             {@const isSelected = item.value === value}
             {@const hl = getHighlight(item.label, query)}
             <li
-              id="{comboboxId}-option-{idx}"
+              id={optionId(idx)}
               class="combobox-item"
               class:combobox-item-active={isActive}
               class:combobox-item-selected={isSelected}
