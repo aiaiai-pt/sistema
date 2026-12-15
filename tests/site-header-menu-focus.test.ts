@@ -204,3 +204,49 @@ describe("SiteHeader mobile menu focus, review follow-ups", () => {
     expect(header.hasAttribute("tabindex")).toBe(false);
   });
 });
+
+// 0.79.1 — jsdom runs no transitions, so the tests above saw the opened panel
+// visible at once and focus land on the close button, while a browser did not:
+// 0.79.0's `.site-header-panel.open` inherited the closed rule's transition, so
+// `visibility` eased from hidden for --duration-normal, and the panel was still
+// hidden in the frame where the close button is focused, so focus() was dropped
+// (atelier portal e2e focus-walk). What the browser does with the cascade is
+// pinned here: opened, the visibility transition takes no time; closed, it
+// waits out the slide, so closing still slides out before the panel hides.
+type Transition = { property: string; duration: string; delay: string };
+
+function transitions(el: Element): Transition[] {
+  const value = getComputedStyle(el).getPropertyValue("transition");
+  return value
+    .split(/,(?![^(]*\))/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const tokens = part.split(/\s+(?![^(]*\))/);
+      const times = tokens.filter((t) => /^-?[\d.]+m?s$|^var\(--duration/.test(t));
+      return { property: tokens[0], duration: times[0] ?? "0s", delay: times[1] ?? "0s" };
+    });
+}
+
+const isZero = (t: string) => /^-?0+(\.0+)?m?s$/.test(t);
+
+describe("SiteHeader mobile menu visibility transition (0.79.1)", () => {
+  it("should_make_the_opened_panel_visible_without_a_transition", () => {
+    const { panel, toggle } = render();
+    open(toggle);
+    const visibility = transitions(panel).filter((t) => t.property === "visibility");
+    expect(visibility, "the open rule names visibility in its transition").toHaveLength(1);
+    expect(isZero(visibility[0].duration), `visibility duration ${visibility[0].duration}`).toBe(true);
+    expect(isZero(visibility[0].delay), `visibility delay ${visibility[0].delay}`).toBe(true);
+  });
+
+  it("should_keep_the_closing_panel_visible_until_the_slide_out_ends", () => {
+    const { panel } = render();
+    const visibility = transitions(panel).find((t) => t.property === "visibility");
+    const transform = transitions(panel).find((t) => t.property === "transform");
+    expect(visibility && transform, "the closed rule transitions transform and visibility").toBeTruthy();
+    // Hidden only once the slide has played: a delay (or a duration) as long as the slide's.
+    const waits = isZero(visibility!.duration) ? visibility!.delay : visibility!.duration;
+    expect(waits).toBe(transform!.duration);
+  });
+});

@@ -6,6 +6,17 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.79.1] — 2026-12-15
+
+### Fixed
+
+- **Opening `SiteHeader`'s mobile menu moves focus to its close button again.** In
+  0.79.0 the opened panel inherited the closed panel's transition, so `visibility` eased
+  in from `hidden` with the slide: the panel was still `visibility: hidden` when focus
+  moved to the close button, the browser dropped it, and focus stayed on the toggle.
+  Opened, the panel is now visible at once (`visibility 0s`); closing still slides out
+  before it hides (atelier#1878, WCAG 2.4.3).
+
 ## [0.79.0] — 2026-12-15
 
 ### Changed

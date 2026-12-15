@@ -379,6 +379,14 @@
     visibility: visible;
     box-shadow: var(--elevation-overlay);
     transform: none;
+    /* Opening, visibility must not ride the slide: eased from hidden, the panel is
+       still hidden in the frame where its close button takes focus, and the browser
+       drops that focus. Visible at once here; the closed rule's transition still
+       keeps it visible while it slides out. */
+    transition:
+      transform var(--duration-normal) var(--easing-enter),
+      visibility 0s linear 0s,
+      box-shadow var(--duration-normal) var(--easing-enter);
   }
   .site-header-panel-head {
     display: flex;
