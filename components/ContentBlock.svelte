@@ -95,6 +95,6 @@
   }
 
   .content-block-prose :global(a) {
-    color: var(--color-accent);
+    color: var(--color-accent-text, var(--color-accent));
   }
 </style>

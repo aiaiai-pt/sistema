@@ -1279,7 +1279,7 @@
   color: var(--color-text-muted);
 }
 .text-primary {
-  color: var(--color-accent);
+  color: var(--color-accent-text, var(--color-accent));
 }
 .text-primary-foreground {
   color: var(--color-text-on-accent);
@@ -1651,7 +1651,7 @@
   color: var(--color-text);
 }
 .hover\:text-primary:hover {
-  color: var(--color-accent);
+  color: var(--color-accent-text, var(--color-accent));
 }
 .hover\:text-destructive:hover {
   color: var(--color-destructive);

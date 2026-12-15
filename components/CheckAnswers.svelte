@@ -157,13 +157,13 @@
     cursor: pointer;
     font-family: var(--type-body-sm-font);
     font-size: var(--type-body-sm-size);
-    color: var(--color-accent);
+    color: var(--color-accent-text, var(--color-accent));
     text-decoration: underline;
     text-underline-offset: 2px;
   }
 
   .check-answers-change:hover {
-    color: var(--color-accent-hover);
+    color: var(--color-accent-text-hover, var(--color-accent-hover));
   }
 
   .check-answers-empty {

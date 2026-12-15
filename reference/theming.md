@@ -152,6 +152,8 @@ Tier 2 themes may override ALL of the following categories. Items marked "FIXED"
 | `--color-accent` | Yes | >= 3:1 on surface |
 | `--color-accent-hover` | Yes | Darker than accent |
 | `--color-accent-subtle` | Yes | |
+| `--color-accent-text` | Optional | The accent as small text on `--color-surface` (Link, prose links, CheckAnswers "Change", Toast and NotificationBell actions, `.text-primary`). Unset, those read `--color-accent`. Set it when the accent clears 3:1 but not 4.5:1, so links stay readable and fills keep the brand colour |
+| `--color-accent-text-hover` | Optional | The same text on hover; unset, `--color-accent-hover` |
 | `--color-destructive` | Yes | Must read as "danger" |
 | `--color-destructive-hover` | Yes | |
 | `--color-destructive-subtle` | Yes | |
