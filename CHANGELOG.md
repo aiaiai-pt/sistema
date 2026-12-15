@@ -6,6 +6,8 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.79.0] — 2026-12-15
+
 ### Changed
 
 - **The `svelte` peer range is `^5.20.0`** (was `^5.0.0`). `Combobox` and `SealChip` use
