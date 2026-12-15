@@ -109,6 +109,6 @@
     font-family: var(--type-label-font);
     font-size: var(--type-label-size);
     letter-spacing: var(--type-label-tracking);
-    color: var(--color-accent);
+    color: var(--color-accent-text, var(--color-accent));
   }
 </style>

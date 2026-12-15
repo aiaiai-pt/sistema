@@ -269,6 +269,8 @@ This is the canonical token table for the aiaiai design system. All tokens from 
 | `--color-accent` | `#ff6b35` | Creation, focus, primary action | Yes | Yes | Must meet 3:1 contrast on `--color-surface` for UI components |
 | `--color-accent-hover` | `#e85a28` | Accent hover state | Yes | Yes | Darker than `--color-accent` |
 | `--color-accent-subtle` | `#fff0e8` | Accent background tint | Yes | Yes | Barely visible tint of accent |
+| `--color-accent-text` | unset → `var(--color-accent)` | The accent as small text on `--color-surface`: Link, prose links, CheckAnswers "Change", Toast/NotificationBell actions, `.text-primary` | Yes | Yes | ≥ 4.5:1 on `--color-surface`. Not defined by the DS; each use falls back to `--color-accent`, so fills, icons and the focus ring never read it |
+| `--color-accent-text-hover` | unset → `var(--color-accent-hover)` | That text on hover (Link, CheckAnswers) | Yes | Yes | ≥ 4.5:1 on `--color-surface` |
 
 ### Color: Semantic States
 

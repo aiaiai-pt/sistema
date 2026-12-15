@@ -65,7 +65,7 @@
 
 <style>
   .link {
-    color: var(--color-accent);
+    color: var(--color-accent-text, var(--color-accent));
     border-radius: var(--radius-sm);
   }
 
@@ -83,7 +83,7 @@
   }
 
   a.link:hover {
-    color: var(--color-accent-hover);
+    color: var(--color-accent-text-hover, var(--color-accent-hover));
   }
 
   a.link:focus-visible {

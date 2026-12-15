@@ -6,6 +6,22 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.80.0] — 2026-12-15
+
+### Added
+
+- **`--color-accent-text` and `--color-accent-text-hover`: the accent as small text, apart
+  from the accent as a fill.** A brand accent is clamped to 3:1 so it works as a fill, and
+  the same token was painted as text, where it needs 4.5:1: a yellow brand's links were
+  3.06:1 on white, and a theme could not darken them without recolouring every button,
+  toggle and checkbox. `Link` (and its hover), prose links in `ContentBlock`,
+  `CheckAnswers`' "Change" (and its hover), the `Toast` action, `NotificationBell`'s
+  "mark all" and the `.text-primary` / `hover:text-primary` utilities now read
+  `var(--color-accent-text, var(--color-accent))` (hover: `--color-accent-text-hover`,
+  then `--color-accent-hover`). The DS defines neither token, so nothing changes until a
+  theme sets them; fills, icons and the focus ring never read them (atelier#1881,
+  WCAG 1.4.3).
+
 ## [0.79.1] — 2026-12-15
 
 ### Fixed
