@@ -6,6 +6,10 @@
 
   Consumes --fileupload-* tokens from components.css.
 
+  The drop zone is named by what it shows (`dropLabel`, or the children): a
+  name it does not show fails WCAG 2.5.3 Label in Name. A host that needs
+  another name passes `aria-label` (it should start with the visible text).
+
   @example
   <FileUpload accept=".pdf,.docx" maxSize={52_428_800} onfiles={(files) => handleFiles(files)}>
     {#snippet icon()}<PhCloudArrowUp size={32} />{/snippet}
@@ -180,7 +184,6 @@
   class:fileupload-dragging={dragging}
   class:fileupload-disabled={disabled}
   {disabled}
-  aria-label="Upload files"
   ondrop={handleDrop}
   ondragover={handleDragOver}
   ondragleave={handleDragLeave}
@@ -192,7 +195,7 @@
   {:else}
     <div class="fileupload-content">
       {#if icon}
-        <span class="fileupload-icon">{@render icon()}</span>
+        <span class="fileupload-icon" aria-hidden="true">{@render icon()}</span>
       {/if}
       <span class="fileupload-text">{dropLabel}</span>
       {#if accept || maxSize}

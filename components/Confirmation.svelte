@@ -55,7 +55,7 @@
 <section data-ds="confirmation" class="confirmation {className}" aria-label={label} {...rest}>
   <div class="confirmation-banner">
     <span class="confirmation-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
         <path
           d="M5 12.5l4.5 4.5L19 7.5"
           stroke="currentColor"

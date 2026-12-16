@@ -35,7 +35,7 @@
     <span class="badge-dot" aria-hidden="true"></span>
   {/if}
   {#if icon}
-    <span class="badge-icon-wrap">{@render icon()}</span>
+    <span class="badge-icon-wrap" aria-hidden={children ? 'true' : undefined}>{@render icon()}</span>
   {/if}
   {#if children}
     {@render children()}

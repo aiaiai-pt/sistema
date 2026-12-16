@@ -42,7 +42,7 @@
     aria-current={active ? 'page' : undefined}
     {...rest}
   >
-    <div class="bottom-nav-icon-wrap">
+    <div class="bottom-nav-icon-wrap" aria-hidden="true">
       {#if icon}{@render icon()}{/if}
       {#if badge}<span class="bottom-nav-badge" aria-hidden="true"></span>{/if}
     </div>
@@ -57,7 +57,7 @@
     aria-current={active ? 'page' : undefined}
     {...rest}
   >
-    <div class="bottom-nav-icon-wrap">
+    <div class="bottom-nav-icon-wrap" aria-hidden="true">
       {#if icon}{@render icon()}{/if}
       {#if badge}<span class="bottom-nav-badge" aria-hidden="true"></span>{/if}
     </div>

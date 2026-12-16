@@ -152,6 +152,13 @@
     outline: none;
   }
 
+  /* The button fills its card: a keyboard focus rings the card (WCAG 2.4.7,
+     atelier#1891); the button itself drew nothing. */
+  .option-grid :global(.option-card):has(.option-button:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
   .option-icon {
     display: flex;
     align-items: center;

@@ -57,6 +57,9 @@
     searchingLabel = 'Searching…',
     /** @type {string} — shown when the filtered list is empty */
     noResultsLabel = 'No results found',
+    /** @type {string} — the option list's name when there is no `label`
+     *  (localize it) */
+    optionsLabel = 'Options',
     /** @type {string} */
     class: className = '',
     ...rest
@@ -287,7 +290,7 @@
       id={listboxId}
       class="combobox-list"
       role="listbox"
-      aria-label={label ?? 'Options'}
+      aria-label={label ?? optionsLabel}
     >
       {#if loading}
         <li class="combobox-empty" role="option" aria-selected="false" aria-disabled="true">
@@ -367,6 +370,12 @@
 
   .combobox-input::placeholder { color: var(--input-placeholder); }
   .combobox-input:focus { outline: none; border: var(--input-border-focus); }
+  /* The darker border alone is too faint to find (about 1.8:1): a keyboard
+     focus also draws the focus ring (WCAG 2.4.7, atelier#1891). */
+  .combobox-input:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
   .combobox-input:disabled { opacity: 0.5; cursor: not-allowed; }
   .combobox-input-error { border-color: var(--input-error-border-color); }
 

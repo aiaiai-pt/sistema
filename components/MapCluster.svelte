@@ -103,6 +103,8 @@
     /** @type {string} — accessible name and tooltip of the map's zoom-out
      *  button (localize it) */
     zoomOutLabel = 'Zoom out',
+    /** @type {string} — the map's accessible name (localize it) */
+    label = 'Map with clustered markers',
     /** @type {string} */
     height = '100%',
     /** @type {string} */
@@ -604,7 +606,7 @@
   class="map-cluster {className}"
   style:height
   role="application"
-  aria-label="Map with clustered markers"
+  aria-label={label}
   {...rest}
 ></div>
 

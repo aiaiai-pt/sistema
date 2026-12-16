@@ -60,6 +60,9 @@
     /** @type {string} — accessible name and tooltip of the map's zoom-out
      *  button (localize it) */
     zoomOutLabel = 'Zoom out',
+    /** @type {string} — the map's accessible name (localize it; say what it
+     *  shows, e.g. the field it draws) */
+    label = 'Map',
     /** @type {string} */
     height = '100%',
     /** @type {string} */
@@ -236,12 +239,15 @@
   });
 </script>
 
+<!-- A named group, not an image: the map holds its zoom buttons, and an
+     image's children are hidden from assistive technology (axe
+     nested-interactive, atelier#1891). -->
 <div data-ds="map-display"
   bind:this={container}
   class="map-display {className}"
   style:height
-  role="img"
-  aria-label="Map"
+  role="group"
+  aria-label={label}
   {...rest}
 ></div>
 

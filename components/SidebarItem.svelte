@@ -64,6 +64,10 @@
 
   /** Whether to show the abbreviation: collapsed, no icon, abbr provided. */
   const showAbbr = $derived(isCollapsed && !icon && !!abbr);
+  /** The icon is decorative unless, collapsed with no `label`, it may be
+   *  the only thing naming the item (atelier#1884: an icon library's
+   *  unnamed `svg` with `role="img"` failed axe svg-img-alt). */
+  const iconHidden = $derived(!isCollapsed || !!label);
 </script>
 
 {#if href && !disabled}
@@ -76,7 +80,7 @@
     title={isCollapsed && label ? label : undefined}
     {...rest}
   >
-    {#if icon}<span class="nav-icon-wrap">{@render icon()}</span>{/if}
+    {#if icon}<span class="nav-icon-wrap" aria-hidden={iconHidden ? 'true' : undefined}>{@render icon()}</span>{/if}
     {#if showAbbr}<span class="nav-abbr" aria-hidden="true">{abbr}</span>{/if}
     {#if !isCollapsed}
       {#if children}<span class="nav-item-label">{@render children()}</span>{/if}
@@ -94,7 +98,7 @@
     title={isCollapsed && label ? label : undefined}
     {...rest}
   >
-    {#if icon}<span class="nav-icon-wrap">{@render icon()}</span>{/if}
+    {#if icon}<span class="nav-icon-wrap" aria-hidden={iconHidden ? 'true' : undefined}>{@render icon()}</span>{/if}
     {#if showAbbr}<span class="nav-abbr" aria-hidden="true">{abbr}</span>{/if}
     {#if !isCollapsed}
       {#if children}<span class="nav-item-label">{@render children()}</span>{/if}

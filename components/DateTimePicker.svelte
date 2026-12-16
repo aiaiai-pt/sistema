@@ -60,6 +60,12 @@
     locale = enUS,
     /** @type {number} */
     minuteStep = 5,
+    /** @type {string | undefined} — the hour select's name. Default: "Hour",
+     *  or "Hora" when `locale` is Portuguese or Spanish. */
+    hourLabel = undefined,
+    /** @type {string | undefined} — the minute select's name. Default:
+     *  "Minute", or "Minuto" when `locale` is Portuguese or Spanish. */
+    minuteLabel = undefined,
     /** @type {((date: Date) => void) | undefined} */
     onchange = undefined,
     /** @type {string | undefined} */
@@ -70,6 +76,17 @@
   } = $props();
 
   const fallbackId = `datetimepicker-${_datetimepickerUid++}`;
+
+  // The time selects speak the picker's language unless the host names them
+  // (atelier#1891): they were fixed English on a Portuguese page.
+  const TIME_NAMES = {
+    en: { hour: 'Hour', minute: 'Minute' },
+    pt: { hour: 'Hora', minute: 'Minuto' },
+    es: { hour: 'Hora', minute: 'Minuto' },
+  };
+  const timeNames = $derived(
+    TIME_NAMES[/** @type {'en' | 'pt' | 'es'} */ ((locale?.code ?? 'en').split('-')[0])] ?? TIME_NAMES.en,
+  );
   const pickerId = $derived(id ?? fallbackId);
   const hintId = $derived(`${pickerId}-hint`);
   const hasHint = $derived(!!error || !!help);
@@ -154,7 +171,7 @@
         value={hours}
         {disabled}
         onchange={handleHourChange}
-        aria-label="Hour"
+        aria-label={hourLabel ?? timeNames.hour}
       >
         {#each Array.from({ length: 24 }, (_, i) => i) as h}
           <option value={h}>{String(h).padStart(2, '0')}</option>
@@ -167,7 +184,7 @@
         value={minutes}
         {disabled}
         onchange={handleMinuteChange}
-        aria-label="Minute"
+        aria-label={minuteLabel ?? timeNames.minute}
       >
         {#each minuteOptions as m}
           <option value={m}>{String(m).padStart(2, '0')}</option>
@@ -257,6 +274,13 @@
   .datetimepicker-select:focus {
     outline: none;
     border: var(--input-border-focus);
+  }
+
+  /* The darker border alone is too faint to find (about 1.8:1): a keyboard
+     focus also draws the focus ring (WCAG 2.4.7, atelier#1891). */
+  .datetimepicker-select:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .datetimepicker-select:disabled {

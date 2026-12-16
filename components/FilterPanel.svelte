@@ -116,7 +116,7 @@
             {/each}
           </select>
           <span class="filter-select-chevron" aria-hidden="true">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </span>
         </div>
       {:else if filter.type === 'boolean'}
@@ -193,6 +193,13 @@
   .filter-select:focus {
     outline: none;
     border: var(--input-border-focus);
+  }
+
+  /* The darker border alone is too faint to find (about 1.8:1): a keyboard
+     focus also draws the focus ring (WCAG 2.4.7, atelier#1891). */
+  .filter-select:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .filter-select-chevron {

@@ -242,6 +242,11 @@
     datePlaceholder?: string;
     /** Shown in an empty date-and-time field. Default: the DateTimePicker's own. */
     dateTimePlaceholder?: string;
+    /** atelier#1891 — the names of a date-and-time field's hour and minute
+     *  selects: DateTimePicker's `hourLabel` / `minuteLabel`. Default: from
+     *  `dateLocale` ("Hora" / "Minuto" in Portuguese and Spanish, else English). */
+    timeHourLabel?: string;
+    timeMinuteLabel?: string;
     /** A11y hint shown when the submit button is disabled because required
      *  fields are empty. Rendered as a polite `role="status"` so screen
      *  readers announce why the form cannot be submitted. */
@@ -301,6 +306,8 @@
     mapZoomOutLabel = "Zoom out",
     datePlaceholder,
     dateTimePlaceholder,
+    timeHourLabel,
+    timeMinuteLabel,
     requiredFieldsMessage = "Fill in all required fields to submit.",
     unsupportedGeometryLabel = (geometryType: string) =>
       `Unsupported geometry type: ${geometryType}. This field cannot be edited here.`,
@@ -1104,6 +1111,8 @@
       value={datetimeValue(values[key])}
       placeholder={dateTimePlaceholder}
       locale={dateLocale}
+      hourLabel={timeHourLabel}
+      minuteLabel={timeMinuteLabel}
       {dateFormat}
       readonly={!editable}
       disabled={fieldDisabled}

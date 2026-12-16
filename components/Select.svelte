@@ -85,7 +85,7 @@
       {/each}
     </select>
     <span class="select-chevron" aria-hidden="true">
-      <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+      <svg aria-hidden="true" width="10" height="6" viewBox="0 0 10 6" fill="none">
         <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </span>
@@ -142,6 +142,13 @@
   .input:focus {
     outline: none;
     border: var(--input-border-focus);
+  }
+
+  /* The darker border alone is too faint to find (about 1.8:1): a keyboard
+     focus also draws the focus ring (WCAG 2.4.7, atelier#1891). */
+  .input:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .input:disabled {

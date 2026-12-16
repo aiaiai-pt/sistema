@@ -6,7 +6,62 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
-## [0.80.0] — 2026-12-15
+## [0.81.0] — 2026-12-16
+
+Accessibility fixes the Atelier admin had been working around (atelier#1884,
+atelier#1891). Every change is a default: no prop is removed or renamed, and a host that
+passed its own names or styles sees them kept.
+
+### Added
+
+- **`DateTimePicker` takes `hourLabel` / `minuteLabel`; `ActionFormRenderer` passes
+  `timeHourLabel` / `timeMinuteLabel`.** The hour and minute selects were named "Hour" and
+  "Minute" in English on every page. Unset, they now follow the picker's `locale`: "Hora" /
+  "Minuto" for Portuguese and Spanish, English otherwise. An `ActionFormRenderer` that
+  passes `dateLocale` gets them in that language with no other change.
+- **`CodeEditor` takes `ariaLabel`, `ariaLabelledby` and `ariaDescribedby`**, set on
+  CodeMirror's editable `.cm-content` (the textbox a screen reader lands on) and kept in
+  step when they change.
+- **`MapDisplay`, `MapHeatmap` and `MapCluster` take `label`**, the map's accessible name
+  (default "Map", "Heatmap", "Map with clustered markers"). An `aria-label` passed through
+  still wins.
+- **`Combobox` takes `optionsLabel`**, the option list's name when the field has no
+  `label` (default "Options"; it was fixed English).
+
+### Fixed
+
+- **Form controls show the focus ring on a keyboard focus** (WCAG 2.4.7). `Input`,
+  `Select`, `Textarea`, `MoneyInput`, `DatePicker`, `DateRangePicker`, `DateTimePicker`'s
+  time selects, `Combobox`, `SearchInput` and `FilterPanel`'s selects dropped the outline
+  and only darkened a 1px border, about 1.8:1, which a keyboard user cannot find. They now
+  draw `--focus-ring-*` on `:focus-visible`; a mouse focus is unchanged. `OptionGrid`'s
+  options drew nothing at all on focus: the focused option's card now shows the ring.
+- **`FileUpload` is named by what it shows** (WCAG 2.5.3 Label in Name). A fixed English
+  `aria-label="Upload files"` replaced the visible drop text, so a speech-input user could
+  not say what they saw. The button is now named by its content (`dropLabel` or the
+  children), including in every `ActionFormRenderer` file field. A host's `aria-label`
+  still wins.
+- **`JsonEditor` names its editor** (WCAG 4.1.2). The label and the help or error text
+  pointed from a plain wrapper `div`, where they named nothing (axe
+  `aria-prohibited-attr`), and CodeMirror's textbox had no name (axe
+  `aria-input-field-name`, on every form with a JSON field). They now name and describe the
+  textbox itself.
+- **`MapDisplay` and `MapHeatmap` are named groups, not images.** They were `role="img"`
+  around OpenLayers' zoom buttons, and an image's children are hidden from assistive
+  technology (axe `nested-interactive`).
+- **Secondary and muted text read 4.5:1 on every default surface** (WCAG 1.4.3).
+  `--color-text-secondary` (neutral-600) read 3.73–4.41:1 on the surface, secondary and
+  tertiary surfaces, and `--color-text-muted` (neutral-500) 1.96–2.32:1. Both now sit
+  between neutral-600 and neutral-700 (5.14:1 and 4.68:1 at their lowest), muted still the
+  lighter. Themes that set their own text colours are unchanged.
+- **Decorative icons are hidden from assistive technology.** An icon a host renders into
+  `Button` (beside a label, or icon-only with an `aria-label`), `Badge` (beside text),
+  `EmptyState`, `FileUpload`, `BottomNavItem`, `MegaMenu` or `SidebarItem` (expanded, or
+  collapsed with a `label`) sits in an `aria-hidden` wrapper, so an icon library's unnamed
+  `svg role="img"` no longer fails axe `svg-img-alt`. Every inline SVG the components
+  draw carries `aria-hidden="true"`. An icon-only `Button` with no name keeps its icon (the
+  icon may be what names it) and logs a console warning.
+
 
 ### Added
 

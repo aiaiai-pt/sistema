@@ -29,8 +29,12 @@
 
   /* Text */
   --color-text: var(--raw-color-neutral-900);
-  --color-text-secondary: var(--raw-color-neutral-600);
-  --color-text-muted: var(--raw-color-neutral-500);
+  /* Secondary and muted text read 4.5:1 or more on the surface, the secondary surface
+     and the tertiary one (WCAG 1.4.3): neutral-600 read 3.73-4.41:1 and neutral-500
+     1.96-2.32:1 there (atelier#1884). Both sit between neutral-600 and neutral-700,
+     muted the lighter of the two. */
+  --color-text-secondary: color-mix(in srgb, var(--raw-color-neutral-600) 30%, var(--raw-color-neutral-700));
+  --color-text-muted: color-mix(in srgb, var(--raw-color-neutral-600) 50%, var(--raw-color-neutral-700));
   --color-text-on-accent: var(--raw-color-white);
 
   /* Accent (orange — creation, focus, primary action) */
