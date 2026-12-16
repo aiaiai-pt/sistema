@@ -56,6 +56,10 @@
     onremove = undefined,
     /** @type {((query: string) => void) | undefined} — async search; parent owns items */
     onsearch = undefined,
+    /** @type {((query: string) => void) | undefined} — optional inline-create action */
+    oncreate = undefined,
+    /** @type {string | ((query: string) => string) | undefined} */
+    createLabel = undefined,
     /** @type {string} — shown when search returns nothing (forwarded to Combobox) */
     noResultsLabel = 'No results found',
     /** @type {string} — shown while searching (forwarded to Combobox) */
@@ -97,7 +101,7 @@
 >
   {#if label}
     <span id={`${mscId}-label`} class="msc-label"
-      >{label}{required ? requiredLabel : ''}</span
+      >{label}{#if required}<span class="sr-only">{requiredLabel}</span><span class="required-mark" aria-hidden="true">*</span>{/if}</span
     >
   {/if}
 
@@ -123,6 +127,8 @@
     {noResultsLabel}
     {searchingLabel}
     onsearch={onsearch}
+    {oncreate}
+    {createLabel}
     onchange={handlePick}
   />
 </div>
@@ -140,6 +146,24 @@
     font-size: var(--input-label-size);
     letter-spacing: var(--input-label-tracking);
     color: var(--input-label-color);
+  }
+
+  .required-mark {
+    color: var(--input-error-text);
+    margin-left: var(--space-2xs, 2px);
+    font-weight: 600;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .msc-chips {

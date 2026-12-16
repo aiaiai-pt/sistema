@@ -26,24 +26,50 @@
 </script>
 
 <div class="layout-stacked" data-layout-shape="stacked">
-  {#each sections as section (section.name)}
-    <Card variant="flat" class="section" role="group" aria-label={section.name}>
-      <h4>{section.name}</h4>
-      <div
-        class="rows"
-        class:two-col={(section.columns ?? 1) === 2}
-        data-columns={section.columns ?? 1}
-      >
-        {#each section.items as parameter}
+  {#each sections as section (section.key ?? section.name)}
+    {#if section.collapsible}
+      <Card variant="flat" class="section" role="group" aria-label={section.name}>
+        <details class="section-details" open={!section.collapsed}>
+          <summary class="section-summary">
+            <span class="section-summary-title">{section.name}</span>
+          </summary>
           <div
-            class="field-row"
-            class:span-full={fieldSpansFull(parameter, section.columns)}
+            class="rows section-details-body"
+            class:two-col={(section.columns ?? 1) === 2}
+            data-columns={section.columns ?? 1}
           >
-            {@render field(parameter)}
+            {#each section.items as parameter}
+              <div
+                class="field-row"
+                class:span-full={fieldSpansFull(parameter, section.columns)}
+              >
+                {@render field(parameter)}
+              </div>
+            {/each}
           </div>
-        {/each}
-      </div>
-    </Card>
+        </details>
+      </Card>
+    {:else}
+      <Card variant="flat" class="section" role="group" aria-label={section.name}>
+        {#if section.name}
+          <h4>{section.name}</h4>
+        {/if}
+        <div
+          class="rows"
+          class:two-col={(section.columns ?? 1) === 2}
+          data-columns={section.columns ?? 1}
+        >
+          {#each section.items as parameter}
+            <div
+              class="field-row"
+              class:span-full={fieldSpansFull(parameter, section.columns)}
+            >
+              {@render field(parameter)}
+            </div>
+          {/each}
+        </div>
+      </Card>
+    {/if}
   {/each}
 </div>
 
@@ -95,5 +121,28 @@
   h4 {
     margin: 0;
     font-size: var(--type-body-size);
+  }
+
+  .section-details {
+    width: 100%;
+  }
+
+  .section-summary {
+    cursor: pointer;
+    font-size: var(--type-body-size);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    list-style-position: inside;
+    user-select: none;
+  }
+
+  .section-summary:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-xs);
+  }
+
+  .section-details-body {
+    margin-top: var(--space-md);
   }
 </style>

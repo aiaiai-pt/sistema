@@ -43,6 +43,8 @@
     size = 'md',
     /** @type {boolean} */
     disabled = false,
+    /** @type {boolean} */
+    required = false,
     /** @type {string | undefined} */
     id = undefined,
     /** @type {string} */
@@ -62,7 +64,9 @@
 
 <div data-ds="select" class="input-group {className}">
   {#if label}
-    <label class="input-label" for={selectId}>{label}</label>
+    <label class="input-label" for={selectId}>
+      {label}{#if required}<span class="required-mark" aria-hidden="true">*</span>{/if}
+    </label>
   {/if}
 
   <div class="select-wrapper">
@@ -71,8 +75,10 @@
       class="input select input-{size}"
       class:input-error={!!error}
       aria-invalid={error ? true : undefined}
+      aria-required={required ? 'true' : undefined}
       aria-describedby={hasHint ? hintId : undefined}
       {disabled}
+      {required}
       bind:value
       onchange={handleChange}
       {...rest}
@@ -111,6 +117,12 @@
     font-size: var(--input-label-size);
     letter-spacing: var(--input-label-tracking);
     color: var(--input-label-color);
+  }
+
+  .required-mark {
+    color: var(--input-error-text);
+    margin-left: var(--space-2xs, 2px);
+    font-weight: 600;
   }
 
   .input {

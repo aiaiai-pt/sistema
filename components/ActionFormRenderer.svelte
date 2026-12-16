@@ -48,6 +48,7 @@
     relationshipTypeCode,
     objectTypeByParam,
     relationshipDisplayName,
+    relationshipCanCreate,
   } from "./action-form-renderer-relationships";
   // #36/#37 — widget-first dispatch (field summaries carry render intent in
   // `widget`; derived-action params in `ui_schema.widget`; legacy params fall
@@ -87,6 +88,8 @@
       columns?: number | null;
       /** Read defensively (hosts carry concrete precondition types). */
       visible_when?: unknown;
+      collapsible?: boolean;
+      collapsed?: boolean;
       parameters?: Entity[];
     }>;
     parameters?: Entity[];
@@ -138,6 +141,17 @@
       typeCode: string,
       ids: string[],
     ) => Promise<SelectOption[]>;
+    /** Optional inline creation for relationship pickers: when provided and the
+     *  parameter allows inline creation, Combobox / MultiSelectCombobox renders
+     *  a footer "+ Create ..." action. Resolves `{value, label}` to auto-select
+     *  the newly created record (or `null` if cancelled). */
+    createEntity?: (
+      typeCode: string,
+      query: string,
+      displayName: string,
+    ) => Promise<SelectOption | null>;
+    /** Consumer-provided label builder for the inline-create footer action. */
+    createEntityLabel?: (displayName: string, query: string) => string;
     /** #41 — per-field server-error binding: `{param_key: message}` rendered
      *  as each field's inline error (the V2a adapter re-binds proxy 4xx field
      *  errors here). Display-only — the HOST owns when errors set and clear. */
@@ -215,7 +229,10 @@
     booleanNoLabel?: string;
     /** Hint shown when a file param has a stored file on edit. */
     fileReplaceLabel?: string;
-    /** Hint shown below a required field (submit modes). */
+    /** Form-level legend shown in submit modes when at least one visible field
+     *  is required (replaces noisy per-field "Required" footers). */
+    requiredLegendLabel?: string;
+    /** Hint shown below a required field (legacy / preview modes). */
     requiredHintLabel?: string;
     /** Combobox: shown when search returns nothing (passed through), and the
      *  same line in every map field's address search. */
@@ -274,6 +291,13 @@
     uploadFile = undefined,
     searchEntities = undefined,
     hydrateEntities = undefined,
+    createEntity = undefined,
+    createEntityLabel = (displayName: string, query: string) =>
+      query.trim()
+        ? `Create "${query.trim()}"`
+        : displayName
+          ? `Create ${displayName}`
+          : "Create new",
     fieldErrors = undefined,
     captcha = undefined,
     submitLabel = "Submit",
@@ -295,6 +319,7 @@
     booleanYesLabel = "Yes",
     booleanNoLabel = "No",
     fileReplaceLabel = "Current file — uploading replaces it",
+    requiredLegendLabel = "Required fields",
     requiredHintLabel = "Required",
     noResultsLabel = "No results found",
     searchingLabel = "Searching…",
@@ -409,6 +434,9 @@
   // submit (it is unreachable). In the legacy fold path this flattens back
   // to exactly `visibleParameters`.
   const gateParameters = $derived(liveSections.flatMap((section) => section.items));
+  const hasRequiredField = $derived(
+    gateParameters.some((parameter) => parameter.required === true),
+  );
   const canSubmit = $derived(
     // #38 — any invalid json draft blocks submit, required or not.
     !Object.values(jsonInvalid).some((message) => message !== null) &&
@@ -530,6 +558,8 @@
             section.visible_when && typeof section.visible_when === "object"
               ? (section.visible_when as Record<string, unknown>)
               : null,
+          collapsible: section.collapsible === true,
+          collapsed: section.collapsed === true,
           order: Number(section.order ?? 0),
           index,
           items,
@@ -753,6 +783,32 @@
     }
   }
 
+  async function handleInlineCreate(parameter: Entity, query: string): Promise<void> {
+    if (!createEntity) return;
+    const key = parameterKey(parameter);
+    const typeCode = relationshipTypeCode(parameter, values);
+    if (!key || !typeCode) return;
+    const created = await createEntity(
+      typeCode,
+      query,
+      relationshipDisplayName(parameter),
+    );
+    if (!created || !created.value) return;
+    const existing = referenceItems[key] ?? [];
+    if (!existing.some((item) => item.value === created.value)) {
+      referenceItems = { ...referenceItems, [key]: [created, ...existing] };
+    }
+    relLabels = {
+      ...relLabels,
+      [key]: { ...(relLabels[key] ?? {}), [created.value]: created.label },
+    };
+    if (isMultiRelationship(parameter)) {
+      addRelId(key, created.value);
+    } else {
+      pickSingleRel(key, created.value);
+    }
+  }
+
   // #34 — relationship label bookkeeping. `relLabels` maps, per param key, a
   // linked entity id → its display label, fed by (a) edit-time hydration
   // through the `hydrateEntities` seam and (b) pick-time capture from the
@@ -967,6 +1023,7 @@
       label={String(parameter.label ?? key)}
       name={key}
       value={typeof values[key] === "number" ? (values[key] as number) : null}
+      required={parameter.required === true}
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
@@ -981,6 +1038,7 @@
       name={key}
       rows={4}
       value={String(values[key] ?? initialValue(parameter) ?? "")}
+      required={parameter.required === true}
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
@@ -1011,6 +1069,7 @@
       label={String(parameter.label ?? key)}
       name={key}
       value={String(values[key] ?? initialValue(parameter) ?? "")}
+      required={parameter.required === true}
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
@@ -1028,6 +1087,7 @@
     <JsonEditor
       label={String(parameter.label ?? key)}
       value={values[key] ?? initialValue(parameter)}
+      required={parameter.required === true}
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
@@ -1042,6 +1102,7 @@
     <DatePicker
       label={String(parameter.label ?? key)}
       value={dateOnlyToDate(values[key])}
+      required={parameter.required === true}
       placeholder={datePlaceholder}
       locale={dateLocale}
       displayFormat={dateFormat}
@@ -1060,6 +1121,7 @@
       name={key}
       value={String(values[key] ?? initialValue(parameter) ?? "")}
       {options}
+      required={parameter.required === true}
       placeholder={selectPlaceholder}
       disabled={fieldDisabled || !editable || options.length === 0}
       error={fieldError}
@@ -1077,6 +1139,7 @@
       name={key}
       type="number"
       value={String(values[key] ?? "")}
+      required={parameter.required === true}
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
@@ -1092,6 +1155,7 @@
       label={String(parameter.label ?? key)}
       name={key}
       value={values[key] ? "true" : "false"}
+      required={parameter.required === true}
       options={[
         { value: "true", label: booleanYesLabel },
         { value: "false", label: booleanNoLabel },
@@ -1109,6 +1173,7 @@
     <DateTimePicker
       label={String(parameter.label ?? key)}
       value={datetimeValue(values[key])}
+      required={parameter.required === true}
       placeholder={dateTimePlaceholder}
       locale={dateLocale}
       hourLabel={timeHourLabel}
@@ -1121,21 +1186,10 @@
       onchange={(date: Date) => setValue(key, date.toISOString())}
     />
   {:else if isRelationshipParam(parameter)}
-    <!-- Relationship / `object_reference` picking, cardinality-aware (#34,
-         atelier#669 D6). Covers the form-surface.v1 `relationship` summary
-         AND the derived-action `object_reference` (+ `multiple`) param.
-         `object_filter` rides the injected searchEntities seam; no seam →
-         disabled (the file-param convention for a missing transport). -->
-    <!-- A target a sibling chooses (`object_type_by_param`): the picker is
-         keyed by the type it searches, so a change of type mounts a fresh one
-         (no typed query, no "already asked" from the other type's list). -->
+    {@const relDisplayName = relationshipDisplayName(parameter)}
+    {@const allowCreate = !!createEntity && editable && !fieldDisabled && relationshipCanCreate(parameter) && !!relationshipTypeCode(parameter, values)}
     {#key relationshipTypeCode(parameter, values)}
     {#if isMultiRelationship(parameter)}
-      <!-- many_to_many: the DS MultiSelectCombobox widget (chips +
-           search-to-add). The renderer contributes only SEMANTICS: the value
-           bag carries the ID LIST, labels come from hydration/pick capture —
-           a single-pick replace of an m2m value is impossible by
-           construction (the widget never holds the selection). -->
       <MultiSelectCombobox
         data-testid="afr-rel-multi"
         label={String(parameter.label ?? key)}
@@ -1145,7 +1199,7 @@
           value: id,
           label: relLabel(key, id),
         }))}
-        placeholder={searchPlaceholder(relationshipDisplayName(parameter))}
+        placeholder={searchPlaceholder(relDisplayName)}
         disabled={!searchEntities ||
           !editable ||
           fieldDisabled ||
@@ -1157,15 +1211,18 @@
         {searchingLabel}
         requiredLabel={requiredLabel}
         onsearch={(query: string) => handleReferenceSearch(parameter, query)}
+        oncreate={allowCreate ? (query: string) => handleInlineCreate(parameter, query) : undefined}
+        createLabel={allowCreate ? (query: string) => createEntityLabel(relDisplayName, query) : undefined}
         onadd={(value: string) => addRelId(key, value)}
         onremove={(value: string) => removeRelId(key, value)}
       />
     {:else}
       <Combobox
         label={String(parameter.label ?? key)}
+        required={parameter.required === true}
         items={relComboItems(parameter)}
         value={String(values[key] ?? "")}
-        placeholder={searchPlaceholder(relationshipDisplayName(parameter))}
+        placeholder={searchPlaceholder(relDisplayName)}
         disabled={!searchEntities ||
           !editable ||
           fieldDisabled ||
@@ -1176,6 +1233,8 @@
         {noResultsLabel}
         {searchingLabel}
         onsearch={(query: string) => handleReferenceSearch(parameter, query)}
+        oncreate={allowCreate ? (query: string) => handleInlineCreate(parameter, query) : undefined}
+        createLabel={allowCreate ? (query: string) => createEntityLabel(relDisplayName, query) : undefined}
         onchange={(value: string) => pickSingleRel(key, value)}
       />
     {/if}
@@ -1347,6 +1406,7 @@
       label={String(parameter.label ?? key)}
       name={key}
       value={String(values[key] ?? initialValue(parameter) ?? "")}
+      required={parameter.required === true}
       readonly={!editable}
       disabled={fieldDisabled}
       error={fieldError}
@@ -1355,12 +1415,7 @@
       aria-required={ariaRequired}
     />
   {/if}
-  {#if isSubmitMode}
-    <!-- EXECUTE surfaces (citizen public-submit AND staff admin-execute,
-         #629 follow-up): just a quiet required hint — the "Required / type"
-         line is operator DEBUG chrome, preview modes only. -->
-    {#if parameter.required}<p class="field-meta">{requiredHintLabel}</p>{/if}
-  {:else}
+  {#if !isSubmitMode}
     <p class="field-meta">
       {String(parameter.required ? "Required" : "Optional")} / {type}
     </p>
@@ -1412,6 +1467,11 @@
         renderedAction?.label ?? renderedAction?.key ?? "Form",
       )}
     >
+      {#if isSubmitMode && hasRequiredField}
+        <p class="required-legend" data-testid="afr-required-legend">
+          <span class="required-legend-mark" aria-hidden="true">*</span> {requiredLegendLabel}
+        </p>
+      {/if}
       <Layout sections={displaySections} field={fieldRow} />
     </svelte:element>
   {/if}
@@ -1611,6 +1671,17 @@
   .field-meta {
     margin: 0;
     font-size: var(--type-caption-size);
+  }
+
+  .required-legend {
+    margin: 0;
+    font-size: var(--type-caption-size);
+    color: var(--color-text-muted);
+  }
+
+  .required-legend-mark {
+    color: var(--input-error-text);
+    font-weight: 600;
   }
 
   .preview-block {

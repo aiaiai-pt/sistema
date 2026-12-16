@@ -41,6 +41,8 @@
     placeholder = 'Search...',
     /** @type {boolean} */
     disabled = false,
+    /** @type {boolean} */
+    required = false,
     /** @type {string | undefined} */
     error = undefined,
     /** @type {string | undefined} */
@@ -60,6 +62,12 @@
     /** @type {string} — the option list's name when there is no `label`
      *  (localize it) */
     optionsLabel = 'Options',
+    /** @type {((query: string) => void) | undefined} — optional inline-create
+     *  callback rendered as a footer action inside the dropdown popover. */
+    oncreate = undefined,
+    /** @type {string | ((query: string) => string)} — label for the inline
+     *  create footer action. */
+    createLabel = (q) => (q.trim() ? `Create "${q.trim()}"` : 'Create new'),
     /** @type {string} */
     class: className = '',
     ...rest
@@ -255,7 +263,9 @@
 
 <div data-ds="combobox" class="combobox {className}" bind:this={anchorEl} {...rest}>
   {#if label}
-    <label class="combobox-label" for={comboboxId}>{label}</label>
+    <label class="combobox-label" for={comboboxId}>
+      {label}{#if required}<span class="required-mark" aria-hidden="true">*</span>{/if}
+    </label>
   {/if}
 
   <input
@@ -269,9 +279,11 @@
     aria-controls={open ? listboxId : undefined}
     aria-activedescendant={activeOptionId}
     aria-invalid={error ? true : undefined}
+    aria-required={required ? 'true' : undefined}
     aria-describedby={hasHint ? hintId : undefined}
     {placeholder}
     {disabled}
+    {required}
     value={open ? query : (selectedItem?.label ?? '')}
     oninput={(e) => { query = /** @type {HTMLInputElement} */ (e.currentTarget).value; handleInput(); }}
     onkeydown={handleKeydown}
@@ -334,6 +346,24 @@
         {/each}
       {/if}
     </ul>
+    {#if oncreate && !loading && !disabled}
+      <div class="combobox-footer">
+        <button
+          type="button"
+          class="combobox-create"
+          data-testid="combobox-create"
+          onmousedown={(e) => {
+            e.preventDefault();
+            const q = query;
+            open = false;
+            oncreate(q);
+          }}
+        >
+          <span class="combobox-create-plus" aria-hidden="true">+</span>
+          <span>{typeof createLabel === 'function' ? createLabel(query) : createLabel}</span>
+        </button>
+      </div>
+    {/if}
   </Popover>
 </div>
 
@@ -351,6 +381,45 @@
     font-size: var(--input-label-size);
     letter-spacing: var(--input-label-tracking);
     color: var(--input-label-color);
+  }
+
+  .required-mark {
+    color: var(--input-error-text);
+    margin-left: var(--space-2xs, 2px);
+    font-weight: 600;
+  }
+
+  .combobox-footer {
+    border-top: var(--elevation-border);
+    padding: var(--space-2xs);
+  }
+
+  .combobox-create {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    width: 100%;
+    padding: var(--space-xs) var(--space-sm);
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-accent-text, var(--color-accent));
+    font-family: var(--font-ui);
+    font-size: var(--type-body-sm-size);
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .combobox-create:hover,
+  .combobox-create:focus-visible {
+    background: var(--color-surface-hover, var(--color-bg-subtle));
+    outline: none;
+  }
+
+  .combobox-create-plus {
+    font-weight: 600;
+    line-height: 1;
   }
 
   .combobox-input {
