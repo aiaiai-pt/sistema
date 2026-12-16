@@ -111,6 +111,13 @@
     border: var(--input-border-focus);
   }
 
+  /* The darker border alone is too faint to find (about 1.8:1): a keyboard
+     focus also draws the focus ring (WCAG 2.4.7, atelier#1891). */
+  .textarea:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
   .textarea:disabled {
     opacity: 0.5;
     cursor: not-allowed;

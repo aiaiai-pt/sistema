@@ -52,6 +52,9 @@
     /** @type {string} — accessible name and tooltip of the map's zoom-out
      *  button (localize it) */
     zoomOutLabel = 'Zoom out',
+    /** @type {string} — the map's accessible name (localize it; say what it
+     *  shows, e.g. the field it draws) */
+    label = 'Heatmap',
     /** @type {string} */
     height = '100%',
     /** @type {string} */
@@ -203,12 +206,15 @@
   });
 </script>
 
+<!-- A named group, not an image: the map holds its zoom buttons, and an
+     image's children are hidden from assistive technology (axe
+     nested-interactive, atelier#1891). -->
 <div data-ds="map-heatmap"
   bind:this={container}
   class="map-heatmap {className}"
   style:height
-  role="img"
-  aria-label="Heatmap"
+  role="group"
+  aria-label={label}
   {...rest}
 ></div>
 

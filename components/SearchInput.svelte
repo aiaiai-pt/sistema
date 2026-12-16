@@ -183,7 +183,7 @@
       {#if loading}
         <span class="search-spinner search-spinner-{size}"></span>
       {:else}
-        <svg class="search-icon search-icon-{size}" viewBox="0 0 256 256" fill="none">
+        <svg aria-hidden="true" class="search-icon search-icon-{size}" viewBox="0 0 256 256" fill="none">
           <circle cx="115.5" cy="115.5" r="67.5" stroke="currentColor" stroke-width="16" fill="none"/>
           <line x1="164.2" y1="164.2" x2="224" y2="224" stroke="currentColor" stroke-width="16" stroke-linecap="round"/>
         </svg>
@@ -274,6 +274,13 @@
   .search-input:focus {
     outline: none;
     border: var(--input-border-focus);
+  }
+
+  /* The darker border alone is too faint to find (about 1.8:1): a keyboard
+     focus also draws the focus ring (WCAG 2.4.7, atelier#1891). */
+  .search-input:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .search-input:disabled {

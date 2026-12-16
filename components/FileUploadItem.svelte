@@ -54,24 +54,24 @@
   <div class="fileupload-item-icon">
     {#if status === 'complete'}
       <!-- Checkmark -->
-      <svg viewBox="0 0 20 20" fill="none">
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
         <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
         <path d="M7 10l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     {:else if status === 'error'}
       <!-- X circle -->
-      <svg viewBox="0 0 20 20" fill="none">
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
         <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
         <path d="M7.5 7.5l5 5M12.5 7.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
       </svg>
     {:else if status === 'uploading'}
       <!-- Arrow up -->
-      <svg viewBox="0 0 20 20" fill="none">
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
         <path d="M10 15V5M10 5l-4 4M10 5l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     {:else}
       <!-- File -->
-      <svg viewBox="0 0 20 20" fill="none">
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
         <path d="M6 3h5l5 5v9a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
         <path d="M11 3v5h5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
       </svg>

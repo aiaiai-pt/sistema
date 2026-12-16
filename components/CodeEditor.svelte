@@ -13,18 +13,25 @@
 
   @example Empty with placeholder
   <CodeEditor language="sql" placeholder="Enter your query..." />
+  @example Named by a visible label
+  <span id="query-label">QUERY</span>
+  <CodeEditor language="sql" ariaLabelledby="query-label" />
+
+  The editable element is CodeMirror's `.cm-content` (role textbox): give it
+  a name with `ariaLabel` or `ariaLabelledby` (WCAG 4.1.2). A name on an
+  ancestor does not reach it.
 -->
 <script>
   import { onMount } from 'svelte';
   import { EditorView, keymap, placeholder as phExtension, lineNumbers as lnExtension } from '@codemirror/view';
-  import { EditorState } from '@codemirror/state';
+  import { Compartment, EditorState } from '@codemirror/state';
   import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
   import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
   import { sql as sqlLang } from '@codemirror/lang-sql';
   import { python as pythonLang } from '@codemirror/lang-python';
   import { json as jsonLang } from '@codemirror/lang-json';
 
-  /** @type {{ value?: string, language?: string, readonly?: boolean, placeholder?: string, lineNumbers?: boolean, minLines?: number, maxLines?: number, class?: string }} */
+  /** @type {{ value?: string, language?: string, readonly?: boolean, placeholder?: string, lineNumbers?: boolean, minLines?: number, maxLines?: number, ariaLabel?: string, ariaLabelledby?: string, ariaDescribedby?: string, class?: string }} */
   let {
     /** @type {string} */
     value = $bindable(''),
@@ -40,6 +47,12 @@
     minLines = 5,
     /** @type {number} */
     maxLines = 20,
+    /** @type {string | undefined} — the editable content's `aria-label` */
+    ariaLabel = undefined,
+    /** @type {string | undefined} — the id(s) of what names the editable content */
+    ariaLabelledby = undefined,
+    /** @type {string | undefined} — the id(s) of what describes it (help, error) */
+    ariaDescribedby = undefined,
     /** @type {string} */
     class: className = '',
   } = $props();
@@ -49,6 +62,18 @@
   /** @type {EditorView | null} */
   let view = null;
   let internalUpdate = false;
+
+  // The name and description CodeMirror puts on its editable `.cm-content`;
+  // reconfigured when they change (an error comes and goes).
+  const contentAria = new Compartment();
+  function contentAttributes() {
+    /** @type {Record<string, string>} */
+    const attrs = {};
+    if (ariaLabel) attrs['aria-label'] = ariaLabel;
+    if (ariaLabelledby) attrs['aria-labelledby'] = ariaLabelledby;
+    if (ariaDescribedby) attrs['aria-describedby'] = ariaDescribedby;
+    return EditorView.contentAttributes.of(attrs);
+  }
 
   /**
    * Get the language extension for the given language name.
@@ -141,6 +166,7 @@
       keymap.of([...defaultKeymap, ...historyKeymap]),
       syntaxHighlighting(defaultHighlightStyle),
       buildThemeFromTokens(container, minLines, maxLines),
+      contentAria.of(contentAttributes()),
       EditorView.updateListener.of((/** @type {import('@codemirror/view').ViewUpdate} */ update) => {
         if (update.docChanged) {
           internalUpdate = true;
@@ -177,6 +203,11 @@
       view?.destroy();
       view = null;
     };
+  });
+
+  $effect(() => {
+    const ext = contentAttributes();
+    view?.dispatch({ effects: contentAria.reconfigure(ext) });
   });
 
   // Sync external value changes into the editor

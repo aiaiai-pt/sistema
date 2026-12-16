@@ -80,14 +80,17 @@
   {#if label}
     <span class="json-editor-label" id={`${editorId}-label`}>{label}</span>
   {/if}
+  <!-- The label, help and error name and describe CodeMirror's editable
+       content, the element a screen reader lands on; on this plain wrapper
+       they reached nothing (atelier#1891). -->
   <div
     class="json-editor-surface"
     class:json-editor-error={!!shownError}
     class:json-editor-disabled={disabled}
-    aria-labelledby={label ? `${editorId}-label` : undefined}
-    aria-describedby={shownError || help ? hintId : undefined}
   >
     <CodeEditor
+      ariaLabelledby={label ? `${editorId}-label` : undefined}
+      ariaDescribedby={shownError || help ? hintId : undefined}
       bind:value={text}
       language="json"
       readonly={readonly || disabled}

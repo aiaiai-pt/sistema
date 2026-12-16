@@ -318,7 +318,7 @@
         <!-- Declarative API -->
         <div class="palette-input-wrap">
           <span class="palette-input-icon" aria-hidden="true">
-            <svg class="palette-icon" viewBox="0 0 256 256" fill="none">
+            <svg aria-hidden="true" class="palette-icon" viewBox="0 0 256 256" fill="none">
               <circle cx="115.5" cy="115.5" r="67.5" stroke="currentColor" stroke-width="16" fill="none"/>
               <line x1="164.2" y1="164.2" x2="224" y2="224" stroke="currentColor" stroke-width="16" stroke-linecap="round"/>
             </svg>

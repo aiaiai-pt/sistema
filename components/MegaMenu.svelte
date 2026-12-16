@@ -76,7 +76,7 @@
       onclick={() => (open = !open)}
     >
       {label}
-      {#if icon}{@render icon()}{:else}
+      {#if icon}<span class="mega-menu-icon" aria-hidden="true">{@render icon()}</span>{:else}
         <svg
           class="mega-menu-chevron"
           class:open
@@ -161,6 +161,12 @@
     box-shadow: inset 0 calc(-1 * var(--nav-service-underline)) 0 0
       var(--color-accent);
   }
+  /* A host's icon in place of the chevron: hidden from assistive technology,
+     laid out as if the wrapper were not there. */
+  .mega-menu-icon {
+    display: contents;
+  }
+
   .mega-menu-chevron {
     width: var(--icon-size-sm);
     height: var(--icon-size-sm);

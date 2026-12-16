@@ -51,7 +51,7 @@
 
 <div data-ds="empty-state" class="empty-state {className}" {...rest}>
   {#if icon}
-    <div class="empty-icon">{@render icon()}</div>
+    <div class="empty-icon" aria-hidden="true">{@render icon()}</div>
   {/if}
 
   <h3 class="empty-heading">{heading}</h3>

@@ -63,6 +63,19 @@
   /** @type {'button' | 'submit' | 'reset'} — cast needed for svelte-check on <button type> */
   const buttonType = $derived(/** @type {'button' | 'submit' | 'reset'} */ (type));
   const classes = $derived(`btn btn-${variant} btn-${size} ${iconOnly ? 'btn-icon-only' : ''} ${className}`.trim());
+
+  // The icon is decorative when the button has a label beside it or a name
+  // of its own (`aria-label`): it is hidden, so an icon library's unnamed
+  // `svg` with `role="img"` no longer fails axe svg-img-alt (atelier#1884). A
+  // button with neither is left alone (its icon may be what names it); an
+  // icon-only one is warned about.
+  const named = $derived(!!(rest['aria-label'] || rest['aria-labelledby'] || rest.title));
+  const iconHidden = $derived(!!children || named);
+  $effect(() => {
+    if (iconOnly && !named) {
+      console.warn('[aiaiai] <Button iconOnly> has no name: pass aria-label (WCAG 4.1.2).');
+    }
+  });
 </script>
 
 {#snippet content()}
@@ -70,7 +83,7 @@
     <span class="spinner" aria-hidden="true"></span>
   {/if}
   {#if icon && !loading}
-    <span class="btn-icon-wrap">{@render icon()}</span>
+    <span class="btn-icon-wrap" aria-hidden={iconHidden ? 'true' : undefined}>{@render icon()}</span>
   {/if}
   {#if children}
     <span class="btn-label">{@render children()}</span>

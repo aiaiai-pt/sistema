@@ -216,7 +216,7 @@
       {startDisplay || startPlaceholder}
     </span>
     <span class="daterange-arrow" aria-hidden="true">
-      <svg viewBox="0 0 256 256" fill="none">
+      <svg aria-hidden="true" viewBox="0 0 256 256" fill="none">
         <line x1="40" y1="128" x2="216" y2="128" stroke="currentColor" stroke-width="16" stroke-linecap="round" />
         <polyline points="168,80 216,128 168,176" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
@@ -353,6 +353,13 @@
   .daterange-trigger:focus {
     outline: none;
     border: var(--input-border-focus);
+  }
+
+  /* The darker border alone is too faint to find (about 1.8:1): a keyboard
+     focus also draws the focus ring (WCAG 2.4.7, atelier#1891). */
+  .daterange-trigger:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .daterange-trigger:disabled {

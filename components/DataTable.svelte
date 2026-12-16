@@ -277,16 +277,16 @@
                   <span class="table-sort-icon" aria-hidden="true">
                     {#if sort_key === col.key}
                       {#if sort_direction === 'asc'}
-                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                        <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none">
                           <path d="M5 2L9 8H1L5 2Z" fill="currentColor"/>
                         </svg>
                       {:else}
-                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                        <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none">
                           <path d="M5 8L1 2H9L5 8Z" fill="currentColor"/>
                         </svg>
                       {/if}
                     {:else}
-                      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style="opacity: 0.3">
+                      <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" style="opacity: 0.3">
                         <path d="M5 2L9 5H1L5 2Z" fill="currentColor"/>
                         <path d="M5 8L1 5H9L5 8Z" fill="currentColor"/>
                       </svg>
