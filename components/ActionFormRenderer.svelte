@@ -1331,6 +1331,7 @@
         {layers}
         {onoutofbounds}
         error={fieldError ?? plan.error ?? geoError}
+        required={parameter.required === true}
         help={fieldHelp}
         label={String(parameter.label ?? key)}
         center={mapInitialCenter(parameter)}
@@ -1352,6 +1353,7 @@
         {boundary}
         {layers}
         error={fieldError ?? plan.error ?? geoError}
+        required={parameter.required === true}
         help={fieldHelp}
         label={String(parameter.label ?? key)}
         center={mapInitialCenter(parameter)}
@@ -1382,6 +1384,7 @@
       {layers}
       {onoutofbounds}
       error={fieldError ?? geoError}
+      required={parameter.required === true}
       help={fieldHelp}
       label={String(parameter.label ?? key)}
       center={mapInitialCenter(parameter) ??

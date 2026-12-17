@@ -83,6 +83,12 @@
     help = undefined,
     /** @type {string | undefined} */
     error = undefined,
+    /** @type {boolean} — the field must hold a value: an asterisk on the
+     *  label and `aria-required` on the address search box. (The map canvas
+     *  is `role="application"`, where ARIA does not allow `aria-required`; the
+     *  search box gets no native `required`, since a pin placed by a map click
+     *  leaves it empty.) The error state marks both `aria-invalid`. */
+    required = false,
     /** @type {boolean} */
     disabled = false,
     /** @type {boolean} — show GeoSearch bar above map */
@@ -653,7 +659,9 @@
 
 <div data-ds="map-picker" class="map-picker {className}" {...rest}>
   {#if label}
-    <label class="map-picker-label" for={pickerId}>{label}</label>
+    <label class="map-picker-label" for={pickerId}>
+      {label}{#if required}<span class="required-mark" aria-hidden="true">*</span>{/if}
+    </label>
   {/if}
 
   {#if search && !disabled}
@@ -667,6 +675,8 @@
       onlocation={handleGeoLocation}
       onresolved={handleResolved}
       bind:coords={searchCoords}
+      ariaRequired={required}
+      ariaInvalid={!!fieldError}
       size="sm"
     />
   {/if}
@@ -698,6 +708,7 @@
     tabindex={shaped && !disabled ? 0 : undefined}
     onkeydown={handleShapeKeydown}
     aria-label={label ?? 'Map picker'}
+    aria-invalid={fieldError ? true : undefined}
     aria-describedby={hasHint ? hintId : undefined}
   ></div>
 
@@ -731,6 +742,12 @@
     font-size: var(--input-label-size);
     letter-spacing: var(--input-label-tracking);
     color: var(--input-label-color);
+  }
+
+  .required-mark {
+    color: var(--input-error-text);
+    margin-left: var(--space-2xs, 2px);
+    font-weight: 600;
   }
 
   .map-picker-canvas {

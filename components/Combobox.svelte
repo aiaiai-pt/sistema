@@ -45,6 +45,14 @@
     required = false,
     /** @type {string | undefined} */
     error = undefined,
+    /** @type {boolean} — `aria-required` on the input WITHOUT the native
+     *  `required`: for a box that is one way into a required composite field
+     *  (MapPicker's address search), which may be empty while the field holds
+     *  a value. */
+    ariaRequired = false,
+    /** @type {boolean} — `aria-invalid` on the input without rendering an
+     *  error line: the composite field that owns this box shows the error. */
+    ariaInvalid = false,
     /** @type {string | undefined} */
     help = undefined,
     /** @type {string} */
@@ -278,8 +286,8 @@
     aria-expanded={open}
     aria-controls={open ? listboxId : undefined}
     aria-activedescendant={activeOptionId}
-    aria-invalid={error ? true : undefined}
-    aria-required={required ? 'true' : undefined}
+    aria-invalid={error || ariaInvalid ? true : undefined}
+    aria-required={required || ariaRequired ? 'true' : undefined}
     aria-describedby={hasHint ? hintId : undefined}
     {placeholder}
     {disabled}
