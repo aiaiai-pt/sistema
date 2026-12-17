@@ -37,6 +37,8 @@
     disabled = false,
     /** @type {boolean} */
     readonly = false,
+    /** @type {boolean} */
+    required = false,
     /** @type {((value: unknown) => void) | undefined} — fires ONLY on a
      *  valid parse (or empty → null); never fires for invalid text */
     onchange = undefined,
@@ -78,7 +80,9 @@
 
 <div data-ds="json-editor" class="json-editor {className}" {...rest}>
   {#if label}
-    <span class="json-editor-label" id={`${editorId}-label`}>{label}</span>
+    <span class="json-editor-label" id={`${editorId}-label`}>
+      {label}{#if required}<span class="required-mark" aria-hidden="true">*</span>{/if}
+    </span>
   {/if}
   <!-- The label, help and error name and describe CodeMirror's editable
        content, the element a screen reader lands on; on this plain wrapper

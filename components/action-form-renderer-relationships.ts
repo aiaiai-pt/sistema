@@ -16,6 +16,10 @@ export type RelationshipMeta = {
    *  `targetTypeCode` when absent (backward-compatible). */
   targetDisplayName?: string;
   cardinality?: string;
+  /** Whether inline creation is allowed for this relationship target.
+   *  Absent or true → allowed when the host provides `createEntity`;
+   *  explicit false → suppressed (e.g. caller lacks create permission). */
+  canCreateInline?: boolean;
 };
 
 type Entity = Record<string, unknown>;
@@ -41,6 +45,8 @@ export function relationshipMeta(parameter: Entity): RelationshipMeta | null {
   const cardinality = carrier.cardinality;
   const targetDisplayName =
     carrier.targetDisplayName ?? carrier.target_display_name;
+  const canCreateInline =
+    carrier.canCreateInline ?? carrier.can_create_inline;
   return {
     relCode: relCode ? String(relCode) : undefined,
     targetTypeCode,
@@ -48,6 +54,7 @@ export function relationshipMeta(parameter: Entity): RelationshipMeta | null {
       ? { targetDisplayName: String(targetDisplayName) }
       : {}),
     cardinality: cardinality ? String(cardinality) : undefined,
+    ...(typeof canCreateInline === "boolean" ? { canCreateInline } : {}),
   };
 }
 
@@ -113,6 +120,13 @@ export function relationshipDisplayName(parameter: Entity): string {
     meta?.targetTypeCode ??
     String(parameter.object_type ?? "")
   );
+}
+
+/** Whether inline creation may be offered for this relationship picker.
+ *  Explicit `canCreateInline: false` suppresses it; otherwise allowed when
+ *  the consuming host supplies a `createEntity` handler. */
+export function relationshipCanCreate(parameter: Entity): boolean {
+  return relationshipMeta(parameter)?.canCreateInline !== false;
 }
 
 /** Normalize a rel value-bag entry onto the ID-list wire shape. */

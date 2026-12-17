@@ -39,6 +39,8 @@
     disabled = false,
     /** @type {boolean} */
     readonly = false,
+    /** @type {boolean} */
+    required = false,
     /** @type {string | undefined} */
     id = undefined,
     /** @type {string | undefined} */
@@ -110,7 +112,9 @@
 
 <div data-ds="money-input" class="money-input input-group {className}">
   {#if label}
-    <label class="input-label" for={inputId}>{label}</label>
+    <label class="input-label" for={inputId}>
+      {label}{#if required}<span class="required-mark" aria-hidden="true">*</span>{/if}
+    </label>
   {/if}
 
   <input
@@ -122,10 +126,12 @@
     class:input-error={!!error}
     class:input-readonly={readonly}
     aria-invalid={error ? true : undefined}
+    aria-required={required ? 'true' : undefined}
     aria-describedby={hasHint ? hintId : undefined}
     {placeholder}
     {disabled}
     {readonly}
+    {required}
     value={display}
     onfocus={handleFocus}
     oninput={handleInput}
@@ -154,6 +160,12 @@
     font-size: var(--input-label-size);
     letter-spacing: var(--input-label-tracking);
     color: var(--input-label-color);
+  }
+
+  .required-mark {
+    color: var(--input-error-text);
+    margin-left: var(--space-2xs, 2px);
+    font-weight: 600;
   }
 
   .input {

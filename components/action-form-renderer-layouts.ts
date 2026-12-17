@@ -50,6 +50,11 @@ export interface LayoutSection {
   /** #634 S4 — the section's optional `visible_when` predicate, carried
    *  from the contract for live show/hide (see action-form-visibility). */
   visibleWhen?: Record<string, unknown> | null;
+  /** Optional progressive disclosure: render the section inside a collapsible
+   *  `<details>` wrapper (e.g. default-compiled Advanced / Governance group). */
+  collapsible?: boolean;
+  /** When `collapsible` is true, whether the section starts collapsed. */
+  collapsed?: boolean;
 }
 
 import {

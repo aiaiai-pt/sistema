@@ -36,7 +36,7 @@
     /** @type {string | undefined} */
     label = undefined,
     /** @type {string | undefined} */
-    placeholder = 'Select date',
+    placeholder = undefined,
     /** @type {string | undefined} */
     help = undefined,
     /** @type {string | undefined} */
@@ -47,6 +47,8 @@
     disabled = false,
     /** @type {boolean} */
     readonly = false,
+    /** @type {boolean} */
+    required = false,
     /** @type {Date | undefined} */
     min = undefined,
     /** @type {Date | undefined} */
@@ -74,6 +76,16 @@
   let triggerEl = $state();
   let viewDate = $state(value ?? new Date());
 
+  const PLACEHOLDER_BY_LANG = {
+    en: 'Select date',
+    pt: 'Selecionar data',
+    es: 'Seleccionar fecha',
+  };
+  const effectivePlaceholder = $derived(
+    placeholder ??
+      PLACEHOLDER_BY_LANG[/** @type {'en' | 'pt' | 'es'} */ ((locale?.code ?? 'en').split('-')[0])] ??
+      PLACEHOLDER_BY_LANG.en,
+  );
   const displayValue = $derived(value ? format(value, displayFormat, { locale }) : '');
 
   const weekdays = $derived(getWeekdays(locale));
@@ -163,7 +175,9 @@
 
 <div data-ds="date-picker" class="datepicker {className}" {...rest}>
   {#if label}
-    <label class="datepicker-label" for={inputId}>{label}</label>
+    <label class="datepicker-label" for={inputId}>
+      {label}{#if required}<span class="required-mark" aria-hidden="true">*</span>{/if}
+    </label>
   {/if}
 
   <button
@@ -176,13 +190,14 @@
     aria-haspopup="dialog"
     aria-expanded={open}
     aria-invalid={error ? true : undefined}
+    aria-required={required ? 'true' : undefined}
     aria-describedby={hasHint ? hintId : undefined}
     {disabled}
     onclick={handleTriggerClick}
     onkeydown={handleTriggerKeydown}
   >
     <span class="datepicker-value" class:datepicker-placeholder={!value}>
-      {displayValue || placeholder}
+      {displayValue || effectivePlaceholder}
     </span>
     <svg class="datepicker-icon" viewBox="0 0 256 256" fill="none" aria-hidden="true">
       <rect x="40" y="40" width="176" height="176" rx="8" stroke="currentColor" stroke-width="16" fill="none" />
@@ -258,6 +273,12 @@
     flex-direction: column;
     gap: var(--input-label-gap);
     width: 100%;
+  }
+
+  .required-mark {
+    color: var(--input-error-text);
+    margin-left: var(--space-2xs, 2px);
+    font-weight: 600;
   }
 
   .datepicker-label {

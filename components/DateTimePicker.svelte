@@ -44,6 +44,8 @@
     disabled = false,
     /** @type {boolean} */
     readonly = false,
+    /** @type {boolean} */
+    required = false,
     /** @type {Date | undefined} */
     min = undefined,
     /** @type {Date | undefined} */
@@ -144,7 +146,9 @@
 
 <div data-ds="date-time-picker" class="datetimepicker {className}" {...rest}>
   {#if label}
-    <label class="datetimepicker-label" for={pickerId}>{label}</label>
+    <label class="datetimepicker-label" for={pickerId}>
+      {label}{#if required}<span class="required-mark" aria-hidden="true">*</span>{/if}
+    </label>
   {/if}
 
   <div class="datetimepicker-row">
@@ -213,6 +217,12 @@
     font-size: var(--input-label-size);
     letter-spacing: var(--input-label-tracking);
     color: var(--input-label-color);
+  }
+
+  .required-mark {
+    color: var(--input-error-text);
+    margin-left: var(--space-2xs, 2px);
+    font-weight: 600;
   }
 
   .datetimepicker-row {

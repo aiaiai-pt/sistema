@@ -33,6 +33,8 @@
     disabled = false,
     /** @type {boolean} */
     readonly = false,
+    /** @type {boolean} */
+    required = false,
     /** @type {string | undefined} */
     id = undefined,
     /** @type {string} */
@@ -48,7 +50,9 @@
 
 <div data-ds="textarea" class="textarea-group {className}">
   {#if label}
-    <label class="textarea-label" for={textareaId}>{label}</label>
+    <label class="textarea-label" for={textareaId}>
+      {label}{#if required}<span class="required-mark" aria-hidden="true">*</span>{/if}
+    </label>
   {/if}
 
   <textarea
@@ -57,10 +61,12 @@
     class:textarea-error={!!error}
     class:textarea-readonly={readonly}
     aria-invalid={error ? true : undefined}
+    aria-required={required ? 'true' : undefined}
     aria-describedby={hasHint ? hintId : undefined}
     {placeholder}
     {disabled}
     {readonly}
+    {required}
     {rows}
     bind:value
     {...rest}
@@ -86,6 +92,12 @@
     font-size: var(--input-label-size);
     letter-spacing: var(--input-label-tracking);
     color: var(--input-label-color);
+  }
+
+  .required-mark {
+    color: var(--input-error-text);
+    margin-left: var(--space-2xs, 2px);
+    font-weight: 600;
   }
 
   .textarea {

@@ -265,10 +265,11 @@ describe("admin-execute chrome (#629 follow-up — 0.44.1)", () => {
     expect(t.textContent).not.toContain("Placement preview");
   });
 
-  it("field meta is the quiet Required hint, never the type-debug line", () => {
+  it("annotates required fields on their label and shows a form-level legend, never the type-debug line", () => {
     const t = render({ parameters: PARAMS });
-    const metas = [...t.querySelectorAll(".field-meta")].map((m) => m.textContent?.trim());
-    expect(metas).toEqual(["Required"]);
+    expect(t.querySelectorAll(".field-meta").length).toBe(0);
+    expect(t.querySelectorAll(".required-mark").length).toBe(1);
+    expect(t.querySelector("[data-testid='afr-required-legend']")?.textContent).toContain("Required fields");
     expect(t.textContent).not.toContain("/ string");
   });
 
@@ -278,11 +279,11 @@ describe("admin-execute chrome (#629 follow-up — 0.44.1)", () => {
     expect(t.textContent).toContain("Required / string");
   });
 
-  it("public-submit is untouched (header shown, quiet hint)", () => {
+  it("public-submit is untouched (header shown, label marker + form-level legend)", () => {
     const t = render({ parameters: PARAMS, mode: "public-submit" });
     expect(t.querySelector(".renderer-header")).not.toBeNull();
     expect(t.textContent).not.toContain("Placement preview");
-    const metas = [...t.querySelectorAll(".field-meta")].map((m) => m.textContent?.trim());
-    expect(metas).toEqual(["Required"]);
+    expect(t.querySelectorAll(".required-mark").length).toBe(1);
+    expect(t.querySelector("[data-testid='afr-required-legend']")).not.toBeNull();
   });
 });
