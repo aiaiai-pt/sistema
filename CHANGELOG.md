@@ -6,6 +6,36 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.82.1] — 2026-12-17
+
+Accessibility fixes from the Atelier portal and admin (atelier#1885). No prop is removed
+or renamed, and a host's own handlers and names are kept.
+
+### Added
+
+- **`MapPicker` takes `required`**: an asterisk on the label, as on `Input` and `Select`,
+  and `aria-required="true"` on the address search box. The map canvas is
+  `role="application"`, where ARIA does not allow `aria-required`; the search box (a
+  `role="combobox"` textbox, the keyboard way to place the pin) carries it instead,
+  without a native `required`, because a pin placed by a map click leaves the box empty.
+  `ActionFormRenderer` passes `required` to every `geo` and `geometry` field's picker.
+- **`Combobox` takes `ariaRequired` / `ariaInvalid`**, which set `aria-required` /
+  `aria-invalid` on the input without the native `required` or an error line, for a box
+  that is one way into a composite field (MapPicker's search).
+
+### Fixed
+
+- **`SiteHeader`'s mobile menu closes when a link in it is followed.** In a SPA host
+  (SvelteKit client navigation) the menu stayed open over the new page, with focus inside
+  it. A primary click on an `a[href]` in the panel now closes it and returns focus to the
+  toggle. The host's own handlers on the link still fire. A modified or non-primary click,
+  a `target` other than `_self`, a `download` link, a click the host cancelled
+  (`preventDefault`) and a click on anything but a link keep it open. (`MegaMenu`, the
+  desktop disclosure, already closed on a link click.)
+- **`MapPicker` marks an invalid field `aria-invalid`** (WCAG 3.3.1, 4.1.2), on the map
+  canvas and on the address search box, whenever it shows an error (the host's `error` or
+  a geometry it cannot draw). It set neither before.
+
 ## [0.81.0] — 2026-12-16
 
 Accessibility fixes the Atelier admin had been working around (atelier#1884,

@@ -113,6 +113,25 @@
     banner.focus();
   }
 
+  // Following a link in the menu closes it (atelier#1885): in a SPA host the
+  // page changes under the panel, which would otherwise stay open over the
+  // new page with focus inside it. Focus goes back to the toggle, as on every
+  // other close (the router may then move it to the new page). Delegated, so
+  // it runs after the host's own handlers on the link, which still fire. A
+  // click that does not navigate this page keeps the menu: modified or
+  // non-primary clicks (new tab / window), a link for another browsing
+  // context or a download, a click the host cancelled, and non-links.
+  /** @param {MouseEvent} e */
+  function handlePanelClick(e) {
+    if (!open || e.defaultPrevented) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
+    if (!link || !panelEl?.contains(link)) return;
+    const linkTarget = link.getAttribute("target");
+    if ((linkTarget && linkTarget !== "_self") || link.hasAttribute("download")) return;
+    closeMenu();
+  }
+
   // Opening moves focus into the dialog (its close button): the panel is
   // inert until `open` flips, so this runs after the DOM update.
   $effect(() => {
@@ -248,7 +267,10 @@
         {/if}
       </button>
     </div>
-    <div class="site-header-panel-body">{@render menu()}</div>
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions
+         — not a control: it hears the clicks of the links inside, and a
+         keyboard Enter on a link fires the same click. -->
+    <div class="site-header-panel-body" onclick={handlePanelClick}>{@render menu()}</div>
   </div>
 {/if}
 
