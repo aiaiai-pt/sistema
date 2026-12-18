@@ -67,6 +67,6 @@
   .field-row {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-2xs);
   }
 </style>

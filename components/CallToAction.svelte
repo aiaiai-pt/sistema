@@ -91,7 +91,7 @@
 
   .cta-surface {
     background: var(--color-surface-secondary);
-    border: 1px solid var(--color-border);
+    border: var(--border-width) solid var(--color-border);
   }
 
   .cta-accent {

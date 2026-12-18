@@ -112,7 +112,7 @@
     gap: var(--space-md);
     padding: var(--space-xl);
     background: var(--color-surface-secondary);
-    border-left: 3px solid var(--color-accent);
+    border-left: var(--accent-stripe-width) solid var(--color-accent);
     border-radius: var(--card-radius);
     /* Grid child: shrink so a long quote/name wraps instead of overflowing. */
     min-width: 0;

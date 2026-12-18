@@ -371,7 +371,8 @@
                 <button
                   type="button"
                   class="calendar-event-pill"
-                  style="background: {ev.color || 'var(--calendar-event-default-bg)'}; color: {ev.color ? 'var(--color-text-on-accent)' : 'var(--calendar-event-default-text)'};"
+                  class:calendar-event-custom={!!ev.color}
+                  style:background={ev.color || undefined}
                   onclick={(e) => { e.stopPropagation(); handleEventClick(ev); }}
                   title={ev.title}
                 >
@@ -450,9 +451,9 @@
                   height: calc({height} * var(--calendar-slot-height));
                   left: calc({pos ? pos.column / pos.totalColumns * 100 : 0}%);
                   width: calc({pos ? 100 / pos.totalColumns : 100}%);
-                  background: {ev.color || 'var(--calendar-event-default-bg)'};
-                  color: {ev.color ? 'var(--color-text-on-accent)' : 'var(--calendar-event-default-text)'};
                 "
+                class:calendar-event-custom={!!ev.color}
+                style:background={ev.color || undefined}
                 onclick={(e) => { e.stopPropagation(); handleEventClick(ev); }}
                 title="{ev.title} ({format(ev.start, 'HH:mm', { locale })}{ev.end ? ' – ' + format(ev.end, 'HH:mm', { locale }) : ''})"
               >
@@ -517,9 +518,9 @@
                 height: calc({height} * var(--calendar-slot-height));
                 left: calc({pos ? pos.column / pos.totalColumns * 100 : 0}%);
                 width: calc({pos ? 100 / pos.totalColumns : 100}%);
-                background: {ev.color || 'var(--calendar-event-default-bg)'};
-                color: {ev.color ? 'var(--color-text-on-accent)' : 'var(--calendar-event-default-text)'};
               "
+              class:calendar-event-custom={!!ev.color}
+              style:background={ev.color || undefined}
               onclick={(e) => { e.stopPropagation(); handleEventClick(ev); }}
               title="{ev.title} ({format(ev.start, 'HH:mm', { locale })}{ev.end ? ' – ' + format(ev.end, 'HH:mm', { locale }) : ''})"
             >
@@ -752,6 +753,8 @@
     align-items: center;
     gap: var(--space-2xs);
     padding: var(--calendar-event-padding);
+    background: var(--calendar-event-default-bg);
+    color: var(--calendar-event-default-text);
     border: none;
     border-radius: var(--calendar-event-radius);
     cursor: pointer;
@@ -901,6 +904,8 @@
     flex-direction: column;
     gap: var(--space-2xs);
     padding: var(--calendar-event-padding);
+    background: var(--calendar-event-default-bg);
+    color: var(--calendar-event-default-text);
     border-radius: var(--calendar-event-radius);
     border: none;
     cursor: pointer;
@@ -965,6 +970,12 @@
   .calendar-nav-btn:focus-visible,
   .calendar-today-btn:focus-visible,
   .calendar-toggle-btn:focus-visible,
+  /* An event with its own colour (inline background) takes text on accent. */
+  .calendar-event-pill.calendar-event-custom,
+  .calendar-event-block.calendar-event-custom {
+    color: var(--color-text-on-accent);
+  }
+
   .calendar-event-pill:focus-visible,
   .calendar-event-block:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

@@ -50,7 +50,7 @@
 <style>
   .site-footer {
     background: var(--color-surface-secondary);
-    border-top: 1px solid var(--color-border);
+    border-top: var(--border-width) solid var(--color-border);
     color: var(--color-text-secondary);
   }
 

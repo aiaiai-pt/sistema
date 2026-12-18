@@ -5,6 +5,10 @@
   Unlike Panel (slide-over drawer), Modal is centered and rounded.
   Consumes --modal-* tokens from components.css.
 
+  The dialog is named by `title`, or by a `header` snippet. With neither,
+  pass `aria-label` (or `aria-labelledby` pointing into the body), as for
+  Popover. A modal that opens with no name warns in the console.
+
   @example
   <Modal open={showConfirm} title="Delete Pipeline" onclose={() => showConfirm = false}>
     Are you sure you want to delete this pipeline?
@@ -17,6 +21,11 @@
   @example Small
   <Modal open width="sm" title="Rename" onclose={close}>
     <Input label="NAME" bind:value={name} />
+  </Modal>
+
+  @example Untitled
+  <Modal open aria-label="Photo preview" onclose={close}>
+    <img src={photo.url} alt={photo.alt} />
   </Modal>
 -->
 <script module>
@@ -97,6 +106,15 @@
       document.body.style.overflow = '';
       previouslyFocused?.focus();
     };
+  });
+
+  // An open dialog with no name is announced only as "dialog".
+  $effect(() => {
+    if (open && !title && !header && !rest['aria-label'] && !rest['aria-labelledby']) {
+      console.warn(
+        '[aiaiai] <Modal> has no accessible name — pass a title, a header snippet, or aria-label.',
+      );
+    }
   });
 
   function handleBackdropClick() {

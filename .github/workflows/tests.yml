@@ -28,6 +28,13 @@ jobs:
       - name: Run root tests
         run: npm test
 
+      # Site CSS: the docs site's own stylelint (declaration-strict-value and
+      # aiaiai/token-roles over site/src). It is clean, and this step keeps it
+      # so. Component CSS gets the same rules in the root suite above, as a
+      # shrink-only ratchet (tests/components-stylelint.test.ts).
+      - name: Lint site CSS
+        run: npm run lint:tokens --workspace=site
+
       # Widget-system package suite. The package is NOT on main yet — the
       # widget-system stack (S0.2–S1.2) lives on stacked feature branches
       # (feat/55→56→57) and integrates to main via #84. This step is DORMANT

@@ -209,7 +209,7 @@
     flex-direction: column;
     gap: var(--space-md);
     padding-top: var(--space-md);
-    border-top: 1px solid var(--color-border);
+    border-top: var(--border-width) solid var(--color-border);
   }
 
   .consent-manager-rights-heading {

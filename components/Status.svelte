@@ -78,7 +78,7 @@
 
   .status-dot-inactive {
     background: transparent !important;
-    box-shadow: inset 0 0 0 2px currentColor;
+    box-shadow: inset 0 0 0 var(--border-width-thick) currentColor;
   }
 
   .status-dot-pulse {

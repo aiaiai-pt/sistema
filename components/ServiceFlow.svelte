@@ -210,7 +210,7 @@
     flex-direction: column;
     gap: var(--space-sm);
     padding: var(--space-md);
-    border: 1px solid var(--color-destructive);
+    border: var(--border-width) solid var(--color-destructive);
     border-radius: var(--radius-md);
     background: var(--color-destructive-subtle);
   }
@@ -254,7 +254,7 @@
     justify-content: space-between;
     gap: var(--space-sm);
     padding-top: var(--space-md);
-    border-top: 1px solid var(--color-border);
+    border-top: var(--border-width) solid var(--color-border);
   }
 
   /* When only the primary button shows (first step), keep it right-aligned. */
