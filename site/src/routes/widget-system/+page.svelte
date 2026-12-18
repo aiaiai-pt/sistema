@@ -1,13 +1,12 @@
 <script lang="ts">
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import { createRegistry } from '@aiaiai-pt/widget-system/core';
+	import { createRegistry, type WidgetMatchContext } from '@aiaiai-pt/widget-system/core';
 	import {
 		registerBaseWidgets,
 		type WidgetComponent,
 	} from '@aiaiai-pt/widget-system/widgets';
 	import {
 		WidgetRenderer,
-		type WidgetMatchContext,
 		type WidgetState,
 	} from '@aiaiai-pt/widget-system/svelte';
 

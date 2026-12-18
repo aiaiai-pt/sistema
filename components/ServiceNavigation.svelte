@@ -170,7 +170,7 @@
       background: var(--color-surface);
       border: var(--border-width) solid var(--color-border);
       border-radius: var(--radius-md);
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--elevation-overlay);
       z-index: 50;
     }
     .service-nav-list.open {

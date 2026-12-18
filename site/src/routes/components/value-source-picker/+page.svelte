@@ -100,7 +100,7 @@
 		'--space-sm · gap between mode select and detail pane',
 		'--space-2xs · gap between detail items',
 		'--color-text-muted · placeholder copy in empty state',
-		'--color-border-subtle · args panel border',
+		'--elevation-border · args panel border',
 		'--color-surface-secondary · args panel background',
 		'--radius-md · args panel corners',
 	];
@@ -320,4 +320,4 @@
 	</DemoGrid>
 </section>
 
-<TokenRef tokens={tokens} />
+<TokenRef component="ValueSourcePicker" file="semantic.css" tokens={tokens} />

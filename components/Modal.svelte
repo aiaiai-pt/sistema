@@ -31,11 +31,11 @@
   let {
     /** @type {boolean} */
     open = false,
-    /** @type {string | undefined} */
-    title,
+    /** @type {string | undefined} — a `header` snippet stands in for it */
+    title = undefined,
     /** @type {Width} */
     width = 'default',
-    /** @type {(() => void) | undefined} */
+    /** @type {() => void} — required: the close button, Escape and a backdrop click all call it */
     onclose,
     /** @type {string} — aria-label for the close button */
     closeLabel = 'Close',

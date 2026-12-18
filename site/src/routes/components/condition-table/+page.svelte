@@ -131,4 +131,4 @@
 	</DemoGrid>
 </section>
 
-<TokenRef {tokens} />
+<TokenRef component="ConditionTable" file="components.css" {tokens} />
