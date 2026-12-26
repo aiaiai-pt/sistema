@@ -429,6 +429,7 @@
      ═══════════════════════════════════════════════ */
 
   --textarea-min-height: 80px;
+  --textarea-max-height: 14rem;
   --textarea-padding: var(--space-sm);
 
   /* ═══════════════════════════════════════════════
