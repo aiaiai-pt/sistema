@@ -6,6 +6,19 @@ feat → MINOR, breaking → MAJOR.
 
 ## [Unreleased]
 
+## [0.83.0] — 2026-12-26
+
+### Added
+
+- **`Textarea` takes `autoGrow`, `maxRows`, `bare`, and bindable `element`**:
+  - `autoGrow` (default `false`) automatically resizes the textarea to fit multiline
+    content on both user input and programmatic value updates, clamping cleanly at
+    `maxRows` (default `8`) with vertical scroll once exceeded.
+  - `bare` (default `false`) removes the outer border, background, and padding so
+    `<Textarea bare autoGrow rows={1} />` embeds cleanly inside chat and agent
+    instruction composers without bypassing the design system.
+  - Added `--textarea-max-height` token (`14rem`) in `tokens/components.css`.
+
 ## [0.82.1] — 2026-12-17
 
 Accessibility fixes from the Atelier portal and admin (atelier#1885). No prop is removed

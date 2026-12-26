@@ -8,6 +8,9 @@
   @example
   <Textarea label="DESCRIPTION" placeholder="Enter a description..." rows={4} />
 
+  @example Auto-growing chat composer
+  <Textarea bare autoGrow rows={1} maxRows={8} placeholder="Ask Martha..." bind:value={draft} />
+
   @example With error
   <Textarea label="SQL QUERY" value="SELCT *" error="Syntax error near SELCT" />
 -->
@@ -29,6 +32,12 @@
     error = undefined,
     /** @type {number} */
     rows = 3,
+    /** @type {boolean} Automatically expand height to fit multiline content up to `maxRows`. */
+    autoGrow = false,
+    /** @type {number} Maximum visible rows before scrolling when `autoGrow` is enabled. */
+    maxRows = 8,
+    /** @type {boolean} Borderless transparent mode for embedding inside chat/agent composers. */
+    bare = false,
     /** @type {boolean} */
     disabled = false,
     /** @type {boolean} */
@@ -39,6 +48,10 @@
     id = undefined,
     /** @type {string} */
     class: className = '',
+    /** @type {HTMLTextAreaElement | undefined} */
+    element = $bindable(undefined),
+    /** @type {((event: Event) => void) | undefined} */
+    oninput = undefined,
     ...rest
   } = $props();
 
@@ -46,6 +59,51 @@
   const textareaId = $derived(id ?? fallbackId);
   const hintId = $derived(`${textareaId}-hint`);
   const hasHint = $derived(!!error || !!help);
+
+  function syncHeight() {
+    if (!element) return;
+    if (!autoGrow) {
+      element.style.height = '';
+      element.style.overflowY = '';
+      return;
+    }
+    element.style.height = 'auto';
+    const scrollH = element.scrollHeight;
+    if (scrollH <= 0) {
+      element.style.height = '';
+      element.style.overflowY = 'hidden';
+      return;
+    }
+    const style = typeof getComputedStyle === 'function' ? getComputedStyle(element) : null;
+    const fontSize = parseFloat(style?.fontSize || '') || 14;
+    const rawLine = parseFloat(style?.lineHeight || '');
+    const lineHeight = Number.isFinite(rawLine) && rawLine > 0 ? rawLine : fontSize * 1.45;
+    const padY = (parseFloat(style?.paddingTop || '') || 0) + (parseFloat(style?.paddingBottom || '') || 0);
+    const borderY =
+      (parseFloat(style?.borderTopWidth || '') || 0) + (parseFloat(style?.borderBottomWidth || '') || 0);
+    const maxH = maxRows > 0 ? Math.ceil(lineHeight * maxRows + padY + borderY) : Infinity;
+    if (scrollH > maxH) {
+      element.style.height = `${maxH}px`;
+      element.style.overflowY = 'auto';
+    } else {
+      element.style.height = `${scrollH}px`;
+      element.style.overflowY = 'hidden';
+    }
+  }
+
+  $effect(() => {
+    void value;
+    void autoGrow;
+    void rows;
+    void maxRows;
+    if (element) syncHeight();
+  });
+
+  /** @param {Event} event */
+  function handleInput(event) {
+    syncHeight();
+    oninput?.(event);
+  }
 </script>
 
 <div data-ds="textarea" class="textarea-group {className}">
@@ -56,10 +114,13 @@
   {/if}
 
   <textarea
+    bind:this={element}
     id={textareaId}
     class="textarea"
     class:textarea-error={!!error}
     class:textarea-readonly={readonly}
+    class:textarea-autogrow={autoGrow}
+    class:textarea-bare={bare}
     aria-invalid={error ? true : undefined}
     aria-required={required ? 'true' : undefined}
     aria-describedby={hasHint ? hintId : undefined}
@@ -69,6 +130,7 @@
     {required}
     {rows}
     bind:value
+    oninput={handleInput}
     {...rest}
   ></textarea>
 
@@ -114,6 +176,21 @@
     resize: vertical;
   }
 
+  .textarea-autogrow {
+    min-height: 0;
+    max-height: var(--textarea-max-height, 14rem);
+    line-height: 1.45;
+    resize: none;
+  }
+
+  .textarea-bare {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    min-height: 0;
+  }
+
   .textarea::placeholder {
     color: var(--input-placeholder);
   }
@@ -128,6 +205,12 @@
   .textarea:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
+  }
+
+  .textarea-bare:focus,
+  .textarea-bare:focus-visible {
+    border: none;
+    outline: none;
   }
 
   .textarea:disabled {
